@@ -1,7 +1,7 @@
 # -----------------============================-----------------
-#
-#
-#
+# File: config.py
+# Description: Loads, validates, and resolves RobloxAI configuration
+#              from settings.toml and models.toml.
 # -----------------============================-----------------
 
 
