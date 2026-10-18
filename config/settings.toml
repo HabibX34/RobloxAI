@@ -1,0 +1,80 @@
+
+# ============================================================
+# Application Configuration
+# General information and network settings for RobloxAI.
+# ============================================================
+
+[app]
+name = "RobloxAI"       # Application name.
+version = "0.1.0"       # Current application version.
+host = "127.0.0.1"      # Network interface to bind the server to.
+port = 8000             # Port on which the server listens to.
+log_level = "INFO"      # Minimum severity of messages to log.
+
+
+# ============================================================
+# Language Model Configuration
+# Defines the LLM provider, active model profile, and timeout.
+# ============================================================
+
+[llm]
+provider = "ollama"                      # Backend used to run the language model.
+active_profile = "gpt-oss-20b"           # Profile selected by default in models.toml.
+timeout_seconds = 300                    # Maximum allowed wait, in seconds, if enforced by the application.
+base_url = "http://127.0.0.1:11434"      # Base URL
+
+
+# ============================================================
+# Assistant Behavior
+# Controls the default operating mode and action approval.
+# ============================================================
+
+[assistant]
+default_mode = "auto"        # Default assistant operating mode.
+require_approval = true      # Require approval before applying actions, if enforced by the application.
+max_actions_per_response = 10 # Maximum actions allowed in one response, if enforced by the application.
+
+
+# ============================================================
+# Context Configuration
+# Controls how much project information can be included
+# in the context sent to the language model.
+# ============================================================
+
+[context]
+default_context_tokens = 8192       # Default context-window setting in tokens.
+max_project_context_chars = 50000   # Maximum project-context size in characters, if enforced.
+include_script_context = true      # Include relevant script contents in the context.
+include_hierarchy_context = true    # Include the Roblox object hierarchy in the context.
+
+
+# ============================================================
+# Text Generation Settings
+# Controls the randomness and sampling behavior of generation.
+# ============================================================
+
+[generation]
+temperature = 0.2  # Lower values generally make output more predictable.
+top_p = 0.9        # Nucleus-sampling threshold.
+seed = -1          # Seed setting; -1 commonly means no fixed seed.
+
+
+# ============================================================
+# Hardware Configuration
+# Controls hardware-related execution preferences.
+# ============================================================
+
+[hardware]
+gpu_mode = "auto"  # Let the application choose its GPU execution mode, if supported.
+num_threads = -1   # Commonly means automatic thread selection, if supported.
+
+
+# ============================================================
+# Storage Configuration
+# Defines directories used for projects, knowledge, and logs.
+# ============================================================
+
+[storage]
+projects_directory = "../projects"    # Directory containing project data.
+knowledge_directory = "../knowledge"  # Directory containing stored knowledge.
+logs_directory = "../logs"             # Directory containing application logs.

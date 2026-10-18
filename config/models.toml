@@ -1,0 +1,66 @@
+
+# ============================================================
+# Model Profiles
+# Each profile defines a model and its generation parameters.
+# The application selects a profile using setting.toml.
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Profile: ornith-35b
+# Uses the Ornith 1.5 35B model through Ollama.
+# ------------------------------------------------------------
+
+[profiles.ornith-35b]
+provider = "ollama"       # Backend used to run this model.
+model = "ornith-1.5:35b"  # Exact model identifier passed to Ollama.
+num_ctx = 4096            # Context-window allocation in tokens.
+num_predict = 1200        # Maximum number of tokens to generate.
+temperature = 0.2         # Controls generation randomness.
+top_p = 0.9               # Nucleus-sampling threshold.
+seed = -1                 # Commonly indicates no fixed seed.
+
+
+# ------------------------------------------------------------
+# Profile: gpt-oss-20b
+# Uses the GPT-OSS 20B model through Ollama.
+# ------------------------------------------------------------
+
+[profiles.gpt-oss-20b]
+provider = "ollama"       # Backend used to run this model.
+model = "gpt-oss:20b"     # Exact model identifier passed to Ollama.
+num_ctx = 8192            # Context-window allocation in tokens.
+num_predict = 2800        # Maximum number of tokens to generate.
+temperature = 0.2         # Controls generation randomness.
+top_p = 0.9               # Nucleus-sampling threshold.
+seed = -1                 # Commonly indicates no fixed seed.
+
+
+# ------------------------------------------------------------
+# Profile: gemma4-31b
+# Uses the model identified as gemma4:31b through Ollama.
+# ------------------------------------------------------------
+
+[profiles.gemma4-31b]
+provider = "ollama"  # Backend used to run this model.
+model = "gemma4:31b"     # Exact model identifier passed to Ollama.
+num_ctx = 4096        # Context-window allocation in tokens.
+num_predict = 1200    # Maximum number of tokens to generate.
+temperature = 0.2     # Controls generation randomness.
+top_p = 0.9           # Nucleus-sampling threshold.
+seed = -1             # Commonly indicates no fixed seed.
+
+
+# ------------------------------------------------------------
+# Profile: qwen
+# Uses the model identified as qwen3.8 through Ollama.
+# ------------------------------------------------------------
+
+[profiles.qwen]
+provider = "ollama"  # Backend used to run this model.
+model = "qwen3.8"     # Exact model identifier passed to Ollama.
+num_ctx = 4096        # Context-window allocation in tokens.
+num_predict = 1200    # Maximum number of tokens to generate.
+temperature = 0.2     # Controls generation randomness.
+top_p = 0.9           # Nucleus-sampling threshold.
+seed = -1             # Commonly indicates no fixed seed.
