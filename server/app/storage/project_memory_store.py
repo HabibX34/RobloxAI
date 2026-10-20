@@ -1,31 +1,81 @@
 
+# -----------------============================-----------------
+# File: project_memory_store.py
+# Description: Persists summaries for individual RobloxAI
+#              projects in SQLite. Supports saving or updating
+#              memories, retrieving summaries, listing projects,
+#              and deleting stored memories.
+# -----------------============================-----------------
+
+
 from __future__ import annotations
+# Postpones evaluation of type annotations.
 
 import sqlite3
-from pathlib import Path
+# Provides SQLite database connections and SQL operations.
 
+from pathlib import Path
+# Provides cross-platform filesystem path handling.
+
+
+# ============================================================
+# Persistent project memory storage
+# ============================================================
 
 class ProjectMemoryStore:
     """Stores persistent summaries for individual projects."""
 
+    # This class saves, retrieves, lists, and deletes project
+    # summaries using an SQLite database.
+    #
+    # Each project has one stored summary, identified by its name.
+    # Saving a summary for an existing project replaces the old
+    # summary and updates its timestamp.
+
     def __init__(self, database_path: str | Path) -> None:
+        # Store the database path as a string.
+        # Accept either a string or a pathlib.Path object.
         self._database_path = str(database_path)
 
+        # Create the parent directory for file-based databases.
+        # Skip directory creation for SQLite's special in-memory
+        # database identifier, ":memory:".
         if self._database_path != ":memory:":
             Path(self._database_path).parent.mkdir(
-                parents=True,
-                exist_ok=True,
+                parents=True,  # Create missing parent directories.
+                exist_ok=True,  # Do not fail if they already exist.
             )
 
+        # Create the project_memories table if it does not exist.
         self._initialize_database()
 
+    # ========================================================
+    # Database connection
+    # ========================================================
+
     def _connect(self) -> sqlite3.Connection:
+        # Open a connection to the configured SQLite database.
         connection = sqlite3.connect(self._database_path)
+
+        # Return database rows that support column-name access.
+        # This allows expressions such as row["summary"] instead
+        # of requiring numeric indexes such as row[0].
         connection.row_factory = sqlite3.Row
+
         return connection
 
+    # ========================================================
+    # Database initialization
+    # ========================================================
+
     def _initialize_database(self) -> None:
+        # Open a connection and manage the transaction.
+        # The connection context manager commits or rolls back
+        # transactions but does not automatically close the
+        # connection.
         with self._connect() as connection:
+
+            # Create the project memory table if it does not exist.
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS project_memories (
@@ -36,20 +86,44 @@ class ProjectMemoryStore:
                 """
             )
 
+            # project_name:
+            #   Unique project identifier, compared without
+            #   distinguishing uppercase and lowercase letters.
+            #
+            # summary:
+            #   Stored project summary; cannot be SQL NULL.
+            #
+            # updated_at:
+            #   Timestamp is automatically assigned when a row is
+            #   first inserted, unless another value is supplied.
+
+    # ========================================================
+    # Save or update project memory
+    # ========================================================
+
     def save_memory(
         self,
         project_name: str,
         summary: str,
     ) -> None:
+
+        # Remove leading and trailing whitespace from the name.
         project_name = project_name.strip()
 
+        # Reject an empty project name.
         if not project_name:
             raise ValueError("Project name cannot be empty.")
 
+        # Reject summaries that contain only whitespace.
         if not summary.strip():
             raise ValueError("Project summary cannot be empty.")
 
+        # Open a database connection for the write operation.
         with self._connect() as connection:
+
+            # Insert a new project summary.
+            # If the project already exists, update its summary
+            # and timestamp instead of inserting a duplicate.
             connection.execute(
                 """
                 INSERT INTO project_memories (project_name, summary)
@@ -61,8 +135,23 @@ class ProjectMemoryStore:
                 (project_name, summary.strip()),
             )
 
+            # excluded.summary refers to the summary value that
+            # the attempted INSERT would have inserted.
+            #
+            # CURRENT_TIMESTAMP updates the timestamp whenever
+            # an existing project's summary is replaced.
+
+    # ========================================================
+    # Retrieve project memory
+    # ========================================================
+
     def get_memory(self, project_name: str) -> str | None:
+
+        # Search using the project name after trimming whitespace.
         with self._connect() as connection:
+
+            # Retrieve the summary for the matching project.
+            # fetchone() returns one row or None if no match exists.
             row = connection.execute(
                 """
                 SELECT summary
@@ -72,10 +161,21 @@ class ProjectMemoryStore:
                 (project_name.strip(),),
             ).fetchone()
 
+        # Return the stored summary if the project exists.
+        # Otherwise, return None.
         return row["summary"] if row else None
 
+    # ========================================================
+    # List projects with stored memories
+    # ========================================================
+
     def list_projects(self) -> list[str]:
+
+        # Open a connection to retrieve project names.
         with self._connect() as connection:
+
+            # Select project names and sort them alphabetically,
+            # ignoring uppercase/lowercase differences for sorting.
             rows = connection.execute(
                 """
                 SELECT project_name
@@ -84,10 +184,21 @@ class ProjectMemoryStore:
                 """
             ).fetchall()
 
+        # Extract the project_name column from each returned row.
         return [row["project_name"] for row in rows]
 
+    # ========================================================
+    # Delete project memory
+    # ========================================================
+
     def delete_memory(self, project_name: str) -> bool:
+
+        # Open a connection to delete the requested project memory.
         with self._connect() as connection:
+
+            # Delete the matching row.
+            # The parameterized query safely treats the project
+            # name as a value rather than SQL syntax.
             cursor = connection.execute(
                 """
                 DELETE FROM project_memories
@@ -96,4 +207,8 @@ class ProjectMemoryStore:
                 (project_name.strip(),),
             )
 
+            # Keep the cursor so rowcount can indicate whether
+            # a database row was actually deleted.
+
+        # Return True if a row was deleted; otherwise return False.
         return cursor.rowcount > 0
