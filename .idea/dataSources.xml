@@ -8,11 +8,18 @@
       <jdbc-url>jdbc:sqlite::memory:</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="robloxai [2]" uuid="cef49a01-ebb6-4a6c-b28e-ec43e6cd3940">
+    <data-source source="LOCAL" name="robloxai mainTest" uuid="cef49a01-ebb6-4a6c-b28e-ec43e6cd3940">
       <driver-ref>sqlite.xerial</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.sqlite.JDBC</jdbc-driver>
       <jdbc-url>jdbc:sqlite:$PROJECT_DIR$/server/data/robloxai.db</jdbc-url>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+    <data-source source="LOCAL" name="robloxai test" uuid="8cf76dd4-8d77-49aa-b299-0a8fb96f7680">
+      <driver-ref>sqlite.xerial</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>org.sqlite.JDBC</jdbc-driver>
+      <jdbc-url>jdbc:sqlite:$PROJECT_DIR$/server/tests/data/robloxai.db</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </component>
