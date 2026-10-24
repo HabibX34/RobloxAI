@@ -1,41 +1,61 @@
 # -----------------============================-----------------
-# RobloxAI Chat Service - Interactive CLI / Manual Test Harness
+# File: test_chat_service.py
+# Description: Interactive RobloxAI CLI for conversations, project
+#              memory, and model generation with bounded context.
 # -----------------============================-----------------
 
-# Resolve a database path relative to this script.
 from pathlib import Path
+# Resolves the application database path relative to this file.
 
-# Import the existing application services and configuration loader.
 from app.core.config import load_config
-from app.llm.ollama_provider import OllamaProvider
+# Loads the active model profile and its effective generation settings.
+
+from app.assistant.context_manager import ContextManager
+# Prepares budget-aware prompts and records omitted context sections.
+
 from app.assistant.chat_service import ChatService
+# Coordinates model calls and persisted conversation history.
+
+from app.llm.ollama_provider import OllamaProvider
+# Sends generation requests to the local Ollama server.
+
 from app.storage.conversation_store import ConversationStore
+# Persists conversations and messages in SQLite.
+
 from app.storage.project_memory_store import ProjectMemoryStore
+# Persists project-specific summaries independently of conversations.
 
 
-# Produce a readable title from the first user message in a conversation.
-# This is a display label; it does not update the database title.
+# ============================================================
+# Conversation display and selection helpers
+# ============================================================
+
 def get_conversation_label(
     service: ChatService,
     conversation_id: str,
 ) -> str:
-    # Retrieve the full saved history for the requested conversation.
+    """Return a readable label based on the first user message."""
+
+    # Read history without changing the stored title or message content.
     history = service.get_history(conversation_id)
 
     for entry in history:
         if entry["role"] == "user":
-            # Flatten multiline text into one line and remove outer spaces.
+            # Convert multiline messages into a one-line menu label.
             title = entry["content"].replace("\n", " ").strip()
-            # Truncate long labels to a maximum of 45 characters.
+
+            # Avoid excessively wide conversation menus.
             if len(title) > 45:
                 title = title[:42] + "..."
+
             return title or "Empty conversation"
 
     return "New conversation"
 
 
-# Display numbered conversations and mark the currently active one.
 def list_conversations(service: ChatService) -> list[str]:
+    """Print saved conversation labels and return their IDs."""
+
     conversation_ids = service.get_conversation_ids()
 
     if not conversation_ids:
@@ -44,32 +64,33 @@ def list_conversations(service: ChatService) -> list[str]:
 
     print("\nSaved conversations:")
 
-    # Human-facing numbers start at 1, not 0.
     for index, conversation_id in enumerate(conversation_ids, start=1):
-        label = get_conversation_label(service, conversation_id)
+        # Mark the active conversation without modifying storage.
         active = (
             " (active)"
             if conversation_id == service.active_conversation_id
             else ""
         )
+        label = get_conversation_label(service, conversation_id)
         print(f"{index}. {label}{active}")
 
     print()
     return conversation_ids
 
 
-# Translate a user-entered number into an actual conversation UUID.
 def resolve_conversation(
     service: ChatService,
     number: str,
 ) -> str | None:
-    # Only nonnegative integer strings are accepted as menu numbers.
+    """Translate a one-based menu number into a conversation ID."""
+
+    # Reject inputs such as names, negative signs, or decimal values.
     if not number.isdigit():
         print("Use a conversation number, e.g. /switch 2.\n")
         return None
 
+    # Convert one-based menu numbering to a zero-based Python index.
     conversation_ids = service.get_conversation_ids()
-    # Convert a 1-based menu number to a 0-based list index.
     index = int(number) - 1
 
     if index < 0 or index >= len(conversation_ids):
@@ -79,10 +100,15 @@ def resolve_conversation(
     return conversation_ids[index]
 
 
-# Print the projects for which a persistent memory summary exists.
+# ============================================================
+# Project-memory commands
+# ============================================================
+
 def list_projects(service: ChatService) -> None:
-    # Access the service's internal memory store (private-by-convention).
-    # This assumes a memory store was supplied to ChatService.
+    """Print projects with saved memory and mark the active project."""
+
+    # This private attribute is retained for compatibility with the
+    # existing CLI; a public accessor can replace it in a later step.
     memory_store = service._memory_store
     projects = memory_store.list_projects()
 
@@ -93,6 +119,7 @@ def list_projects(service: ChatService) -> None:
     print("\nProjects with saved memory:")
 
     for index, project_name in enumerate(projects, start=1):
+        # Compare names case-insensitively, like ProjectMemoryStore.
         active = (
             " (active)"
             if project_name.casefold()
@@ -104,18 +131,15 @@ def list_projects(service: ChatService) -> None:
     print()
 
 
-# Display the saved summary of the currently selected project.
 def show_project_memory(service: ChatService) -> None:
+    """Display the current project's saved memory without changing it."""
+
     project_name = service.active_project_name
 
     if project_name is None:
-        print(
-            "Select a project first using "
-            "/project <project name>.\n"
-        )
+        print("Select a project first using /project <project name>.\n")
         return
 
-    # A missing summary is represented by None.
     memory = service.get_active_project_memory()
 
     if memory is None:
@@ -127,47 +151,109 @@ def show_project_memory(service: ChatService) -> None:
     print("--------------------------------\n")
 
 
-# Ask the user to enter and confirm a replacement project summary.
 def save_project_memory(
     service: ChatService,
     memory_store: ProjectMemoryStore,
 ) -> None:
+    """Replace memory only after the user explicitly confirms it."""
+
     project_name = service.active_project_name
 
     if project_name is None:
-        print(
-            "Select a project first using "
-            "/project <project name>.\n"
-        )
+        print("Select a project first using /project <project name>.\n")
         return
 
     print(f"\nEnter the complete memory summary for '{project_name}'.")
     print("This replaces the existing summary.")
     print("Press Enter on an empty line to cancel.\n")
 
-    # Reads one line only; this is not a multiline text editor.
+    # Preserve the original one-line entry workflow.
     summary = input("Summary: ").strip()
 
     if not summary:
         print("Nothing saved: summary cannot be empty.\n")
         return
 
+    # The default answer is no; nothing is written without 'y'.
     confirmation = input(
         f"Replace saved memory for '{project_name}'? (y/N): "
     ).strip().lower()
 
-    # Any answer other than y cancels the replacement.
     if confirmation != "y":
         print("Cancelled.\n")
         return
 
-    # Insert or replace the summary using ProjectMemoryStore.
     memory_store.save_memory(project_name, summary)
     print("Project memory saved.\n")
 
 
-# Print the supported terminal commands and their usage.
+# ============================================================
+# Context Manager configuration and diagnostics
+# ============================================================
+
+def create_context_manager(config: dict) -> ContextManager:
+    """Match the context budget to the active model's Ollama limits."""
+
+    # load_config() resolves model-specific overrides into generation.
+    # Read these effective values instead of hardcoding gpt-oss limits.
+    generation = config["generation"]
+
+    # Resolve the same context-window and output-token limits that
+    # OllamaProvider receives for this active model profile.
+    context_window = generation["num_ctx"]
+    max_output_tokens = generation["num_predict"]
+
+    # Leave some estimated capacity for message formatting and
+    # tokenizer differences; this is not an exact token guarantee.
+    safety_margin = config.get("context", {}).get(
+        "safety_margin_tokens", 384
+    )
+
+    # Reject invalid configurations immediately instead of sending
+    # requests with an inconsistent input/output token budget.
+    return ContextManager(
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
+        safety_margin=safety_margin,
+    )
+
+
+def show_context_status(
+    service: ChatService,
+    context_manager: ContextManager,
+) -> None:
+    """Report estimated capacity and the last request's omissions."""
+
+    print("\nContext Manager:")
+    print(f"  Context window: {context_manager.context_window} tokens")
+    print(f"  Reserved output: {context_manager.max_output_tokens} tokens")
+    print(f"  Safety margin: {context_manager.safety_margin} tokens")
+    print(f"  Estimated input budget: {context_manager.input_budget} tokens")
+
+    # ChatService v0.2 exposes this read-only diagnostic property.
+    # No model call is needed to display the current limits.
+    result = service.last_context_result
+
+    if result is None:
+        print("  No completed context assembly yet.\n")
+        return
+
+    print(f"  Last estimated input: {result.estimated_input_tokens} tokens")
+    print(f"  Last estimated total: {result.estimated_total_tokens} tokens")
+
+    # Inform the developer when older history or other optional
+    # sections were excluded; the omitted data stays in SQLite.
+    omitted = ", ".join(result.omitted_sections) or "none"
+    print(f"  Last omitted sections: {omitted}\n")
+
+
+# ============================================================
+# CLI command reference
+# ============================================================
+
 def print_help() -> None:
+    """Show supported commands without invoking the model."""
+
     print(
         "\nAvailable commands:\n"
         "  /new                 Start a new conversation\n"
@@ -181,29 +267,36 @@ def print_help() -> None:
         "  /project off         Clear project selection\n"
         "  /memory              Show active project memory\n"
         "  /memory-save         Save or replace project memory\n"
+        "  /context             Show context budget and last omissions\n"
         "  /help                Show available commands\n"
         "  /exit                Exit RobloxAI\n"
     )
 
 
-# Initialize the application dependencies and run the CLI event loop.
+# ============================================================
+# CLI entry point
+# ============================================================
+
 def main() -> None:
-    # Resolve settings and the selected model profile from TOML.
+    """Initialize RobloxAI's dependencies and process CLI commands."""
+
+    # Load the selected model and merged model-generation settings.
     config = load_config()
     llm = config["llm"]
 
-    # Keep the SQLite database in a data/ folder beside this script.
+    # Keep production conversation data outside the automated tests.
     database_path = (
         Path(__file__).resolve().parent
         / "data"
         / "robloxai.db"
     )
 
-    # Both stores use the same SQLite file but different tables.
+    # Conversation messages and project memories share one SQLite file.
     store = ConversationStore(database_path)
     memory_store = ProjectMemoryStore(database_path)
 
-    # Configure the local Ollama HTTP client.
+    # Use the SAME resolved generation options for the model provider
+    # and context-budget manager, preventing configuration drift.
     provider = OllamaProvider(
         base_url=llm["base_url"],
         model=llm["model"],
@@ -211,37 +304,41 @@ def main() -> None:
         generation=config["generation"],
     )
 
-    # Load saved conversations and connect optional project memory.
-    service = ChatService(
-        provider=provider,
-        store=store,
-        max_history_turns=4,
-        memory_store=memory_store,
-    )
-
     try:
+        # The new manager is purely a prompt builder; it cannot modify
+        # conversations, project memory, Roblox scripts, or Studio objects.
+        context_manager = create_context_manager(config)
+
+        # ChatService v0.2 accepts an optional context_manager dependency.
+        # Providing it here enables bounded prompts for real CLI requests.
+        service = ChatService(
+            provider=provider,
+            store=store,
+            max_history_turns=4,
+            memory_store=memory_store,
+            context_manager=context_manager,
+        )
+
         print("RobloxAI Chat Service")
         print(f"Model: {llm['model']}")
         print(f"Active conversation: {service.active_conversation_id}")
         print("Active project: None")
+        print("Context Manager: enabled (type /context for details)")
         print("Type /help to see available commands.\n")
 
-        # Repeat until the user enters an exit command or input stops.
         while True:
             try:
-                # Read and normalize the next terminal input line.
+                # Keep one input line per CLI request, including commands.
                 message = input("You: ").strip()
 
                 if not message:
                     continue
 
-                # Split into the command word and an optional argument.
-                # Project names may contain spaces because maxsplit is 1.
+                # maxsplit=1 keeps multiword project names intact.
                 parts = message.split(maxsplit=1)
                 command = parts[0].lower()
                 argument = parts[1].strip() if len(parts) > 1 else ""
 
-                # Exit the interactive loop.
                 if command in {"/exit", "exit", "quit"}:
                     break
 
@@ -249,55 +346,41 @@ def main() -> None:
                     print_help()
                     continue
 
-                # Create and activate a fresh conversation.
-                if command == "/new":
-                    conversation_id = service.create_conversation()
-                    print(
-                        f"New conversation created: {conversation_id}\n"
-                    )
+                if command == "/context":
+                    show_context_status(service, context_manager)
                     continue
 
-                # List all known conversation IDs as numbered labels.
+                if command == "/new":
+                    conversation_id = service.create_conversation()
+                    print(f"New conversation created: {conversation_id}\n")
+                    continue
+
                 if command == "/conversations":
                     list_conversations(service)
                     continue
 
-                # Resolve the number before switching conversations.
                 if command == "/switch":
-                    conversation_id = resolve_conversation(
-                        service, argument
-                    )
-
+                    conversation_id = resolve_conversation(service, argument)
                     if conversation_id is not None:
                         service.switch_conversation(conversation_id)
-                        print(
-                            "Switched to: "
-                            f"{get_conversation_label(service, conversation_id)}\n"
-                        )
+                        label = get_conversation_label(service, conversation_id)
+                        print(f"Switched to: {label}\n")
                     continue
 
-                # Display every saved message in the active conversation.
                 if command == "/history":
                     history = service.get_history()
-
                     if not history:
                         print("No conversation history.\n")
                     else:
                         for entry in history:
-                            role = (
-                                "You"
-                                if entry["role"] == "user"
-                                else "RobloxAI"
-                            )
+                            role = "You" if entry["role"] == "user" else "RobloxAI"
                             print(f"{role}: {entry['content']}\n")
                     continue
 
-                # Ask for confirmation before deleting messages.
                 if command == "/clear":
                     confirmation = input(
                         "Clear all messages in this conversation? (y/N): "
                     ).strip().lower()
-
                     if confirmation == "y":
                         service.clear_history()
                         print("Conversation history cleared.\n")
@@ -305,22 +388,14 @@ def main() -> None:
                         print("Cancelled.\n")
                     continue
 
-                # Ask for confirmation before deleting a conversation.
                 if command == "/delete":
-                    conversation_id = resolve_conversation(
-                        service, argument
-                    )
-
+                    conversation_id = resolve_conversation(service, argument)
                     if conversation_id is None:
                         continue
-
-                    label = get_conversation_label(
-                        service, conversation_id
-                    )
+                    label = get_conversation_label(service, conversation_id)
                     confirmation = input(
                         f"Delete '{label}' permanently? (Y/N): "
                     ).strip().lower()
-
                     if confirmation == "y":
                         service.delete_conversation(conversation_id)
                         print("Conversation deleted.\n")
@@ -328,18 +403,13 @@ def main() -> None:
                         print("Cancelled.\n")
                     continue
 
-                # Show only projects that already have saved summaries.
                 if command == "/projects":
                     list_projects(service)
                     continue
 
-                # Select a project or clear selection with /project off.
                 if command == "/project":
                     if not argument:
-                        print(
-                            "Usage: /project <project name> "
-                            "or /project off\n"
-                        )
+                        print("Usage: /project <project name> or /project off\n")
                     elif argument.casefold() == "off":
                         service.select_project(None)
                         print("Active project cleared.\n")
@@ -348,35 +418,33 @@ def main() -> None:
                         print(f"Active project: {argument}\n")
                     continue
 
-                # Print the active project's persistent memory.
                 if command == "/memory":
                     show_project_memory(service)
                     continue
 
-                # Interactively replace the active project's summary.
                 if command == "/memory-save":
                     save_project_memory(service, memory_store)
                     continue
 
-                # Reject unknown slash commands instead of sending to the LLM.
                 if command.startswith("/"):
                     print("Unknown command. Type /help for help.\n")
                     continue
 
-                # Ordinary text (without a slash prefix) goes to the LLM.
+                # Send ordinary input through the bounded-context pathway.
+                # ChatService handles saving a successful exchange to SQLite.
                 response = service.chat(message)
-
                 print(f"\nRobloxAI [{response.model}]:")
                 print(f"{response.message}\n")
 
-            # Report common application errors without terminating the CLI.
+            # Report recoverable errors without terminating the chat loop.
             except (ValueError, RuntimeError, KeyError) as exc:
                 print(f"\nError: {exc}\n")
 
     finally:
+        # Release the HTTP session even if CLI startup or chat fails.
         provider.close()
 
 
-# Execute main() only when this file is run directly.
+# Execute the interactive CLI only when launched as a script.
 if __name__ == "__main__":
     main()

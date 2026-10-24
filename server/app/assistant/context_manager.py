@@ -1,8 +1,6 @@
 
 # -----------------============================-----------------
 # ROBLOXAI | CONTEXT MANAGER
-# File: server/app/assistant/context_manager.py
-# Version: 0.1.0
 # Description: Builds bounded LLM prompts while preserving stored history.
 #
 # Important:
