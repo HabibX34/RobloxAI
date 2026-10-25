@@ -3,7 +3,7 @@
 # Description: Tracks explicit human review decisions for proposed
 #              RobloxAI plans and individual plan steps.
 #              Never calls a model, executes a tool, or edits Studio.
-# Version: 0.1.0
+# Version: 0.2.0
 # -----------------============================-----------------
 
 from __future__ import annotations
@@ -231,6 +231,22 @@ class ApprovalService:
         self._reviewed: set[str] = set()
         self._decisions: dict[str, ApprovalDecision] = {}
         self._lock = RLock()
+
+    @property
+    def proposal_source(self) -> Orchestrator:
+        """Expose the exact source registry for trusted integration checks."""
+
+        # This read-only identity allows Orchestrator to reject an
+        # ApprovalService built for some *other* proposal registry.
+        return self._orchestrator
+
+    def get_request(self, request_id: str) -> ApprovalRequest:
+        """Return a read-only review request without marking it displayed."""
+
+        # Important: merely fetching a request must NOT satisfy the
+        # actual review requirement or create a human decision.
+        with self._lock:
+            return self._load_request(request_id)
 
     def _now(self) -> datetime:
         """Obtain a valid UTC timestamp from the injected clock."""

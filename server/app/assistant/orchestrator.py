@@ -1,9 +1,10 @@
 # -----------------============================-----------------
 # File: orchestrator.py
 # Description: Coordinates read-only development-plan proposals,
-#              review previews, and temporary in-memory plan tracking.
-#              Deliberately contains NO approval or tool-execution path.
-# Version: 0.1.0
+#              review previews, explicit human review lifecycle integration,
+#              and temporary in-memory plan tracking.
+#              Deliberately contains NO tool-execution path.
+# Version: 0.2.0
 # -----------------============================-----------------
 
 from __future__ import annotations
@@ -15,8 +16,15 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 # Records when a proposal was created using an explicit UTC timestamp.
 
-from typing import Mapping, Protocol, Sequence
-# Defines a narrow planner interface and types for read-only history.
+from typing import TYPE_CHECKING, Mapping, Protocol, Sequence
+# Defines planner interfaces and avoids runtime circular imports.
+
+if TYPE_CHECKING:
+    # The approval module already imports this orchestrator at runtime.
+    # Annotation-only imports avoid introducing a circular dependency.
+    from app.services.approval_service import (
+        ApprovalDecision, ApprovalPreview, ApprovalRequest, ApprovalService,
+    )
 
 from uuid import uuid4
 # Generates unique IDs for individual planning proposals.
@@ -105,7 +113,10 @@ class StepReview:
     # Required earlier steps. These are NOT marked complete.
 
     blockers: tuple[str, ...]
-    # Reasons this proposed step cannot run in Orchestrator v0.1.
+    # Reasons this proposed step cannot execute.
+
+    review_status: str = "not_requested"
+    # Human review status, not proof of authorization to use tools.
 
     @property
     def can_execute(self) -> bool:
@@ -130,6 +141,26 @@ class PlanReview:
     def requires_approval(self) -> bool:
         """Signal that review cannot replace explicit authorization."""
         return True
+
+
+@dataclass(frozen=True)
+class ReviewRequestStatus:
+    """Snapshot of a human review request tied to a particular proposal."""
+
+    request_id: str
+    # Exact request identity; never derived from model-generated text.
+
+    proposal_id: str
+    # Proposal that was reviewed or awaits review.
+
+    step_id: str | None
+    # None means whole-plan review; otherwise one of the plan's steps.
+
+    status: str
+    # One of pending, approved, rejected, expired, or stale.
+
+    expires_at: datetime
+    # Review requests remain time-bounded even if previously approved.
 
 
 # ============================================================
@@ -183,14 +214,16 @@ def _check_validated_plan(plan: object) -> DevelopmentPlan:
 # ============================================================
 
 class Orchestrator:
-    """Generate, track, review, and discard *unapproved* plans only.
+    """Generate, track, and review plans without executing anything.
 
-    Design boundaries for v0.1:
+    Design boundaries for v0.2:
     - Planner may call Ollama and ContextManager to draft a proposal.
     - This class NEVER modifies Roblox Studio or project files.
-    - There is no approve(), execute(), or tool-dispatch method.
-    - Stored proposals live only in the current Python process.
-    - Explicit approval and a trusted executor arrive in later versions.
+    - The optional ApprovalService records HUMAN REVIEW, not tool grants.
+    - Trusted UI code is the ONLY caller of review-decision methods.
+    - There is no execute() or tool-dispatch method.
+    - Proposals and review decisions live only in process memory.
+    - Action-level permission and trusted execution remain future work.
     """
 
     def __init__(
@@ -213,6 +246,11 @@ class Orchestrator:
         # The entire store is an ordinary process-local dictionary.
         # No SQLite tables or persistent project memory are changed.
         self._proposals: dict[str, PlanProposal] = {}
+
+        # ApprovalService depends on this Orchestrator. It is attached
+        # afterward to avoid constructing a circular object graph.
+        # Without an attached service, all existing v0.1 APIs still work.
+        self._approval_service: ApprovalService | None = None
 
     def propose(
         self,
@@ -272,17 +310,166 @@ class Orchestrator:
             raise ProposalNotFoundError(f"Unknown proposal: {proposal_id!r}")
         return self._proposals[proposal_id]
 
+    # ========================================================
+    # Trusted-controller-only human review API
+    # ========================================================
+
+    def attach_approval_service(self, service: ApprovalService) -> None:
+        """Attach a registry bound to THIS orchestrator, never an unrelated one."""
+
+        # Import inside the function to avoid circular imports: the
+        # ApprovalService module itself imports Orchestrator.
+        from app.services.approval_service import ApprovalService as ServiceClass
+
+        if not isinstance(service, ServiceClass):
+            raise TypeError("service must be an ApprovalService")
+
+        # Reject a foreign registry: the trusted UI must not accidentally
+        # review a proposal belonging to a different Orchestrator.
+        if service.proposal_source is not self:
+            raise OrchestrationError("ApprovalService is bound to another orchestrator")
+
+        # Never silently swap active approval registries after decisions.
+        if self._approval_service is not None and self._approval_service is not service:
+            raise OrchestrationError("An ApprovalService is already attached")
+        self._approval_service = service
+
+    def _reviews(self) -> ApprovalService:
+        """Return the active review registry or fail closed."""
+        if self._approval_service is None:
+            raise OrchestrationError("ApprovalService has not been attached")
+        return self._approval_service
+
+    def _checked_review_request(self, proposal_id: str, request_id: str) -> ApprovalRequest:
+        """Require that the request belongs to the requested live proposal."""
+
+        self.get_proposal(proposal_id)
+        request = self._reviews().get_request(request_id)
+        if request.proposal_id != proposal_id:
+            raise OrchestrationError("Review request belongs to a different proposal")
+        return request
+
+    def request_review(self, proposal_id: str, *, step_id: str | None = None) -> ApprovalRequest:
+        """Create a human-review request; do not approve or execute anything."""
+
+        self.get_proposal(proposal_id)
+        return self._reviews().create_request(proposal_id, step_id=step_id)
+
+    def preview_review(self, proposal_id: str, request_id: str) -> ApprovalPreview:
+        """Return the exact human-facing review, including confirmation phrases."""
+
+        self._checked_review_request(proposal_id, request_id)
+        # Calling review marks the request viewed within ApprovalService.
+        # Only the trusted local UI/controller should invoke this method.
+        return self._reviews().review(request_id)
+
+    def approve_review(
+        self,
+        proposal_id: str,
+        request_id: str,
+        *,
+        confirmation: str,
+        reviewed_fingerprint: str,
+    ) -> ApprovalDecision:
+        """Record an explicit human decision, NEVER a tool-execution grant."""
+
+        self._checked_review_request(proposal_id, request_id)
+        # ApprovalService independently verifies pending state, exact
+        # confirmation, review presentation, fingerprint, and expiration.
+        return self._reviews().approve(
+            request_id,
+            confirmation=confirmation,
+            reviewed_fingerprint=reviewed_fingerprint,
+        )
+
+    def reject_review(
+        self, proposal_id: str, request_id: str, *, confirmation: str
+    ) -> ApprovalDecision:
+        """Record an explicit human rejection without deleting the proposal."""
+
+        self._checked_review_request(proposal_id, request_id)
+        return self._reviews().reject(request_id, confirmation=confirmation)
+
+    def list_review_statuses(self, proposal_id: str) -> tuple[ReviewRequestStatus, ...]:
+        """List statuses for this proposal without prompting the model."""
+
+        self.get_proposal(proposal_id)
+        if self._approval_service is None:
+            return ()
+
+        # Every status is recomputed to account for expiration or a
+        # fingerprint mismatch. Decisions are not copied into plans.
+        service = self._approval_service
+        return tuple(
+            ReviewRequestStatus(
+                request_id=request.request_id,
+                proposal_id=proposal_id,
+                step_id=request.step_id,
+                status=service.get_status(request.request_id),
+                expires_at=request.expires_at,
+            )
+            for request in service.list_requests()
+            if request.proposal_id == proposal_id
+        )
+
+    def _effective_step_review_status(
+        self, step_id: str, statuses: tuple[ReviewRequestStatus, ...]
+    ) -> str:
+        """Combine applicable review decisions conservatively."""
+
+        # Whole-plan reviews apply to every step; step-specific reviews
+        # only apply to the named step. Explicit rejection wins over
+        # approval to avoid masking a refusal with an older plan approval.
+        # Only the latest request for each scope is authoritative;
+        # previously rejected/expired requests may be replaced after
+        # the user starts a fresh, explicitly reviewed request.
+        latest_by_scope: dict[str | None, str] = {}
+        for item in statuses:
+            if item.step_id in (None, step_id):
+                latest_by_scope[item.step_id] = item.status
+
+        # A current rejection, stale result, or expiration must never
+        # be hidden by an approval on a different applicable scope.
+        applicable = tuple(latest_by_scope.values())
+        for status in ("rejected", "stale", "approved", "pending", "expired"):
+            if status in applicable:
+                return status
+        return "not_requested"
+
     def review(self, proposal_id: str) -> PlanReview:
         """Build a safe step preview; NEVER start executing steps."""
 
         proposal = self.get_proposal(proposal_id)
         reviews: list[StepReview] = []
 
+        # These statuses are *informational*. Even an approved review
+        # cannot authorize an action or establish completed prerequisites.
+        statuses = self.list_review_statuses(proposal_id)
+
         # Dependencies are displayed for review, not treated as
         # authorization or evidence of step completion.
         for step in proposal.plan.steps:
+            review_status = self._effective_step_review_status(step.id, statuses)
+
+            if review_status == "approved":
+                # Approval here records the human's review of a proposal.
+                # A separate, granular tool permission is still required.
+                review_blocker = "Review approved, but no per-action authorization exists"
+            elif review_status == "rejected":
+                review_blocker = "Human review rejected this scope"
+            elif review_status == "pending":
+                review_blocker = "Human review is still pending"
+            elif review_status == "expired":
+                review_blocker = "Human review request is expired"
+            elif review_status == "stale":
+                review_blocker = "Human review is stale and cannot be reused"
+            else:
+                # Preserve the existing v0.1 review text when no
+                # ApprovalService or human review is present.
+                review_blocker = "The plan has not received explicit user approval"
+
             blockers = [
-                "The plan has not received explicit user approval",
+                review_blocker,
                 "No trusted tool executor has been configured",
             ]
 
@@ -300,6 +487,7 @@ class Orchestrator:
                     kind=step.kind,
                     depends_on=step.depends_on,
                     blockers=tuple(blockers),
+                    review_status=review_status,
                 )
             )
 
