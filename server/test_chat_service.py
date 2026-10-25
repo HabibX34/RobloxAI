@@ -1,7 +1,7 @@
 # -----------------============================-----------------
 # File: test_chat_service.py
-# Description: Interactive RobloxAI CLI for conversations, project
-#              memory, and model generation with bounded context.
+# Description: Interactive CLI for bounded conversations and safe,
+#              read-only structured planning proposals.
 # -----------------============================-----------------
 
 from pathlib import Path
@@ -15,6 +15,9 @@ from app.assistant.context_manager import ContextManager
 
 from app.assistant.chat_service import ChatService
 # Coordinates model calls and persisted conversation history.
+
+from app.assistant.planner import DevelopmentPlan, Planner
+# Generates validated proposals without approving or executing actions.
 
 from app.llm.ollama_provider import OllamaProvider
 # Sends generation requests to the local Ollama server.
@@ -248,6 +251,76 @@ def show_context_status(
 
 
 # ============================================================
+# Proposal-only planner helpers
+# ============================================================
+
+def create_planner(provider: OllamaProvider, context_manager: ContextManager) -> Planner:
+    """Build a planner sharing the active model and context budget."""
+
+    # The planner never owns the provider or calls provider.close().
+    # The CLI owns its lifecycle and will close it in the finally block.
+    return Planner(
+        provider=provider,
+        max_steps=5,
+        context_manager=context_manager,
+    )
+
+
+def show_plan(plan: DevelopmentPlan) -> None:
+    """Print an unapproved plan without mutating storage or Studio."""
+
+    # The status comes from trusted Python code, not the LLM response.
+    print(f"\nGoal: {plan.goal}")
+    print(f"Status: {plan.status} (not approved)")
+
+    # Report inferred context so the user can reject wrong assumptions.
+    if plan.assumptions:
+        print("\nUnconfirmed assumptions:")
+        for item in plan.assumptions:
+            print(f"  - {item}")
+
+    # Open questions remain unresolved rather than being guessed away.
+    if plan.open_questions:
+        print("\nOpen questions:")
+        for item in plan.open_questions:
+            print(f"  - {item}")
+
+    # Each step is a proposed task, not an executable command.
+    print("\nProposed steps:")
+    for step in plan.steps:
+        dependencies = ", ".join(step.depends_on) or "none"
+        print(f"  {step.id}. {step.title} [{step.kind}]")
+        print(f"      {step.description}")
+        print(f"      Depends on: {dependencies}")
+
+    print("\nNo actions were executed. Review before approval.\n")
+
+
+def run_planner_request(
+    service: ChatService,
+    planner: Planner,
+    request: str,
+) -> DevelopmentPlan:
+    """Build a proposal from the selected project and recent history."""
+
+    # Only read the active project's memory. No save is attempted.
+    memory = service.get_active_project_memory()
+
+    # Match ChatService's four recent conversation turns (eight entries).
+    # Read a snapshot; never append planning prompts to chat history.
+    recent_history = service.get_history()[-8:]
+
+    # ContextManager budgets planning instructions, current request,
+    # project memory, and history before the model generates a JSON plan.
+    return planner.create_plan(
+        request,
+        project_name=service.active_project_name,
+        project_memory=memory,
+        history=recent_history,
+    )
+
+
+# ============================================================
 # CLI command reference
 # ============================================================
 
@@ -268,6 +341,7 @@ def print_help() -> None:
         "  /memory              Show active project memory\n"
         "  /memory-save         Save or replace project memory\n"
         "  /context             Show context budget and last omissions\n"
+        "  /plan REQUEST        Preview an unapproved development plan\n"
         "  /help                Show available commands\n"
         "  /exit                Exit RobloxAI\n"
     )
@@ -309,7 +383,7 @@ def main() -> None:
         # conversations, project memory, Roblox scripts, or Studio objects.
         context_manager = create_context_manager(config)
 
-        # ChatService v0.2 accepts an optional context_manager dependency.
+        # ChatService accepts an optional context_manager dependency.
         # Providing it here enables bounded prompts for real CLI requests.
         service = ChatService(
             provider=provider,
@@ -318,6 +392,10 @@ def main() -> None:
             memory_store=memory_store,
             context_manager=context_manager,
         )
+
+        # Planner uses the same Ollama instance and the same input budget.
+        # It has no execution tools and cannot write project memory.
+        planner = create_planner(provider, context_manager)
 
         print("RobloxAI Chat Service")
         print(f"Model: {llm['model']}")
@@ -348,6 +426,27 @@ def main() -> None:
 
                 if command == "/context":
                     show_context_status(service, context_manager)
+                    continue
+
+                if command == "/plan":
+                    # Require the request on the same line; an empty plan
+                    # command never reaches the provider.
+                    if not argument:
+                        print("Usage: /plan <development request>\n")
+                        continue
+
+                    # The plan is displayed but NOT inserted into SQLite,
+                    # treated as approval, or sent to Studio for execution.
+                    plan = run_planner_request(service, planner, argument)
+                    show_plan(plan)
+
+                    # Optional diagnostics help identify context omissions
+                    # without exposing or deleting the original history.
+                    context = planner.last_context_result
+                    if context is not None:
+                        omitted = ", ".join(context.omitted_sections) or "none"
+                        print(f"Planner estimated input: {context.estimated_input_tokens} tokens")
+                        print(f"Planner omitted sections: {omitted}\n")
                     continue
 
                 if command == "/new":
