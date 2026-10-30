@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ROBLOXAI | AUTHENTICATED SANDBOX CAS TRANSPORT LAB
 -- File: studio_plugin/RobloxAI_CAS_Transport_Lab.lua
--- Version: 0.1.0 (development Step 18.2)
+-- Version: 0.1.1 (Step 18.3 session-repair hotfix)
 -- Purpose: Test a separately paired, authenticated localhost WRITE command
 --          on ONE disposable ModuleScript with two fixed source fixtures.
 -- WARNING: THIS PLUGIN CAN CHANGE THE FIXED SANDBOX AFTER TWO HUMAN CONSENTS.
@@ -229,6 +229,12 @@ local pending = nil
 local pendingSince = 0
 local running = true
 local everReceived = false
+-- The *installed plugin* can outlive multiple Python server processes. A
+-- server session still accepts at most ONE command. Only a definitive
+-- acknowledged /result (finished) permits a fresh, separately paired session.
+-- An unknown, unacknowledged, or pending write must never be reset by a
+-- disconnect/reconnect button click; investigate it instead.
+local completedSession = false
 
 local function disconnect(reason)
     connectedSession = nil
@@ -333,9 +339,14 @@ local function report(cmd, outcome, code, hash)
             "Server state: " .. tostring(reply.result) .. ". Inspect manually; no retry.", true)
         return
     end
+    -- A server-confirmed terminal report releases only the *plugin-lifetime*
+    -- latch for a FUTURE fresh pairing. It does not make this server reusable,
+    -- authorize a new request, or prove independent source verification.
+    completedSession = true
     status("Plugin-reported " .. outcome .. " (" .. code .. ").\n" ..
         "Python acknowledgement: " .. tostring(reply.result) ..
-        "\nNo automatic retry; inspect source if unsure.", outcome ~= "succeeded")
+        "\nYou may Disconnect and pair a NEW server session. " ..
+        "Inspect Studio and the journal first; no automatic retry.", outcome ~= "succeeded")
 end
 
 local function guardedUpdate(cmd)
@@ -389,6 +400,13 @@ end
 
 connectButton.MouseButton1Click:Connect(function()
     if busy or connectedSession then return end
+    -- Disconnect must NOT clear this guard. Reuse without restarting the
+    -- place is permitted only after the prior command got a final server ACK.
+    if everReceived and not completedSession then
+        status("BLOCKED: previous command has no confirmed final acknowledgement. " ..
+            "Inspect the sandbox and journal; do not re-pair or retry blindly.", true)
+        return
+    end
     local number = tonumber(portBox.Text)
     if number == nil or number % 1 ~= 0 or number < 1 or number > 65535 then
         status("BLOCKED: port must be an integer between 1 and 65535.", true)
@@ -416,6 +434,12 @@ connectButton.MouseButton1Click:Connect(function()
     pairToken = nil
     tokenBox.Text = ""
     sequence = 0
+    -- This is a BRAND-NEW authenticated server session with a fresh secret.
+    -- Reset one-command tracking only here, not on disconnect or error.
+    everReceived = false
+    completedSession = false
+    pending = nil
+    pendingSince = 0
     status("PAIRED on loopback port " .. tostring(activePort) .. ".\n" ..
         "Nothing can be written without a separate command and your local confirmation.")
 end)

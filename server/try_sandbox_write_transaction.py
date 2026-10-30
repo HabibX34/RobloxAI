@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.3 PRIVATE JOURNALED STUDIO CAS LAB
 # File: server/try_sandbox_write_transaction.py
-# Version: 0.1.0
+# Version: 0.1.1 (offline journal audit and repair guidance)
 # Purpose: Dual-pair fixed sandbox lab demo with source backup, immutable
 #          write-ahead journal, correlated result and independent readback.
 # Security: Human only, disposable place only. NO model/general write path.
@@ -24,6 +24,8 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--operation", choices=("apply", "restore"))
     group.add_argument("--recover", metavar="TRANSACTION_UUID")
+    group.add_argument("--audit", action="store_true",
+                       help="Offline/read-only journal audit; does not start any server or pair Studio")
     parser.add_argument("--acknowledge-old-session-stopped", action="store_true",
                         help="Required for read-only recovery after old plugin session stops")
     parser.add_argument("--backup-dir", required=True, help="existing private directory OUTSIDE Git")
@@ -42,6 +44,32 @@ def main() -> None:
     journal._root()
     if vault.root == journal.root:
         parser.error("backup and journal directories must be different")
+
+    if args.audit:
+        # This diagnostic must be runnable BEFORE pairing Studio and must not
+        # require reopening a place. Display IDs and states only, not Lua,
+        # backup contents, tokens or arbitrary raw journal JSON.
+        ids = journal.list_ids()
+        unresolved = []
+        print("RobloxAI | OFFLINE READ-ONLY SANDBOX JOURNAL AUDIT")
+        for identifier in ids:
+            entry = journal.load(identifier)  # Strict hash-chain validation.
+            if journal.needs_human_reconciliation(identifier):
+                unresolved.append(entry)
+                print("UNRESOLVED:", entry.transaction_id,
+                      "| operation:", entry.operation, "| state:", entry.state)
+        print("Transactions examined:", len(ids), "| unresolved:", len(unresolved))
+        if unresolved:
+            print("BLOCKED until each unresolved write has been inspected.")
+            print("Stop the old CAS server and let its pending Studio window expire.")
+            print("For each transaction, use --recover UUID --acknowledge-old-session-stopped")
+            print("with the same PRIVATE backup/journal directories, then pair the READ-ONLY Bridge.")
+            print("Recovery only observes source; it never queues another CAS command.")
+        else:
+            print("No unresolved journal transactions; a fresh session may be prepared")
+            print("IF its exact source hash and all other preflight checks pass.")
+        return
+
     bridge = StudioBridge()
     read_server = LocalStudioBridgeServer(bridge, port=args.read_port)
     lab_server = LocalSandboxCASTransport(port=args.lab_port) if args.operation else None
@@ -126,6 +154,11 @@ def main() -> None:
                 # untrusted plugin text, source, tokens or filesystem data.
                 safe_detail = detail if (len(detail) <= 100 and detail.replace("_", "").isalnum()) else "details_hidden"
                 print("Operation blocked or uncertain:", type(exc).__name__, safe_detail)
+                if safe_detail in {"unresolved_prior_write_must_be_inspected",
+                                   "unresolved_transaction_must_be_inspected_first"}:
+                    print("Use --audit with the same private directories to list unresolved IDs.")
+                    print("Reconcile each ID via --recover only AFTER the old session is stopped")
+                    print("and its confirmation window has expired. Do not bypass the journal.")
                 print("Do NOT retry any delivered or uncertain CAS request.")
     finally:
         if session is not None:
