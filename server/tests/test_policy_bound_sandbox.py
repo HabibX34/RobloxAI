@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.4 POLICY-BOUND SANDBOX CONTROLLER TESTS
 # File: server/tests/test_policy_bound_sandbox.py
-# Version: 0.1.1 (test import portability fix)
+# Version: 0.1.2 (fresh approved-preview renewal tests)
 # Purpose: End-to-end trusted plan/action approval, fixed CAS scope, backup,
 #          revocation, readback, no retry and refusal of general writes.
 # ============================================================================
@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -509,3 +509,158 @@ def test_policy_receipt_does_not_contain_source_or_pair_tokens(env):
     assert ORIGINAL_SOURCE not in raw and PROPOSED_SOURCE not in raw
     assert env.transport.pairing_token_for_local_console_only not in raw
     assert env.vault.load(row.backup_id).original_source == ORIGINAL_SOURCE
+
+
+# ================================================================
+# Step 18.4 v0.1.2: expiring previews during deliberate human review
+# ================================================================
+
+def _advance_preview_clock_and_fresh_read(env, *, seconds=150):
+    """Avoid wall-clock sleeps while preserving a genuine fresh receipt."""
+    env.previews._clock = lambda: datetime.now(timezone.utc) + timedelta(seconds=seconds)
+    env.inspector.read_script = lambda target, *, timeout=20: replace(
+        receipt(env.source['value'], target=target, cls=env.source['class_name']),
+        received_at=datetime.now(timezone.utc) + timedelta(seconds=seconds),
+    )
+
+
+def test_expired_preview_renewed_with_same_exact_reviewed_action(env):
+    ctrl = draft(env)
+    review(env)
+    old_preview = env.preview
+    _advance_preview_clock_and_fresh_read(env)
+    assert ctrl.ensure_fresh_preview() is True
+    assert ctrl.preview_id != old_preview.preview_id
+    assert ctrl.ensure_fresh_preview() is False
+    fresh = env.previews.get(ctrl.preview_id)
+    assert fresh.original_source == old_preview.original_source
+    assert fresh.proposed_source == old_preview.proposed_source
+    assert fresh.plan_fingerprint == old_preview.plan_fingerprint
+    assert fresh.action_fingerprint == old_preview.action_fingerprint
+    assert ctrl.status().authorized
+    assert env.journal.list_ids() == ()
+    assert env.vault.list_ids() == ()
+    assert env.transport.status().state == 'idle'
+
+
+def test_prepare_renews_expired_preview_and_binds_policy_receipt(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    # Step 18.3 source validation intentionally uses the ACTUAL UTC clock,
+    # while this test advances only the Step 17 preview clock. Feed current
+    # receipts to that independent validation boundary.
+    fresh_read = env.inspector.read_script
+    calls = {'n': 0}
+    def read_with_independent_clock(target, *, timeout=20):
+        calls['n'] += 1
+        if calls['n'] >= 3:  # Step 18.3 lab.prepare(), not Step 17 preview.
+            return receipt(env.source['value'], target=target)
+        return fresh_read(target, timeout=timeout)
+    env.inspector.read_script = read_with_independent_clock
+    row = ctrl.prepare()
+    assert env.journal.load(row.transaction_id).state == 'prepared'
+    policy = env.receipts.load(row.transaction_id)
+    assert policy.preview_id == ctrl.preview_id
+    assert policy.preview_id != env.preview.preview_id
+    assert policy.action_fingerprint == env.preview.action_fingerprint
+    assert env.vault.load(row.backup_id).original_source == ORIGINAL_SOURCE
+    assert env.transport.status().state == 'idle'
+
+
+def test_no_renewal_before_both_human_reviews(env):
+    ctrl = draft(env)
+    _advance_preview_clock_and_fresh_read(env)
+    with pytest.raises(Exception):
+        ctrl.ensure_fresh_preview()
+    assert ctrl.preview_id == env.preview.preview_id
+    assert env.journal.list_ids() == ()
+    assert env.vault.list_ids() == ()
+
+
+def test_renewal_refuses_source_that_changed_during_review(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    env.source['value'] = '-- other script changed source'
+    with pytest.raises(Exception):
+        ctrl.ensure_fresh_preview()
+    assert ctrl.preview_id == env.preview.preview_id
+    assert env.journal.list_ids() == ()
+    assert env.transport.status().state == 'idle'
+
+
+def test_renewal_refuses_class_change(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    env.source['class_name'] = 'Script'
+    with pytest.raises(SandboxPolicyError, match='fresh_source_or_reviewed_action_changed'):
+        ctrl.ensure_fresh_preview()
+    assert ctrl.preview_id == env.preview.preview_id
+    assert env.journal.list_ids() == ()
+
+
+def test_renewal_refuses_stale_action_registry(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    env.actions.discard_batch(env.batch.batch_id)
+    with pytest.raises(Exception):
+        ctrl.ensure_fresh_preview()
+    assert ctrl.preview_id == env.preview.preview_id
+    assert env.transport.status().state == 'idle'
+
+
+def test_renewal_refuses_policy_revocation(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    cfg={'assistant': {'require_approval': True, 'autonomy': {
+        'enabled_operations': sorted(DEFAULT_ENABLED_OPERATIONS),
+        'writable_projects': ['DISPOSABLE_SANDBOX_LAB_ONLY']}}}
+    env.gate._policy = AutonomyPolicy(policy_from_config(cfg))
+    with pytest.raises(Exception):
+        ctrl.ensure_fresh_preview()
+    assert ctrl.preview_id == env.preview.preview_id
+    assert env.journal.list_ids() == ()
+
+
+def test_renewal_refuses_replaced_reviewed_preview(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    env.previews._previews[env.preview.preview_id] = replace(env.preview, proposed_source='-- counterfeit')
+    with pytest.raises(SandboxPolicyError, match='reviewed_preview_was_replaced'):
+        ctrl.ensure_fresh_preview()
+    assert env.transport.status().state == 'idle'
+
+
+def test_renewal_rejects_replay_of_old_inspection_request(env):
+    ctrl = draft(env)
+    review(env)
+    _advance_preview_clock_and_fresh_read(env)
+    def replay(target, *, timeout=20):
+        fresh = receipt(env.source['value'], target=target)
+        oldid = env.preview.observation_request_id
+        return replace(fresh,
+            request=replace(fresh.request, request_id=oldid),
+            response=replace(fresh.response, request_id=oldid),
+            received_at=datetime.now(timezone.utc) + timedelta(seconds=150))
+    env.inspector.read_script = replay
+    with pytest.raises(SandboxPolicyError, match='fresh_source_or_reviewed_action_changed'):
+        ctrl.ensure_fresh_preview()
+    assert env.journal.list_ids() == ()
+
+
+def test_cannot_renew_after_durable_prepare_or_queue(env):
+    ctrl = draft(env)
+    review(env)
+    row = ctrl.prepare()
+    _advance_preview_clock_and_fresh_read(env)
+    with pytest.raises(SandboxPolicyError, match='cannot_renew_prepared_or_queued_transaction'):
+        ctrl.ensure_fresh_preview()
+    with pytest.raises(SandboxPolicyError, match='invalidated'):
+        ctrl.queue(APPLY_CONFIRMATION)
+    assert env.journal.load(row.transaction_id).state == 'blocked'
+    assert env.transport.status().state == 'idle'

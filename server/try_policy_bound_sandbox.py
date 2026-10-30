@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.4 POLICY-BOUND SANDBOX TRANSACTION DEMO
 # File: server/try_policy_bound_sandbox.py
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Explicit plan/action review plus real Step 18 policy and Step 18.3
 #          durable private backup + one-shot fixed Studio CAS laboratory.
 # Security: HUMAN-OPERATED CLI. DISPOSABLE PLACE ONLY. No dynamic script path,
@@ -206,7 +206,11 @@ def main() -> None:
                     if ctrl is None:
                         print("Run preview first.")
                         continue
-                    decision = ctx['gate'].preflight(preview.preview_id)
+                    if ctrl.ensure_fresh_preview():
+                        preview = ctx['previews'].get(ctrl.preview_id)
+                        print("Preview expired during human review; fresh Studio source matched the EXACT reviewed action.")
+                        print("Renewed preview ID:", ctrl.preview_id)
+                    decision = ctx['gate'].preflight(ctrl.preview_id)
                     print("Trusted gate outcome:", decision.outcome)
                     print("Action review status:", decision.review_status)
                     print("Sandbox-only controller eligible:",
@@ -217,6 +221,7 @@ def main() -> None:
                         print("Run preview and both reviews first.")
                         continue
                     result = ctrl.prepare()
+                    preview = ctx['previews'].get(ctrl.preview_id)
                     print("Private backup + durable prepared event:", result.transaction_id)
                     print("Backup ID:", result.backup_id)
                     print("Pending in Studio: False")

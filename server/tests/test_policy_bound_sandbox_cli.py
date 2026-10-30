@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.4 POLICY-BOUND FIXED SANDBOX CLI TESTS
 # File: server/tests/test_policy_bound_sandbox_cli.py
-# Version: 0.1.0
+# Version: 0.1.2
 # Purpose: Verify the human-only CLI defaults to policy deny and never
 #          supplies general Studio source/target or network mutation routes.
 # ============================================================================
@@ -104,3 +104,10 @@ def test_existing_normal_bridge_source_is_unchanged():
     src=(SERVER.parent/'studio_plugin'/'RobloxAI_Bridge.lua').read_text()
     assert 'READ-ONLY' in src.upper()
     assert ':UpdateSourceAsync(' not in src
+
+
+def test_gate_refreshes_expired_preview_before_trusted_preflight():
+    text = CLI.read_text(encoding='utf-8')
+    assert 'ctrl.ensure_fresh_preview()' in text
+    assert "ctx['gate'].preflight(ctrl.preview_id)" in text
+    assert 'preview expires' not in text.lower()  # No global preview TTL disabling.
