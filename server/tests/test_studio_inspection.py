@@ -275,7 +275,7 @@ def test_read_facade_exposes_no_mutating_entrypoints():
 def test_plugin_script_has_only_read_handlers_and_hash_self_tests():
     """Static guard until a real Roblox Studio test can execute Luau."""
     from pathlib import Path
-    plugin_file = Path(__file__).resolve().parents[2] / "studio-plugin" / "RobloxAI_Bridge.lua"
+    plugin_file = Path(__file__).resolve().parents[2] / "studio_plugin" / "RobloxAI_Bridge.lua"
     lua = plugin_file.read_text(encoding="utf-8")
     assert "ScriptEditorService:GetEditorSource(instance)" in lua
     assert "sha256(\"abc\")" in lua
