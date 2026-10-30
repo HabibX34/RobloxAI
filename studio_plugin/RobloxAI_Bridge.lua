@@ -1,7 +1,7 @@
 -- -----------------============================-----------------
 -- ROBLOXAI | LOCAL STUDIO BRIDGE PLUGIN
--- File: roblox_plugin/RobloxAI_Bridge.lua
--- Version: 0.2.0  (development Step 14)
+-- File: studio_plugin/RobloxAI_Bridge.lua
+-- Version: 0.2.1  (Step 14 high-contrast UI hotfix)
 -- Description: Pairs Roblox Studio with a local, authenticated Python
 --              transport using HttpService and a temporary user token.
 --              Adds verified-schema, read-only inspection results.
@@ -34,32 +34,47 @@ local POLL_DELAY_SECONDS = 0.6
 local MAX_RESPONSE_CHARS = 280000
 
 -- ============================================================
--- Create a small local plugin UI; these GUI objects live in the PLUGIN
--- widget, not in the game's Workspace or saved experience hierarchy.
+-- High-contrast local plugin UI. The colors are explicit so text and controls
+-- stay readable in Roblox Studio's dark AND light themes. This section only
+-- creates PluginGui presentation objects; it never edits the saved game.
 -- ============================================================
 local toolbar = plugin:CreateToolbar("RobloxAI")
 local toggle = toolbar:CreateButton("Bridge", "Open RobloxAI local bridge", "")
 local widgetInfo = DockWidgetPluginGuiInfo.new(
-    Enum.InitialDockState.Right, false, false, 360, 260, 300, 220
+    Enum.InitialDockState.Right, false, false, 390, 320, 310, 280
 )
 local widget = plugin:CreateDockWidgetPluginGui("RobloxAIStudioBridgeV1", widgetInfo)
 widget.Title = "RobloxAI | Local Bridge"
 widget.Enabled = false
 
+-- Match the independently tested CAS Lab high-contrast palette. Colors only:
+-- these constants neither change the HTTP bridge nor expand its capabilities.
+local BACKGROUND = Color3.fromRGB(25, 29, 37)
+local TEXT = Color3.fromRGB(239, 244, 251)
+local MUTED_TEXT = Color3.fromRGB(199, 212, 230)
+local INPUT_BACKGROUND = Color3.fromRGB(46, 56, 72)
+local BUTTON_BACKGROUND = Color3.fromRGB(57, 75, 98)
+local STATUS_OK = Color3.fromRGB(151, 235, 186)
+local STATUS_WARNING = Color3.fromRGB(255, 194, 122)
+
 local frame = Instance.new("Frame")
-frame.BackgroundTransparency = 1
+frame.BackgroundTransparency = 0
+frame.BackgroundColor3 = BACKGROUND
+frame.BorderSizePixel = 0
 frame.Size = UDim2.fromScale(1, 1)
 frame.Parent = widget
 
 local function addLabel(name, y, height, contents)
-    -- Centralizes widget styling and avoids writing to the experience.
+    -- Centralizes contrasting text styles for every read-only widget label.
     local label = Instance.new("TextLabel")
     label.Name = name
     label.BackgroundTransparency = 1
+    label.TextColor3 = TEXT
     label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextYAlignment = Enum.TextYAlignment.Top
     label.TextWrapped = true
-    label.TextSize = 13
-    label.Font = Enum.Font.SourceSans
+    label.TextSize = 14
+    label.Font = Enum.Font.Gotham
     label.Text = contents
     label.Position = UDim2.new(0, 12, 0, y)
     label.Size = UDim2.new(1, -24, 0, height)
@@ -67,44 +82,89 @@ local function addLabel(name, y, height, contents)
     return label
 end
 
-addLabel("Title", 8, 25, "Loopback-only / read-only inspection")
-addLabel("PortLabel", 38, 20, "Python bridge port (default 8765):")
+local heading = addLabel("Title", 10, 30, "Loopback-only / read-only inspection")
+heading.TextColor3 = STATUS_WARNING
+local portLabel = addLabel("PortLabel", 47, 22, "Python bridge port (default 8765):")
+portLabel.TextColor3 = MUTED_TEXT
+
 local portInput = Instance.new("TextBox")
 portInput.Name = "Port"
 portInput.Text = "8765"
 portInput.ClearTextOnFocus = false
-portInput.Size = UDim2.new(1, -24, 0, 28)
-portInput.Position = UDim2.new(0, 12, 0, 59)
+portInput.BackgroundColor3 = INPUT_BACKGROUND
+portInput.BorderSizePixel = 0
+portInput.TextColor3 = TEXT
+portInput.PlaceholderColor3 = MUTED_TEXT
+portInput.TextXAlignment = Enum.TextXAlignment.Left
+portInput.TextSize = 16
+portInput.Font = Enum.Font.Gotham
+portInput.Size = UDim2.new(1, -24, 0, 34)
+portInput.Position = UDim2.new(0, 12, 0, 72)
 portInput.Parent = frame
 
-addLabel("TokenLabel", 94, 20, "Paste the temporary pairing token:")
+local tokenLabel = addLabel("TokenLabel", 115, 22, "Paste the temporary pairing token:")
+tokenLabel.TextColor3 = MUTED_TEXT
 local tokenInput = Instance.new("TextBox")
 tokenInput.Name = "PairingToken"
 tokenInput.Text = ""
-tokenInput.PlaceholderText = "Token printed by try_studio_bridge.py"
+tokenInput.PlaceholderText = "Token printed by the local Python bridge"
 tokenInput.ClearTextOnFocus = false
 tokenInput.TextTruncate = Enum.TextTruncate.AtEnd
-tokenInput.Size = UDim2.new(1, -24, 0, 28)
-tokenInput.Position = UDim2.new(0, 12, 0, 115)
+tokenInput.BackgroundColor3 = INPUT_BACKGROUND
+tokenInput.BorderSizePixel = 0
+tokenInput.TextColor3 = TEXT
+tokenInput.PlaceholderColor3 = MUTED_TEXT
+tokenInput.TextXAlignment = Enum.TextXAlignment.Left
+tokenInput.TextSize = 15
+tokenInput.Font = Enum.Font.Gotham
+tokenInput.Size = UDim2.new(1, -24, 0, 34)
+tokenInput.Position = UDim2.new(0, 12, 0, 139)
 tokenInput.Parent = frame
 
 local connectButton = Instance.new("TextButton")
 connectButton.Name = "Connect"
 connectButton.Text = "Connect"
-connectButton.Position = UDim2.new(0, 12, 0, 152)
-connectButton.Size = UDim2.new(0.5, -18, 0, 30)
+connectButton.Position = UDim2.new(0, 12, 0, 187)
+connectButton.Size = UDim2.new(0.5, -18, 0, 38)
+connectButton.BackgroundColor3 = BUTTON_BACKGROUND
+connectButton.BorderSizePixel = 0
+connectButton.TextColor3 = TEXT
+connectButton.TextSize = 15
+connectButton.Font = Enum.Font.Gotham
+connectButton.AutoButtonColor = true
 connectButton.Parent = frame
 
 local disconnectButton = Instance.new("TextButton")
 disconnectButton.Name = "Disconnect"
 disconnectButton.Text = "Disconnect"
-disconnectButton.Position = UDim2.new(0.5, 6, 0, 152)
-disconnectButton.Size = UDim2.new(0.5, -18, 0, 30)
+disconnectButton.Position = UDim2.new(0.5, 6, 0, 187)
+disconnectButton.Size = UDim2.new(0.5, -18, 0, 38)
+disconnectButton.BackgroundColor3 = BUTTON_BACKGROUND
+disconnectButton.BorderSizePixel = 0
+disconnectButton.TextColor3 = TEXT
+disconnectButton.TextSize = 15
+disconnectButton.Font = Enum.Font.Gotham
+disconnectButton.AutoButtonColor = true
 disconnectButton.Parent = frame
 
-local statusLabel = addLabel("Status", 192, 55, "Disconnected")
+local statusLabel = addLabel("Status", 239, 70, "Disconnected")
+statusLabel.Size = UDim2.new(1, -24, 1, -248)
+statusLabel.TextColor3 = MUTED_TEXT
 local function status(text)
     statusLabel.Text = text
+    -- Color coding is a visual aid only; never affects pairing or permissions.
+    if string.find(text, "Paired with", 1, true) then
+        statusLabel.TextColor3 = STATUS_OK
+    elseif string.find(text, "failed", 1, true)
+        or string.find(text, "blocked", 1, true)
+        or string.find(text, "retrying", 1, true)
+        or string.find(text, "invalid", 1, true)
+        or string.find(text, "Enter a TCP", 1, true)
+        or string.find(text, "Paste the", 1, true) then
+        statusLabel.TextColor3 = STATUS_WARNING
+    else
+        statusLabel.TextColor3 = MUTED_TEXT
+    end
 end
 
 -- ============================================================
