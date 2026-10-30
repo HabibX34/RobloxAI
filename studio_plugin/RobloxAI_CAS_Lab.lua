@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ROBLOXAI | ISOLATED STUDIO SOURCE CAS LAB
 -- File: studio_plugin/RobloxAI_CAS_Lab.lua
--- Version: 0.1.0 (Step 18.1, disposable sandbox demonstration)
+-- Version: 0.1.1 (Step 18.1, high-contrast Studio UI hotfix)
 -- Purpose: Test Studio's editor-aware compare-and-swap callback on ONE
 --          manually created ModuleScript in ServerStorage, then restore it.
 -- WARNING: THIS IS AN OPT-IN STUDIO WRITER. Install only in a TEST PLACE.
@@ -36,8 +36,22 @@ local widget = plugin:CreateDockWidgetPluginGui("RobloxAIIsolatedCASTestLabV1", 
 widget.Title = "RobloxAI | Disposable CAS Lab"
 widget.Enabled = false
 
+-- Roblox Studio can run in dark or light theme. Default TextLabel colors in a
+-- PluginGui are not guaranteed to contrast with the dock widget background.
+-- Use explicit, theme-independent high-contrast colors for EVERY text control.
+-- These are presentation values only; no CAS authorization logic changes.
+local BACKGROUND = Color3.fromRGB(25, 29, 37)
+local TEXT = Color3.fromRGB(239, 244, 251)
+local MUTED_TEXT = Color3.fromRGB(199, 212, 230)
+local INPUT_BACKGROUND = Color3.fromRGB(46, 56, 72)
+local BUTTON_BACKGROUND = Color3.fromRGB(57, 75, 98)
+local STATUS_OK = Color3.fromRGB(151, 235, 186)
+local STATUS_WARNING = Color3.fromRGB(255, 194, 122)
+
 local frame = Instance.new("Frame")
-frame.BackgroundTransparency = 1
+frame.BackgroundTransparency = 0
+frame.BackgroundColor3 = BACKGROUND
+frame.BorderSizePixel = 0
 frame.Size = UDim2.fromScale(1, 1)
 frame.Parent = widget
 
@@ -45,11 +59,12 @@ local function label(name, text, y, height)
     local control = Instance.new("TextLabel")
     control.Name = name
     control.BackgroundTransparency = 1
+    control.TextColor3 = TEXT
     control.TextXAlignment = Enum.TextXAlignment.Left
     control.TextYAlignment = Enum.TextYAlignment.Top
     control.TextWrapped = true
     control.TextSize = 14
-    control.Font = Enum.Font.SourceSans
+    control.Font = Enum.Font.Gotham
     control.Text = text
     control.Size = UDim2.new(1, -20, 0, height)
     control.Position = UDim2.fromOffset(10, y)
@@ -57,15 +72,25 @@ local function label(name, text, y, height)
     return control
 end
 
-label("Safety", "TEST PLACE ONLY. Fixed target: ServerStorage/RobloxAI_CAS_Sandbox. No network.", 8, 44)
-label("ConfirmLabel", "Type APPLY SANDBOX or RESTORE SANDBOX before each click:", 58, 35)
+local safetyLabel = label("Safety", "TEST PLACE ONLY. Fixed target: ServerStorage/RobloxAI_CAS_Sandbox. No network.", 8, 44)
+safetyLabel.TextColor3 = STATUS_WARNING
+local confirmLabel = label("ConfirmLabel", "Type APPLY SANDBOX or RESTORE SANDBOX before each click:", 58, 35)
+confirmLabel.TextColor3 = MUTED_TEXT
+
+-- The confirmation box must visibly look editable in both Studio themes.
 local confirmation = Instance.new("TextBox")
 confirmation.Name = "ExplicitHumanConfirmation"
 confirmation.ClearTextOnFocus = false
 confirmation.Text = ""
 confirmation.PlaceholderText = "Exact confirmation phrase"
+confirmation.BackgroundColor3 = INPUT_BACKGROUND
+confirmation.BorderSizePixel = 0
+confirmation.TextColor3 = TEXT
+confirmation.PlaceholderColor3 = MUTED_TEXT
+confirmation.TextXAlignment = Enum.TextXAlignment.Left
 confirmation.TextSize = 16
-confirmation.Size = UDim2.new(1, -20, 0, 31)
+confirmation.Font = Enum.Font.Gotham
+confirmation.Size = UDim2.new(1, -20, 0, 36)
 confirmation.Position = UDim2.fromOffset(10, 95)
 confirmation.Parent = frame
 
@@ -73,8 +98,14 @@ local function button(name, text, x, width)
     local b = Instance.new("TextButton")
     b.Name = name
     b.Text = text
-    b.Size = UDim2.new(width, -12, 0, 34)
-    b.Position = UDim2.new(x, 7, 0, 140)
+    b.BackgroundColor3 = BUTTON_BACKGROUND
+    b.BorderSizePixel = 0
+    b.TextColor3 = TEXT
+    b.TextSize = 15
+    b.Font = Enum.Font.Gotham
+    b.AutoButtonColor = true
+    b.Size = UDim2.new(width, -12, 0, 38)
+    b.Position = UDim2.new(x, 7, 0, 145)
     b.Parent = frame
     return b
 end
@@ -82,9 +113,22 @@ end
 local inspectButton = button("Inspect", "Inspect", 0, 1/3)
 local applyButton = button("ApplyFixedFixture", "Apply fixture", 1/3, 1/3)
 local restoreButton = button("RestoreFixedFixture", "Restore fixture", 2/3, 1/3)
-local statusLabel = label("Status", "Idle. Create the sandbox ModuleScript first.", 187, 130)
+local statusLabel = label("Status", "Idle. Create the sandbox ModuleScript first.", 195, 155)
+-- Expand the status area when the window is resized taller.
+statusLabel.Size = UDim2.new(1, -20, 1, -205)
+statusLabel.TextColor3 = MUTED_TEXT
 local function status(text)
     statusLabel.Text = text
+    -- Clear visual feedback. Status text remains a READ-ONLY output label.
+    if string.find(text, "BLOCKED", 1, true) or string.find(text, "CONFLICT", 1, true)
+        or string.find(text, "UNKNOWN", 1, true) or string.find(text, "REJECTED", 1, true) then
+        statusLabel.TextColor3 = STATUS_WARNING
+    elseif string.find(text, "ORIGINAL", 1, true) or string.find(text, "PROPOSED", 1, true)
+        or string.find(text, "MATCHING POST-UPDATE", 1, true) then
+        statusLabel.TextColor3 = STATUS_OK
+    else
+        statusLabel.TextColor3 = TEXT
+    end
 end
 
 -- SHA-256 of exact UTF-8 bytes, copied from the verified read-only bridge.
