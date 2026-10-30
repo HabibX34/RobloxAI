@@ -227,7 +227,7 @@ def test_no_ungrounded_or_write_operations_in_empty_project(kind,target):
 @pytest.mark.parametrize("bad",[
     "", "not json", "```json\n{}\n```", "[]", '{}', '{"schema_version":1}',
     '{"schema_version":1,"schema_version":1}', '{"schema_version":NaN}',
-    'while true do end', "x"*91000, None, 3,
+    'while true do end', pytest.param("x"*91000, id="oversized-model-response-91000-chars"), None, 3,
 ])
 def test_bad_model_output_never_records_draft(bad):
     ctx=setup(kinds=("inspect",));ctx.provider.generate.return_value=bad
