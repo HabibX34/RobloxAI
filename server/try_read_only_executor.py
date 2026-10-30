@@ -1,0 +1,190 @@
+# -----------------============================-----------------
+# ROBLOXAI | STEP 15 LIVE TRUSTED READ-ONLY EXECUTOR DEMONSTRATION
+# File: server/try_read_only_executor.py
+# Version: 0.1.0  (development Step 15)
+# Purpose: Show complete validated plan → action draft → autonomy policy →
+#          authenticated Studio bridge → receipt → inspect-step completion.
+# Important: NO LLM, arbitrary code execution, Studio modifications, SQLite,
+#            project memory writes or automatic retry are performed.
+# -----------------============================-----------------
+
+from __future__ import annotations
+# Allows readable modern types with no extra dependency setup.
+
+import argparse
+# Accept a chosen port and a trusted local project label.
+
+import json
+# Build canonical model-shaped, VALIDATED action descriptions as text.
+
+from app.assistant.orchestrator import Orchestrator
+# Store the static example plan and manage its dependency structure.
+
+from app.assistant.planner import DevelopmentPlan, PlanStep
+# Reuse the exact already-validated Planner plan-record types.
+
+from app.services.action_service import ActionService, ActionValidationError, ActionStateError
+# Validate each test draft against the actual selected proposal and step.
+
+from app.services.autonomy_policy import AutonomyPolicy, AutonomyBudgetError, policy_from_config
+# Classify unattended routine reads and enforce cancellation/operation budgets.
+
+from app.services.read_only_executor import TrustedReadOnlyExecutor, ReadExecutionError
+# New Step 15 trusted read-only execution and step completion layer.
+
+from app.tools.studio_bridge import LocalStudioBridgeServer, StudioBridge, StudioBridgeError
+# Keep traffic on authenticated IPv4 localhost HTTP, with fresh pairing secret.
+
+from app.tools.studio_contract import StudioProtocolError
+# Refuse invalid Studio paths or parameters before any network request.
+
+from app.tools.studio_inspection import StudioInspector
+# Exact authenticated, source-hash-validating Step 14 read facade.
+
+
+class DemoPlanner:
+    """Return a STATIC, operator-known plan; never call Ollama."""
+
+    def create_plan(self, request: str, **_: object) -> DevelopmentPlan:
+        """Require a successful first inspect before a dependent script read."""
+        return DevelopmentPlan(
+            schema_version=1,
+            goal="Demonstrate a bounded, safe Studio inspection workflow",
+            assumptions=(), open_questions=(),
+            steps=(
+                PlanStep("S1", "Inspect Studio hierarchy", "Read a service tree", "inspect", ()),
+                PlanStep("S2", "Read an existing script", "Read a module source and hash", "inspect", ("S1",)),
+            ),
+        )
+
+
+def draft(actions: ActionService, proposal_id: str, step_id: str,
+          operation: str, target: tuple[str, ...], *, depth: int | None = None):
+    """Construct model-shaped JSON data which ActionService must validate."""
+    parameters = {"max_depth": depth} if operation == "studio.inspect_hierarchy" else {}
+    packet = {
+        "schema_version": 1, "proposal_id": proposal_id, "step_id": step_id,
+        "actions": [{"id": "A1", "kind": operation,
+                     "target": list(target), "parameters": parameters}],
+    }
+    return actions.propose_actions(
+        json.dumps(packet), proposal_id=proposal_id, step_id=step_id,
+    )
+
+
+def show_result(record) -> None:
+    """Display validation evidence WITHOUT printing potentially secret code."""
+    print("Operation:", record.operation)
+    print("Executor outcome:", record.outcome)
+    print("Paired plugin result verified:", record.success)
+    print("Independently verified Studio identity: False")
+    print("Can modify Studio: False")
+    if record.reason:
+        print("Reason:", record.reason)
+    if record.receipt and record.receipt.hierarchy:
+        hierarchy = record.receipt.hierarchy
+        print("Reported nodes:", len(hierarchy.nodes), "| Truncated:", hierarchy.truncated)
+        for node in hierarchy.nodes:
+            print(" ", "/".join(node.path), f"({node.class_name})")
+    elif record.receipt and record.receipt.script:
+        source = record.receipt.script
+        print("Script class:", source.class_name)
+        print("Editor source digest validated locally:", record.receipt.source_sha256_validated)
+        print("Source SHA-256:", source.sha256)
+        print("Source characters (hidden by default):", len(source.source))
+        print("Source is kept ONLY in this process and is not written to a file.")
+
+
+def main() -> None:
+    """Run a manual, read-only inspection example with real Roblox Studio."""
+    parser = argparse.ArgumentParser(description="RobloxAI Step 15 trusted read-only executor demo")
+    parser.add_argument("--port", type=int, default=8765,
+                        help="Local server port; 8765 is the Step 13/14 default")
+    parser.add_argument("--project", default="Local Studio Demo",
+                        help="Trusted user-selected project LABEL; not Roblox place attestation")
+    args = parser.parse_args()
+    # Load the existing app configuration only when the developer runs the
+    # demo; importing the module for tests must not touch configuration.
+    from app.core.config import load_config
+    policy = AutonomyPolicy(policy_from_config(load_config()))
+    orchestrator = Orchestrator(DemoPlanner())
+    plan = orchestrator.propose("Read Studio project safely", project_name=args.project)
+    actions = ActionService(orchestrator)
+    bridge = StudioBridge()
+    inspector = StudioInspector(bridge)
+    executor = TrustedReadOnlyExecutor(actions, orchestrator, policy, inspector)
+    server = LocalStudioBridgeServer(bridge, port=args.port)
+
+    started_inspection = False
+    started_script = False
+    try:
+        server.start()
+        print("RobloxAI | Step 15 TRUSTED READ-ONLY EXECUTOR")
+        print("Listening at:", f"http://127.0.0.1:{server.port}")
+        print("Project LABEL:", args.project)
+        print("Approval preference:", policy.settings.require_approval)
+        print("Pair the existing Step 14 RobloxAI plugin with this token LOCALLY:")
+        print("PAIRING TOKEN:", bridge.pairing_token)
+        print("Never share the pairing token or script-source contents.")
+        print("Read-only protocol ONLY. No Studio edits, shell, SQLite, or Luau execution.")
+        print("Commands: status | inspect SERVICE [depth] | read SERVICE/SCRIPT | progress | exit")
+        while True:
+            try:
+                text = input("trusted-read> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                break
+            if text.lower() in {"exit", "quit", "stop"}:
+                break
+            if text.lower() == "status":
+                print("Studio plugin paired:", "YES" if bridge.connected else "NO")
+                print("Read-only action slots left:", executor.budget.snapshot().actions_remaining)
+                continue
+            if text.lower() == "progress":
+                print("S1 inspect complete:", executor.step_completed(plan.proposal_id, "S1"))
+                print("S2 dependent read complete:", executor.step_completed(plan.proposal_id, "S2"))
+                continue
+            words = text.split()
+            try:
+                if len(words) in (2, 3) and words[0].lower() == "inspect":
+                    if started_inspection:
+                        print("S1 was already attempted. Start a new demo to retry a failed read safely.")
+                        continue
+                    depth = int(words[2]) if len(words) == 3 else 2
+                    target = tuple(words[1].split("/"))
+                    batch = draft(actions, plan.proposal_id, "S1", "studio.inspect_hierarchy", target, depth=depth)
+                    started_inspection = True
+                    record = executor.execute(batch.batch_id, "A1")
+                    show_result(record)
+                    if record.success:
+                        completed = executor.complete_inspect_step(plan.proposal_id, "S1")
+                        print("S1 completed with evidence:", completed.action_count, "successful read")
+                elif len(words) == 2 and words[0].lower() == "read":
+                    if started_script:
+                        print("S2 was already attempted. Start a new demo to retry safely.")
+                        continue
+                    if not executor.step_completed(plan.proposal_id, "S1"):
+                        print("S2 blocked: complete S1 inspect successfully first.")
+                        continue
+                    target = tuple(words[1].split("/"))
+                    batch = draft(actions, plan.proposal_id, "S2", "studio.read_script", target)
+                    started_script = True
+                    record = executor.execute(batch.batch_id, "A1")
+                    show_result(record)
+                    if record.success:
+                        executor.complete_inspect_step(plan.proposal_id, "S2")
+                        print("S2 completed with a correlated source-hash-validated receipt.")
+                elif text:
+                    print("Commands: status | inspect SERVICE [depth] | read SERVICE/SCRIPT | progress | exit")
+            except (ReadExecutionError, StudioBridgeError, StudioProtocolError,
+                    ActionValidationError, ActionStateError, AutonomyBudgetError, ValueError) as exc:
+                print("Trusted read refused:", str(exc))
+    finally:
+        # Cancellation ensures an outstanding read cannot authorize progress.
+        executor.cancel()
+        server.close()
+        print("Step 15 demo ended; no Studio modifications or persistent project writes.")
+
+
+if __name__ == "__main__":
+    main()

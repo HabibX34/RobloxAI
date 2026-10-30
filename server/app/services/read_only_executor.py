@@ -1,0 +1,415 @@
+# -----------------============================-----------------
+# ROBLOXAI | TRUSTED READ-ONLY EXECUTOR
+# File: server/app/services/read_only_executor.py
+# Version: 0.1.0  (development Step 15)
+# Purpose: Execute bounded READ-ONLY Studio actions from validated plans,
+#          using the already-authenticated StudioInspector and autonomy policy.
+# Security: No writes, Luau execution, model-controlled permissions, SQLite,
+#           filesystem changes, or automatic source-code modifications.
+# -----------------============================-----------------
+
+from __future__ import annotations
+# Allow type names in annotations without eagerly evaluating all imports.
+
+from dataclasses import dataclass
+# Frozen records preserve exact execution receipts and prerequisite claims.
+
+from datetime import datetime, timezone
+# All public event timestamps use timezone-aware UTC.
+
+from hashlib import sha256
+# Fingerprint the manifest of actions required to complete an inspect step.
+
+from json import dumps
+# Canonical JSON avoids ambiguous manifest serialization.
+
+from math import isfinite
+# Reject infinity and NaN timeouts even though they are floats.
+
+from threading import RLock
+# Serialize executions so a batch cannot dispatch a duplicate read in parallel.
+
+from typing import Callable
+# Describes the trusted, injectable UTC clock.
+
+from app.assistant.orchestrator import Orchestrator, ProposalNotFoundError
+# Trusted registry of existing validated development plans and dependencies.
+
+from app.services.action_service import (
+    ActionService, ActionBatch, ProposedAction, ActionStateError, _actions_digest,
+)
+# ActionService keeps model-proposed text inert and fingerprints exact drafts.
+
+from app.services.approval_service import proposal_fingerprint
+# Recalculate parent-plan hash instead of assuming a prior review is current.
+
+from app.services.autonomy_policy import (
+    AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, PolicyRequest,
+)
+# Step 12 classifies routine reads and enforces hard budgets/cancellation.
+
+from app.tools import studio_contract as contract
+# Step 11 independently validates target, operation, and canonical parameters.
+
+from app.tools.studio_bridge import StudioBridgeError
+# Step 13 explicitly distinguishes connection/timeouts/transport failures.
+
+from app.tools.studio_inspection import InspectionReceipt, StudioInspector
+# Step 14 is the ONLY bridge-backed read facade this executor invokes.
+
+
+# ============================================================
+# Public errors and READ-only receipts
+# ============================================================
+
+class ReadExecutionError(RuntimeError):
+    """The trusted controller cannot dispatch this action safely."""
+
+
+class ReadPrerequisiteError(ReadExecutionError):
+    """A dependency lacks complete, still-current read-only evidence."""
+
+
+@dataclass(frozen=True)
+class ReadExecutionRecord:
+    """Result of ONE validated request; NOT a write-authorization token.
+
+    The nested inspection receipt is authenticated-plugin-reported data,
+    NOT independent cryptographic attestation of Roblox Studio identity.
+    Source text is retained only in process memory, not written to logs.
+    """
+
+    proposal_id: str
+    step_id: str
+    batch_id: str
+    action_id: str
+    action_fingerprint: str
+    plan_fingerprint: str
+    policy_fingerprint: str
+    operation: str
+    target: tuple[str, ...]
+    outcome: str  # "succeeded" | "reported_error" | "transport_error" | "invalidated"
+    reason: str | None
+    receipt: InspectionReceipt | None
+    finished_at: datetime
+
+    @property
+    def success(self) -> bool:
+        """Only a valid unrevoked protocol success counts as evidence."""
+        return self.outcome == "succeeded" and self.receipt is not None and self.receipt.success
+
+    @property
+    def can_modify_studio(self) -> bool:
+        """Read receipts never carry write or execution authority."""
+        return False
+
+
+@dataclass(frozen=True)
+class ReadStepCompletion:
+    """Exact manifest of successful reads for one INSPECT step.
+
+    This is an executor bookkeeping claim (not a verification of the
+    semantics of design, implementation, tests, or human review).
+    """
+
+    proposal_id: str
+    step_id: str
+    plan_fingerprint: str
+    manifest_fingerprint: str
+    action_count: int
+    recorded_at: datetime
+
+    @property
+    def independently_verified(self) -> bool:
+        """A paired plugin isn't independent Studio process attestation."""
+        return False
+
+
+# ============================================================
+# The only supported external read operations
+# ============================================================
+
+class TrustedReadOnlyExecutor:
+    """Consume trusted, stored action drafts through StudioInspector only.
+
+    Security invariants:
+    - The LLM never chooses trusted project identity, policy, or bridge.
+    - ActionService and Orchestrator must be the SAME object graph.
+    - A proposed plan step is not marked complete by model assertions.
+    - An inspection step completes only after ALL currently registered
+      draft read actions succeed, with no extra or stale drafts.
+    - New drafts/discards invalidate old step completion manifests.
+    - A rejected/pending/stale human review blocks execution; an absent
+      review does not interrupt routine reads that policy allows.
+    - Read-only execution never consumes Step 10's write consent records.
+    - Cancellation is checked both before AND after an outstanding read.
+    - This class has no write dispatcher, arbitrary shell, or Luau runner.
+    """
+
+    def __init__(
+        self,
+        actions: ActionService,
+        orchestrator: Orchestrator,
+        policy: AutonomyPolicy,
+        inspector: StudioInspector,
+        *,
+        budget: AutonomyRunBudget | None = None,
+        max_records: int = 250,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
+        if not isinstance(actions, ActionService) or not isinstance(orchestrator, Orchestrator):
+            raise TypeError("actions and orchestrator must be real trusted service instances")
+        if actions._orchestrator is not orchestrator:
+            raise ReadExecutionError("ActionService belongs to a different Orchestrator")
+        if not isinstance(policy, AutonomyPolicy) or not isinstance(inspector, StudioInspector):
+            raise TypeError("policy and inspector must be the trusted service types")
+        if budget is not None and (not isinstance(budget, AutonomyRunBudget) or budget.settings != policy.settings):
+            raise ReadExecutionError("Budget must use the exact same trusted policy settings")
+        if type(max_records) is not int or not 1 <= max_records <= 1000:
+            raise ValueError("max_records must be an integer between 1 and 1000")
+        if clock is not None and not callable(clock):
+            raise TypeError("clock must be callable")
+
+        self._actions = actions
+        self._orchestrator = orchestrator
+        self._policy = policy
+        self._inspector = inspector
+        self._budget = budget or AutonomyRunBudget(policy.settings)
+        self._policy_fingerprint = policy.policy_fingerprint
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._max_records = max_records
+        self._records: dict[tuple[str, str], ReadExecutionRecord] = {}
+        self._completions: dict[tuple[str, str], ReadStepCompletion] = {}
+        self._lock = RLock()
+
+    @property
+    def budget(self) -> AutonomyRunBudget:
+        """Expose the existing bounded, cancellable Step 12 budget."""
+        return self._budget
+
+    def cancel(self) -> None:
+        """Stop future dispatches, including one returning from a live read.
+
+        We deliberately avoid acquiring the executor's dispatch lock here:
+        a caller can cancel even while another thread is awaiting Studio.
+        A result already in flight may arrive, but cannot count as success.
+        """
+        self._budget.cancel()
+
+    def records(self) -> tuple[ReadExecutionRecord, ...]:
+        """Immutable session-only results in chronological insertion order."""
+        with self._lock:
+            return tuple(self._records.values())
+
+    def _checked_plan_and_batch(self, batch_id: str) -> tuple[ActionBatch, object, object]:
+        """Check exact stored plan/action fingerprints, current policy and review."""
+        try:
+            batch = self._actions.get_batch(batch_id)
+            proposal = self._orchestrator.get_proposal(batch.proposal_id)
+        except (ActionStateError, ProposalNotFoundError) as exc:
+            raise ReadExecutionError("Action batch or parent proposal no longer exists") from exc
+        if proposal.project_name is None or type(proposal.project_name) is not str or not proposal.project_name.strip():
+            raise ReadExecutionError("A trusted, selected project name is required")
+        if batch.project_name != proposal.project_name:
+            raise ReadExecutionError("Action batch project no longer matches the selected project")
+        if proposal_fingerprint(proposal) != batch.plan_fingerprint:
+            raise ReadExecutionError("Parent plan fingerprint is stale")
+        if _actions_digest(batch.actions, proposal_id=batch.proposal_id, step_id=batch.step_id) != batch.action_fingerprint:
+            raise ReadExecutionError("Action descriptions no longer match their fingerprint")
+        steps = {step.id: step for step in proposal.plan.steps}
+        step = steps.get(batch.step_id)
+        if step is None:
+            raise ReadExecutionError("Selected plan step is missing")
+        review = next((r for r in self._orchestrator.review(batch.proposal_id).steps if r.step_id == step.id), None)
+        if review is None or review.review_status in {"rejected", "pending", "stale", "expired"}:
+            raise ReadExecutionError("Existing human review prevents unattended read")
+        if self._policy.policy_fingerprint != self._policy_fingerprint:
+            raise ReadExecutionError("Trusted policy changed during this run")
+        return batch, proposal, step
+
+    def _manifest(self, proposal_id: str, step_id: str) -> tuple[str, tuple[tuple[str, ProposedAction, str, str], ...]]:
+        """Bind step completion to ALL currently registered exact actions.
+
+        The manifest includes each batch fingerprint and action ID, so
+        adding another read, changing an action, or discarding a batch
+        invalidates an already completed step.
+        """
+        rows: list[tuple[str, ProposedAction, str, str]] = []
+        for batch in self._actions.list_batches():
+            if batch.proposal_id == proposal_id and batch.step_id == step_id:
+                self._checked_plan_and_batch(batch.batch_id)
+                for action in batch.actions:
+                    # Non-read actions make read-only step completion impossible.
+                    if action.kind not in contract.READ_OPERATIONS:
+                        raise ReadPrerequisiteError("A step containing writes cannot be completed by the read-only executor")
+                    contract.draft_request_from_action(action)
+                    rows.append((batch.batch_id, action, batch.action_fingerprint, batch.plan_fingerprint))
+        if not rows:
+            raise ReadPrerequisiteError("A step without recorded read actions cannot count as complete")
+        signature = [
+            {"batch": batch_id, "action": action.id, "action_hash": action_hash, "plan_hash": plan_hash}
+            for batch_id, action, action_hash, plan_hash in rows
+        ]
+        raw = dumps(signature, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return sha256(raw.encode("utf-8")).hexdigest(), tuple(rows)
+
+    def _completion_current(self, proposal_id: str, step_id: str, seen: frozenset[str] = frozenset()) -> bool:
+        """Validate stored completion AND all recursively required steps."""
+        if step_id in seen:
+            return False
+        recorded = self._completions.get((proposal_id, step_id))
+        if recorded is None:
+            return False
+        try:
+            proposal = self._orchestrator.get_proposal(proposal_id)
+            step = next(row for row in proposal.plan.steps if row.id == step_id)
+            if step.kind != "inspect" or proposal_fingerprint(proposal) != recorded.plan_fingerprint:
+                return False
+            manifest, rows = self._manifest(proposal_id, step_id)
+            if manifest != recorded.manifest_fingerprint or len(rows) != recorded.action_count:
+                return False
+            for batch_id, action, action_hash, plan_hash in rows:
+                result = self._records.get((batch_id, action.id))
+                if result is None or not result.success or result.action_fingerprint != action_hash or result.plan_fingerprint != plan_hash:
+                    return False
+            return all(self._completion_current(proposal_id, dep, seen | {step_id}) for dep in step.depends_on)
+        except (ReadExecutionError, ReadPrerequisiteError, ActionStateError, ProposalNotFoundError, StopIteration, contract.StudioProtocolError):
+            return False
+
+    def step_completed(self, proposal_id: str, step_id: str) -> bool:
+        """Check a completion against the current plan, drafts and evidence."""
+        with self._lock:
+            return self._completion_current(proposal_id, step_id)
+
+    def complete_inspect_step(self, proposal_id: str, step_id: str) -> ReadStepCompletion:
+        """Mark a pure INSPECT step complete using observed read results.
+
+        Design/implement/test/review steps need other real evidence and
+        may never be falsely certified by this executor.
+        """
+        with self._lock:
+            try:
+                proposal = self._orchestrator.get_proposal(proposal_id)
+            except ProposalNotFoundError as exc:
+                raise ReadPrerequisiteError("Unknown parent proposal") from exc
+            step = next((s for s in proposal.plan.steps if s.id == step_id), None)
+            if step is None or step.kind != "inspect":
+                raise ReadPrerequisiteError("Only an actual INSPECT plan step can be completed here")
+            self._budget._check_live()
+            for dep in step.depends_on:
+                if not self._completion_current(proposal_id, dep):
+                    raise ReadPrerequisiteError("A prerequisite inspect step is not currently complete")
+            manifest, rows = self._manifest(proposal_id, step_id)
+            for batch_id, action, action_hash, plan_hash in rows:
+                record = self._records.get((batch_id, action.id))
+                if record is None or not record.success or record.action_fingerprint != action_hash or record.plan_fingerprint != plan_hash:
+                    raise ReadPrerequisiteError("Every registered read must have a valid success result")
+            completion = ReadStepCompletion(
+                proposal_id=proposal_id, step_id=step_id,
+                plan_fingerprint=proposal_fingerprint(proposal),
+                manifest_fingerprint=manifest, action_count=len(rows),
+                recorded_at=self._checked_clock(),
+            )
+            self._completions[(proposal_id, step_id)] = completion
+            return completion
+
+    def _checked_clock(self) -> datetime:
+        """Refuse naive timestamps in developer-supplied test clocks."""
+        now = self._clock()
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            raise ReadExecutionError("Trusted clock must return a timezone-aware datetime")
+        return now
+
+    def execute(self, batch_id: str, action_id: str, *, timeout: float = 15.0) -> ReadExecutionRecord:
+        """Dispatch one exact draft READ to StudioInspector after all guards.
+
+        Requests are serialized here. The bridge itself can deliver only
+        one in-flight read. No callable or arbitrary command from model
+        content is ever invoked.
+        """
+        if type(timeout) not in (float, int) or not isfinite(timeout) or not 0 < timeout <= 300:
+            raise ValueError("timeout must be a finite number between 0 and 300")
+        if type(batch_id) is not str or type(action_id) is not str:
+            raise ReadExecutionError("Batch and action IDs must be strings")
+        with self._lock:
+            if (batch_id, action_id) in self._records:
+                raise ReadExecutionError("An action can be dispatched only once per executor session")
+            if len(self._records) >= self._max_records:
+                raise ReadExecutionError("Executor session receipt limit reached")
+            batch, proposal, step = self._checked_plan_and_batch(batch_id)
+            action = next((a for a in batch.actions if a.id == action_id), None)
+            if action is None:
+                raise ReadExecutionError("Action ID is not part of the selected batch")
+            if action.kind not in contract.READ_OPERATIONS:
+                raise ReadExecutionError("Studio write operations are NEVER supported by this executor")
+            # This checks source / expected SHA smuggling and strict target.
+            draft_request = contract.draft_request_from_action(action)
+            for dependency in step.depends_on:
+                if not self._completion_current(proposal.proposal_id, dependency):
+                    raise ReadPrerequisiteError("Prerequisite has not completed verified read-only work")
+            decision = self._policy.evaluate(PolicyRequest(
+                operation=action.kind, project_name=proposal.project_name,
+                target=action.target, actions_in_batch=len(batch.actions),
+            ))
+            if decision.outcome != "unattended" or decision.policy_fingerprint != self._policy_fingerprint:
+                raise ReadExecutionError("Current trusted policy does not allow an unattended read")
+            self._checked_clock()
+            self._budget.reserve_actions(1)
+
+            # No outbound request can be sent until every guard above passes.
+            receipt: InspectionReceipt | None = None
+            reason: str | None = None
+            outcome = "transport_error"
+            try:
+                if action.kind == "studio.inspect_hierarchy":
+                    receipt = self._inspector.inspect(draft_request.target, max_depth=draft_request.max_depth, timeout=timeout)
+                else:
+                    receipt = self._inspector.read_script(draft_request.target, timeout=timeout)
+                if (receipt.request.operation != action.kind or receipt.request.target != action.target
+                    or receipt.request.max_depth != draft_request.max_depth
+                    or receipt.response.request_id != receipt.request.request_id
+                    or not receipt.transport_authenticated):
+                    raise ReadExecutionError("Inspection receipt did not match the trusted action")
+                if receipt.success:
+                    outcome = "succeeded"
+                else:
+                    outcome = "reported_error"
+                    reason = receipt.error.code if receipt.error is not None else "remote_error"
+            except (StudioBridgeError, contract.StudioProtocolError, ReadExecutionError) as exc:
+                # Do not log source text, pairing secrets or untrusted errors.
+                outcome = "transport_error"
+                reason = type(exc).__name__
+                receipt = None
+
+            # A cancellation or stale plan during the round-trip cannot
+            # turn a previously valid request into a completed dependency.
+            try:
+                self._budget._check_live()
+                checked_batch, _, _ = self._checked_plan_and_batch(batch_id)
+                if checked_batch.action_fingerprint != batch.action_fingerprint:
+                    raise ReadExecutionError("Action batch changed while Studio was reading")
+                decision_after = self._policy.evaluate(PolicyRequest(
+                    operation=action.kind, project_name=proposal.project_name,
+                    target=action.target, actions_in_batch=len(batch.actions),
+                ))
+                if decision_after.outcome != "unattended" or decision_after.policy_fingerprint != decision.policy_fingerprint:
+                    raise ReadExecutionError("Read policy no longer allows this action")
+                for dependency in step.depends_on:
+                    if not self._completion_current(proposal.proposal_id, dependency):
+                        raise ReadPrerequisiteError("Prerequisite changed during read")
+            except (AutonomyBudgetError, ReadExecutionError, ReadPrerequisiteError) as exc:
+                outcome = "invalidated"
+                reason = type(exc).__name__
+
+            record = ReadExecutionRecord(
+                proposal_id=batch.proposal_id, step_id=batch.step_id,
+                batch_id=batch_id, action_id=action_id,
+                action_fingerprint=batch.action_fingerprint,
+                plan_fingerprint=batch.plan_fingerprint,
+                policy_fingerprint=decision.policy_fingerprint,
+                operation=action.kind, target=action.target,
+                outcome=outcome, reason=reason, receipt=receipt,
+                finished_at=self._checked_clock(),
+            )
+            self._records[(batch_id, action_id)] = record
+            return record
