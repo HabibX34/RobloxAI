@@ -1,12 +1,13 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.4 POLICY-BOUND SANDBOX CONTROLLER TESTS
 # File: server/tests/test_policy_bound_sandbox.py
-# Version: 0.1.0
+# Version: 0.1.1 (test import portability fix)
 # Purpose: End-to-end trusted plan/action approval, fixed CAS scope, backup,
 #          revocation, readback, no retry and refusal of general writes.
 # ============================================================================
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -29,13 +30,37 @@ from app.services.sandbox_transaction_journal import SandboxTransactionJournal
 from app.services.sandbox_write_session import SandboxWriteSession
 from app.services.trusted_write_dispatcher import TrustedWriteDispatcher
 from app.tools.studio_bridge import StudioBridge
-from app.tools.studio_inspection import StudioInspector
+from app.tools import studio_contract as studio_contract
+from app.tools.studio_inspection import StudioInspector, InspectionReceipt
 from app.tools.studio_sandbox_cas_transport import SandboxCASCoordinator, PROTOCOL
 from app.tools.studio_cas_lab_contract import (
     APPLY_CONFIRMATION, RESTORE_CONFIRMATION, ORIGINAL_SOURCE, PROPOSED_SOURCE,
     ORIGINAL_SHA256, PROPOSED_SHA256, SANDBOX_TARGET,
 )
-from test_sandbox_write_session import receipt
+
+
+def receipt(source, *, target=SANDBOX_TARGET, cls='ModuleScript'):
+    """Construct a genuine read receipt without importing another test module.
+
+    Other test files are not required to be top-level importable under every
+    pytest import mode or Python installation (including Python 3.15).
+    """
+    request = studio_contract.make_request('studio.read_script', target)
+    response = studio_contract.decode_response(json.dumps({
+        'type': 'response',
+        'version': 1,
+        'request_id': request.request_id,
+        'operation': 'studio.read_script',
+        'status': 'ok',
+        'error': None,
+        'result': {
+            'target': list(target),
+            'class_name': cls,
+            'source': source,
+            'sha256': hashlib.sha256(source.encode('utf-8')).hexdigest(),
+        },
+    }), expected_request=request)
+    return InspectionReceipt(request, response, datetime.now(timezone.utc))
 
 
 @pytest.fixture
