@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5E2 FRESH READ-ONLY RECOVERY TESTS
 # File: server/tests/test_scoped_recovery_readback.py
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Correlated source read, CAS-state classification and inert rollback.
 # ============================================================================
 from dataclasses import replace
@@ -19,7 +19,65 @@ from app.services.write_target_lock import StudioTargetLock
 from app.tools.studio_bridge import StudioBridge
 from app.tools.studio_inspection import StudioInspector, InspectionReceipt
 from app.tools import studio_contract
-from test_scoped_failure_matrix import env, trim, OLD_SOURCE, OLD, NEW
+
+# Keep test fixtures self-contained: pytest on Windows does not necessarily put
+# the tests/ directory on sys.path. Importing a sibling test by bare name can
+# fail at collection when pytest uses importlib import mode.
+
+PROJECT = "DISPOSABLE_SCOPED_LAB_ONLY"
+OLD_SOURCE = "-- ROBLOXAI SCOPED LAB TEST ONLY\nreturn { value = 1 }"
+OLD = sha256(OLD_SOURCE.encode()).hexdigest()
+NEW = sha256(b"-- ROBLOXAI SCOPED LAB TEST ONLY\nreturn { value = 8 }").hexdigest()
+STAGES = ["prepared", "queue_intent", "queued", "delivered", "plugin_succeeded", "verified"]
+
+
+class Journal:
+    def __init__(self, rows):self.rows = rows
+    def history(self, txid):
+        if not self.rows or self.rows[0]["txid"] != txid:raise RuntimeError("journal_missing")
+        return [dict(r) for r in self.rows]
+
+
+class Store:
+    def __init__(self, row):self.row = row
+    def load(self, key):
+        if isinstance(self.row, Exception):raise self.row
+        return self.row
+
+
+@pytest.fixture(params=["ServerStorage/RobloxAI_Scoped_Test_A", "ServerStorage/RobloxAI_Scoped_Test_B"])
+def env(request):
+    txid, backup_id, request_id = str(uuid4()), str(uuid4()), str(uuid4())
+    target = request.param
+    now = datetime.now(timezone.utc) - timedelta(seconds=300)
+    rows = [dict(txid=txid,seq=i,project=PROJECT,target=target,expected=OLD,proposed=NEW,
+                 backup_id=backup_id,request_id=request_id if st in {"queued","delivered","plugin_succeeded"} else "",
+                 state=st,time=now.isoformat()) for i,st in enumerate(STAGES)]
+    j = Journal(rows)
+    b = Store(SimpleNamespace(backup_id=backup_id,target=tuple(target.split("/")),project_name=PROJECT,
+                              script_class="ModuleScript",expected_sha256=OLD,proposed_sha256=NEW,
+                              original_source=OLD_SOURCE))
+    p = Store(SimpleNamespace(transaction_id=txid,backup_id=backup_id,project=PROJECT,
+                              target=tuple(target.split("/")),script_class="ModuleScript",review_status="authorized",
+                              expected_sha256=OLD,proposed_sha256=NEW,plan_fingerprint=OLD,
+                              action_fingerprint=NEW,policy_fingerprint=sha256(b"policy").hexdigest()))
+    a=ScopedTransactionAuditor(journal=j,backup=b,policy_receipts=p)
+    return SimpleNamespace(txid=txid,target=target,rows=rows,j=j,b=b,p=p,a=a)
+
+
+def trim(e,state,*,recent=False):
+    if state in STAGES:
+        e.j.rows=e.rows[:STAGES.index(state)+1]
+    elif state == "plugin_failed":
+        e.j.rows=e.rows[:4]+[dict(e.rows[4],seq=4,state="plugin_failed")]
+    elif state == "unknown":
+        e.j.rows=e.rows[:3]+[dict(e.rows[3],seq=3,state="unknown",request_id="")]
+    elif state == "observed_other":
+        e.j.rows=e.rows[:3]+[dict(e.rows[3],seq=3,state="unknown",request_id=""),
+                             dict(e.rows[4],seq=4,state="observed_other",request_id="")]
+    if recent:
+        e.j.rows[-1]["time"]=datetime.now(timezone.utc).isoformat()
+
 
 
 def make_receipt(target,source,*,script_class="ModuleScript",age=0,verified=False,auth=True):
