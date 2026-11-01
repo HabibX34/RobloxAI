@@ -1,8 +1,9 @@
 # ============================================================================
 # ROBLOXAI | H2 SCOPED PLUGIN GENERATOR CONTRACT TESTS
 # File: server/tests/test_scoped_plugin_h2_upgrade.py
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Protect precise plugin patching and fail-closed session checks.
+# Windows: Deterministic LF fixture bytes; bounded pytest IDs; correct repo root.
 # ============================================================================
 from __future__ import annotations
 
@@ -179,7 +180,7 @@ def test_duplicate_anchor_denied(v1, anchor):
     with pytest.raises(PluginUpgradeError):
         generate_h2_plugin(v1 + anchor)
 
-@pytest.mark.parametrize('bad', ['\0', 'x' * 110_000])
+@pytest.mark.parametrize('bad', ['\0', pytest.param('x' * 110_000, id='oversized_source_110k')])
 def test_invalid_source_size_denied(v1,bad):
     with pytest.raises(PluginUpgradeError):
         generate_h2_plugin(v1+bad)
@@ -209,7 +210,8 @@ def fixture_repo(tmp_path,v1):
     root = tmp_path / 'testrepo'
     plugin = root / 'studio_plugin'
     plugin.mkdir(parents=True)
-    (plugin / V1_NAME).write_text(v1, encoding='utf-8')
+    # write_text() translates LF to CRLF on Windows; preserve exact fixture bytes.
+    (plugin / V1_NAME).write_bytes(v1.encode('utf-8'))
     return root
 
 
@@ -218,7 +220,8 @@ def test_check_no_files_created(tmp_path,v1):
     report=run_upgrade(repository_root=root)
     assert report.wrote_file is False
     assert not (root/'studio_plugin'/V2_NAME).exists()
-    assert report.original_sha256==sha256(v1.encode()).hexdigest()
+    # The report hashes actual bytes from disk, not platform-translated text.
+    assert report.original_sha256==sha256((root/'studio_plugin'/V1_NAME).read_bytes()).hexdigest()
 
 
 def test_generate_creates_only_h2(tmp_path,v1):
@@ -285,7 +288,8 @@ def test_generated_file_has_no_secrets(tmp_path,v1):
 
 
 def test_real_repository_source_can_upgrade_when_available():
-    path=Path(__file__).resolve().parents[3]/'studio_plugin'/V1_NAME
+    # server/tests -> server -> repository root (parents[2], not parents[3]).
+    path=Path(__file__).resolve().parents[2]/'studio_plugin'/V1_NAME
     if not path.exists():
         pytest.skip('Full git repository not mounted in isolated local run')
     actual=path.read_text('utf-8')
@@ -299,6 +303,8 @@ def test_crlf_checkout_supported(tmp_path,v1):
     orig=root/'studio_plugin'/V1_NAME
     original=orig.read_bytes().replace(b'\n',b'\r\n')
     orig.write_bytes(original)
+    # Ensure this fixture is genuinely consistent CRLF, not accidental CRCRLF.
+    assert b'\r\r\n' not in original and b'\r\n' in original
     report=run_upgrade(repository_root=root,generate=True)
     assert report.wrote_file is True
     assert orig.read_bytes()==original
