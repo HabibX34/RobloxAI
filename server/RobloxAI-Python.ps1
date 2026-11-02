@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | DIRECT PYTHON PROCESS SUPERVISION FOR WINDOWS
 # File: server/RobloxAI-Python.ps1
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Use one pinned CPython executable without a py.exe launcher; inspect
 #          or explicitly stop the exact supervised disposable dispatcher.
 # Security: No Studio commands, automatic queue, source write, rollback,
@@ -127,7 +127,8 @@ function Find-LegacyWorkers {
 }
 
 if ($Action -eq 'doctor') {
-    Write-Host 'ROBLOXAI | WINDOWS PYTHON DOCTOR — READ ONLY'
+    Write-Host 'ROBLOXAI | WINDOWS PYTHON DOCTOR - READ ONLY'
+    Write-Host 'Runner version: 0.1.1'
     Write-Host "Pinned interpreter: $PythonExe"
     Write-Host "Runtime interpreter: $actualExe"
     Write-Host "Python version:      $($pythonProbe[1])"
@@ -138,20 +139,21 @@ if ($Action -eq 'doctor') {
     return
 }
 
-if ($Action -eq 'status' -or $Action -eq 'stop' -or $Action -eq 'start') {
-    $workers = @(Find-ManagedWorkers)
-    $legacyWorkers = @(Find-LegacyWorkers)
-}
-
+# Keep each action's worker observations local to that action. No action may
+# read a variable initialized in a different action branch under StrictMode.
+# Status is deliberately read-only and never calls Start/Stop/lock APIs.
 if ($Action -eq 'status') {
-    Write-Host "ROBLOXAI | MANAGED PYTHON WORKERS — TARGET $Target"
-    Write-Host "Matching managed worker count: $($workers.Count)"
-    foreach ($worker in $workers) {
+    $statusManaged = @(Find-ManagedWorkers)
+    $statusLegacy = @(Find-LegacyWorkers)
+    Write-Host "ROBLOXAI | MANAGED PYTHON WORKERS - TARGET $Target"
+    Write-Host 'Runner version: 0.1.1'
+    Write-Host "Matching managed worker count: $($statusManaged.Count)"
+    foreach ($worker in $statusManaged) {
         Write-Host ("Worker PID {0} | created {1:o} | parent PID {2}" -f
             $worker.ProcessId, $worker.CreationDate, $worker.ParentProcessId)
     }
-    Write-Host "Legacy/unmanaged launcher or worker count: $($legacyWorkers.Count)"
-    foreach ($worker in $legacyWorkers) {
+    Write-Host "Legacy/unmanaged launcher or worker count: $($statusLegacy.Count)"
+    foreach ($worker in $statusLegacy) {
         Write-Host ("LEGACY: {0} PID {1} | created {2:o} | parent PID {3}" -f
             $worker.Name, $worker.ProcessId, $worker.CreationDate, $worker.ParentProcessId)
     }
@@ -168,8 +170,9 @@ if ($Action -eq 'audit') {
 
 if ($Action -eq 'start') {
     if (-not $PermitLaunch) { Refuse 'Explicit -PermitLaunch is required to start a dispatcher.' }
-    $allManaged = @(Find-ManagedWorkers -AnyTarget)
-    if ($allManaged.Count -ne 0 -or $legacyWorkers.Count -ne 0) {
+    $startManaged = @(Find-ManagedWorkers -AnyTarget)
+    $startLegacy = @(Find-LegacyWorkers)
+    if ($startManaged.Count -ne 0 -or $startLegacy.Count -ne 0) {
         Refuse 'An existing managed or legacy trusted dispatcher is running.'
     }
     if ([string]::IsNullOrWhiteSpace($ProposedFile)) {
@@ -188,7 +191,7 @@ if ($Action -eq 'start') {
     if ($auditSummary -notmatch '(?m)^Transactions:\s+[0-9]+\s+\|\s+unresolved:\s+0\s*$') {
         Refuse 'Unresolved scoped journal transactions; recover read-only before launching.'
     }
-    Write-Host "ROBLOXAI | FOREGROUND DISPATCHER START — TARGET $Target"
+    Write-Host "ROBLOXAI | FOREGROUND DISPATCHER START - TARGET $Target"
     Write-Host "Interpreter: $PythonExe"
     Write-Host 'No py.exe launcher. Review each requested human confirmation in CLI/Studio.'
     $cliArgs = @(
@@ -210,12 +213,13 @@ if ($Action -eq 'start') {
 
 if ($Action -eq 'stop') {
     if (-not $PermitStop) { Refuse 'Explicit -PermitStop required for supervised worker termination.' }
-    if ($workers.Count -eq 0) {
+    $stopWorkers = @(Find-ManagedWorkers)
+    if ($stopWorkers.Count -eq 0) {
         Write-Host 'No managed worker found. Nothing terminated.'
         return
     }
-    if ($workers.Count -ne 1) { Refuse 'Ambiguous matching workers. Nothing terminated.' }
-    $candidate = $workers[0]
+    if ($stopWorkers.Count -ne 1) { Refuse 'Ambiguous matching workers. Nothing terminated.' }
+    $candidate = $stopWorkers[0]
     $candidatePid = [int] $candidate.ProcessId
     $candidateCreated = $candidate.CreationDate.ToUniversalTime().Ticks
     Write-Host ("Candidate: PID {0}; created {1:o}; target {2}" -f
@@ -241,3 +245,5 @@ if ($Action -eq 'stop') {
     Write-Host 'Disable scoped CAS plugins; use read-only queued incident audit and recovery.'
     return
 }
+
+Refuse 'Unsupported action.'

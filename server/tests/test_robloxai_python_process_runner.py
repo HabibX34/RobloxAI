@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | DIRECT WINDOWS PYTHON RUNNER CONTRACT TESTS
 # File: server/tests/test_robloxai_python_process_runner.py
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Check pinned single-interpreter process runner's non-writing guards.
 # Security: Tests never start/stop a real dispatcher or contact Roblox Studio.
 # ============================================================================
@@ -38,7 +38,7 @@ def test_pinned_absolute_python_no_py_launcher_execution():
 def test_only_explicit_launch_with_clear_journal():
     source = script_text()
     assert "if (-not $PermitLaunch)" in source
-    assert "if ($allManaged.Count -ne 0 -or $legacyWorkers.Count -ne 0)" in source
+    assert "if ($startManaged.Count -ne 0 -or $startLegacy.Count -ne 0)" in source
     assert "if ([string]::IsNullOrWhiteSpace($ProposedFile))" in source
     assert 'unresolved:\\s+0' in source
     assert 'Refuse \'Unresolved scoped journal transactions;' in source
@@ -93,3 +93,51 @@ def test_windows_powershell_parser_accepts_script():
         env=env, capture_output=True, text=True, timeout=20, check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_status_has_action_local_strictmode_safe_variables():
+    source = script_text()
+    start = source.index("if ($Action -eq 'status') {")
+    end = source.index("if ($Action -eq 'audit') {", start)
+    status = source[start:end]
+    assert '$statusManaged = @(Find-ManagedWorkers)' in status
+    assert '$statusLegacy = @(Find-LegacyWorkers)' in status
+    assert '$statusManaged.Count' in status
+    assert '$statusLegacy.Count' in status
+    assert '$allManaged' not in source
+    assert 'Stop-Process' not in status
+    assert '& $PythonExe -u $trustedCli' not in status
+
+
+def test_start_and_stop_worker_variables_are_action_scoped():
+    source = script_text()
+    start = source.index("if ($Action -eq 'start') {")
+    stop = source.index("if ($Action -eq 'stop') {", start)
+    assert '$startManaged = @(Find-ManagedWorkers -AnyTarget)' in source[start:stop]
+    assert '$startLegacy = @(Find-LegacyWorkers)' in source[start:stop]
+    assert '$stopWorkers = @(Find-ManagedWorkers)' in source[stop:]
+    assert '$stopWorkers.Count' in source[stop:]
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Read-only CIM status integration is Windows-only')
+def test_windows_status_action_runs_under_strictmode_without_undefined_variables():
+    powershell = shutil.which('powershell.exe') or shutil.which('powershell')
+    if not powershell:
+        pytest.skip('Windows PowerShell unavailable')
+    if Path(sys.executable).name.casefold() != 'python.exe':
+        pytest.skip('Only pinned concrete python.exe is accepted')
+    env = dict(os.environ)
+    # Safe environment fallback: runner requires LOCALAPPDATA but does not mutate it.
+    if not env.get('LOCALAPPDATA'):
+        pytest.skip('LOCALAPPDATA unavailable')
+    result = subprocess.run(
+        [powershell, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+         '-File', str(RUNNER), '-Action', 'status', '-Target', 'A',
+         '-PythonExe', sys.executable],
+        env=env, capture_output=True, text=True, errors='replace', timeout=25, check=False,
+    )
+    transcript = result.stdout + '\n' + result.stderr
+    assert result.returncode == 0, transcript
+    assert 'Matching managed worker count:' in transcript, transcript
+    assert 'Legacy/unmanaged launcher or worker count:' in transcript, transcript
+    assert 'No worker was started or stopped; no lock was touched.' in transcript
