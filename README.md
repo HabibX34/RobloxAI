@@ -1,3 +1,5 @@
+> **Step 18.5 reference:** [Architecture, offline validation history, safety boundaries, and next stages](docs/step18_5/README.md). This reference distinguishes tested offline models from unverified live Roblox Studio behavior.
+
 # nothing useful right now
 
 # RobloxAI — Backend MVP scaffold

@@ -1,0 +1,54 @@
+# RobloxAI — Step 18.5 engineering reference
+
+**Record date:** 2026-11-03 (Asia/Riyadh)  
+**Repository:** \`HabibX34/RobloxAI\`, \`main\`  
+**Source baseline before this reference commit:** \`d6c57d4b36bc44527f0e9f16bffbc09effc9ea07\`  
+**Evidence source:** user's Windows console results (not reproduced by GitHub Actions), plus inspected repository source.  
+**Current verified checkpoint:** Step **18.5I3B Phase 2**, offline accepted: **72 focused tests passed, 3,538 full-suite tests passed, 17 skipped, 0 failed**, with **15 offline-audited journals and 0 unresolved**.
+
+This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
+
+## Read these references
+
+- [Progress and validation history](VALIDATION_HISTORY.md) — milestones H1 through I3, Windows observations, source fingerprints, evidence limitations.
+- [Architecture and security boundaries](SECURITY_AND_ARCHITECTURE.md) — channels, sessions, approvals, locks, watchdogs, recovery/quarantine and prohibitions.
+- [Next engineering stages and reproducibility](ROADMAP_AND_HANDOFF.md) — current gap, proposed sequence, acceptance gates, Windows commands, how to maintain this record.
+
+## Current project state (precise)
+
+| Area | State | Scope of the evidence |
+| --- | --- | --- |
+| Existing read-only Studio Bridge | Code present, prior paired observations reported | Plugin-reported reads; **not independently attested Studio identity** |
+| Legacy disposable scoped CAS v1 | Code present; supervised lab experiments documented | **Do not** interpret queued as delivered or baseline read as proof of undelivered command |
+| H2 / H2.1 / H2.2 scoped plugin | Candidate files present | H2.2 is the reviewed baseline, not a production-ready writer |
+| I1 offline callback/session model | Accepted | Inert Python model and regression tests |
+| I2 epoch-bound envelope model | Accepted | Inert Python model and regression tests |
+| I3A strict v2 wire draft | Accepted | Offline parser and simulated human-review/callback flow |
+| I3B Phase 1 v2 shadow | Accepted offline | Default-disabled connection-only channel; no command delivery |
+| I3B Phase 2 dual-role continuity | **Accepted offline** | One-challenge correlation of hypothetical plugin-reported role/session snapshots; no live Bridge integration |
+| I3C shadow binding pilot | **Source already present on main at snapshot** | In-process offline pilot; **no separate user-provided acceptance run for I3C in this record** |
+| Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
+
+## Model of evidence
+
+1. **Code exists:** repository path was inspected; does not by itself verify runtime behavior.
+2. **Offline tests passed:** a specific user's pytest output was reported; not an independent Studio validation.
+3. **Live observation:** source hash was reported through an authenticated read-only plugin; it is still a plugin-reported observation, *not* platform attestation and not causality.
+4. **Atomic safety:** not established. A server crash after the last successful liveness probe can race with the editor callback.
+
+Never collapse these levels into a single claim that the system is production-safe. The presence of \`unresolved: 0\` in a journal audit does **not** prove independently attested place identity, nor prove that a queued command was never delivered.
+
+## Important source map
+
+- \`server/app/tools/studio_bridge.py\` — read-only Bridge.
+- \`server/app/tools/scoped_cas_transport.py\` — legacy scoped lab v1 channel.
+- \`server/app/services/studio_session_continuity.py\` — plugin-reported continuity model (not platform attestation).
+- \`server/app/services/scoped_session_boundary_model.py\` — I1.
+- \`server/app/services/scoped_epoch_envelope_model.py\` — I2.
+- \`server/app/services/scoped_v2_wire_contract.py\` — I3A.
+- \`server/app/tools/scoped_v2_shadow_transport.py\`, \`server/try_scoped_v2_shadow.py\`, \`studio_plugin/RobloxAI_Scoped_V2_Shadow_Disabled.lua\` — I3B Phase 1.
+- \`server/app/services/scoped_v2_shadow_continuity.py\` — I3B Phase 2.
+- \`server/app/services/scoped_v2_shadow_binding.py\` — I3C source present, but distinct validation status.
+- \`studio_plugin/RobloxAI_Scoped_CAS_Lab_H22.lua\` — reviewed legacy H2.2 Lua candidate.
+
+**Security note:** No private local backup/journal files, bearer tokens, local pairing secrets, full Studio source payloads, or machine-specific incident artifacts are included here. Keep those in the local private roots. See [Security boundaries](SECURITY_AND_ARCHITECTURE.md).
