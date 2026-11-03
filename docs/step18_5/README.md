@@ -4,7 +4,7 @@
 **Repository:** \`HabibX34/RobloxAI\`, \`main\`  
 **Source baseline before this reference commit:** \`d6c57d4b36bc44527f0e9f16bffbc09effc9ea07\`  
 **Evidence source:** user's Windows console results (not reproduced by GitHub Actions), plus inspected repository source.  
-**Current verified checkpoint:** Step **18.5I3B Phase 2**, offline accepted: **72 focused tests passed, 3,538 full-suite tests passed, 17 skipped, 0 failed**, with **15 offline-audited journals and 0 unresolved**.
+**Current verified checkpoint:** Step **18.5I3D**, offline accepted: **53 focused tests passed, 3,591 full-suite tests passed, 17 skipped, 0 failed**, with **15 offline-audited journals and 0 unresolved**.
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
@@ -26,7 +26,8 @@ This directory is the durable reference for the Step 18.5 sequence. It summarize
 | I3A strict v2 wire draft | Accepted | Offline parser and simulated human-review/callback flow |
 | I3B Phase 1 v2 shadow | Accepted offline | Default-disabled connection-only channel; no command delivery |
 | I3B Phase 2 dual-role continuity | **Accepted offline** | One-challenge correlation of hypothetical plugin-reported role/session snapshots; no live Bridge integration |
-| I3C shadow binding pilot | **Source already present on main at snapshot** | In-process offline pilot; **no separate user-provided acceptance run for I3C in this record** |
+| I3C shadow binding pilot | **Accepted offline** | 75 focused and 3,538 full-suite passes; synthetic read epoch, no Studio connectivity |
+| **I3D host-bound read-only Bridge snapshot** | **Accepted offline** | 53 focused and 3,591 full-suite passes; actual in-memory Bridge session snapshot, no independent Studio identity attestation |
 | Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
 
 ## Model of evidence

@@ -16,13 +16,14 @@
 | I3B Phase 1 initial v2 shadow run | **55 passed** | **3,391 passed / 17 skipped** | **15 / 0** | Accepted offline; disabled CLI printed no listener/queue/Studio/writes |
 | I3B Phase 1 later confirmation | **75 passed** | **3,466 passed / 17 skipped** | **15 / 0** | Follow-up full-suite checkpoint; shadow still disabled |
 | **I3B Phase 2** dual-role continuity | **72 passed** | **3,538 passed / 17 skipped** | **15 / 0** | **Latest user-provided acceptance**, 2026-11-03 |
-| I3C source present on main | Not supplied in this conversation | Not separately supplied | Not separately supplied | **Do not mark I3C accepted based on file presence** |
+| I3C in-process shadow binding | **75 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline after dedicated Windows validation |
+| **I3D host-bound read-only Bridge snapshot** | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | **Latest user-provided acceptance**, 2026-11-03; shadow default still disabled |
 
 **Latest exact console summary (user-reported):**
 \`\`\`text
 GitHub up to date
-72 passed in 0.16s
-3538 passed, 17 skipped in 91.80s (0:01:31)
+53 passed in 0.21s
+3591 passed, 17 skipped in 90.58s (0:01:30)
 Transactions: 15 | unresolved: 0
 \`\`\`
 

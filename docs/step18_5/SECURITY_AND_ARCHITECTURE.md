@@ -8,7 +8,7 @@
 | Legacy scoped CAS lab v1 (\`server/app/tools/scoped_cas_transport.py\`) | localhost **8767**, supervised disposable lab | One human-reviewed action, exact allowed ModuleScript target. Legacy contract must remain isolated; not a general writer. |
 | Shadow v2 (\`server/app/tools/scoped_v2_shadow_transport.py\`) | localhost **8768**, independent optional channel | \`/pair\`, \`/poll\`, \`/disconnect\` only; **no command delivery**. Default coordinator \`shadow_enabled=False\`. |
 | Shadow Studio UI (\`studio_plugin/RobloxAI_Scoped_V2_Shadow_Disabled.lua\`) | Studio candidate | \`ENABLE_SHADOW_TRANSPORT = false\` by default; no \`ScriptEditorService\` or source editor callback. |
-| I1 / I2 / I3A / I3B2 / I3C models | Python services | Offline validators/simulations only. Source and tests existing in Git do **not** automatically connect them to a Studio session. |
+| I1 / I2 / I3A / I3B2 / I3C / I3D models | Python services | Offline validators/simulations or host-only observations. Source and tests in Git do **not** establish live v2 integration or Studio identity. |
 
 **Protocol names:** scoped v1 \`robloxai-scoped-cas-lab-v1\`; I3A draft \`robloxai-scoped-cas-lab-v2-design-only\`; I3B shadow \`robloxai-scoped-cas-lab-v2-shadow\`. These are deliberately **not wire compatible**. No silent downgrade, fallback or replay.
 
