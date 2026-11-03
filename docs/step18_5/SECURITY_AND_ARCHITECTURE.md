@@ -8,7 +8,7 @@
 | Legacy scoped CAS lab v1 (`server/app/tools/scoped_cas_transport.py`) | localhost **8767**, supervised disposable lab | One human-reviewed action, exact allowed ModuleScript target. Legacy contract must remain isolated; not a general writer. |
 | Shadow v2 (`server/app/tools/scoped_v2_shadow_transport.py`) | localhost **8768**, independent optional channel | `/pair`, `/poll`, `/disconnect` only; **no command delivery**. Default coordinator `shadow_enabled=False`. |
 | Shadow Studio UI (`studio_plugin/RobloxAI_Scoped_V2_Shadow_Disabled.lua`) | Studio candidate | `ENABLE_SHADOW_TRANSPORT = false` by default; no `ScriptEditorService` or source editor callback. |
-| I1 / I2 / I3A / I3B2 / I3C / I3D models | Python services | Offline validators/simulations or host-only observations. Source and tests in Git do **not** establish live v2 integration or Studio identity. |
+| I1 / I2 / I3A / I3B2 / I3C / I3D / I3E models | Python services | Offline validators/simulations or host-only observations. Source and tests in Git do **not** establish live v2 integration or Studio identity. |
 
 **Protocol names:** scoped v1 `robloxai-scoped-cas-lab-v1`; I3A draft `robloxai-scoped-cas-lab-v2-design-only`; I3B shadow `robloxai-scoped-cas-lab-v2-shadow`. These are deliberately **not wire compatible**. No silent downgrade, fallback or replay.
 
@@ -23,6 +23,7 @@
 7. **I3B Phase 2:** `OfflineDualRoleContinuity` models one host-issued challenge and two *plugin-reported* role/session claims with bounded receipt skew, expiry and revocation. Even a match produces `independently_attested=False`, `can_deliver_commands=False` and `permits_studio_mutation=False`.
 8. **I3C accepted offline:** `ScopedV2ShadowBindingPilot` simulates linking I3A’s offline frame to an in-process I3B shadow idle session. The read epoch is hypothetical; it does **not** authenticate the real Bridge or deliver the frame to Studio.
 9. **I3D accepted offline:** `ReadonlyBridgeSnapshotAdapter` captures an opaque HMAC tag from the host-held read-only `StudioBridge` session under its lock and enforces bounded freshness and disconnect/replace invalidation. The snapshot is **not independent Roblox Studio identity attestation**, and does not grant write authority or bind to the live shadow.
+10. **I3E accepted offline:** `ScopedV2HostRoleCorrelation` couples an I3D read-only snapshot to an independently paired **in-process** I3B shadow peer. It checks Bridge continuity before and after strict idle-only shadow polling, quarantines mismatches, and exposes no deliver/write authority. These sequential observations do **not** establish a single Roblox Studio identity, atomicity, or a live command transport.
 
 ## 3. Threat model and non-negotiable rules
 

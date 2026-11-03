@@ -17,14 +17,16 @@
 | I3B Phase 1 later confirmation | **75 passed** | **3,466 passed / 17 skipped** | **15 / 0** | Follow-up full-suite checkpoint; shadow still disabled |
 | I3B Phase 2 dual-role continuity | **72 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
 | I3C in-process shadow binding | **75 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline after dedicated Windows validation |
-| **I3D host-bound read-only Bridge snapshot** | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | **Latest user-provided acceptance**, 2026-11-03; shadow default still disabled |
+| I3D host-bound read-only Bridge snapshot | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
+| **I3E host-bound cross-role correlation** | **70 passed** | **3,661 passed / 17 skipped** | **15 / 0** | **Latest user-provided acceptance**, 2026-11-03; shadow default still disabled |
 
 **Latest exact console summary (user-reported):**
 ```text
 GitHub up to date
-53 passed in 0.21s
-3591 passed, 17 skipped in 90.58s (0:01:30)
+70 passed in 0.22s
+3661 passed, 17 skipped in 90.94s (0:01:30)
 Transactions: 15 | unresolved: 0
+ROBLOXAI I3B: DISABLED. No listening socket, queue, Studio or writes.
 ```
 
 ## Earlier interruption and recovery lessons

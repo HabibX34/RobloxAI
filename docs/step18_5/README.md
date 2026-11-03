@@ -4,7 +4,7 @@
 **Repository:** `HabibX34/RobloxAI`, `main`  
 **Source baseline before this reference commit:** `d6c57d4b36bc44527f0e9f16bffbc09effc9ea07`  
 **Evidence source:** user's Windows console results (not reproduced by GitHub Actions), plus inspected repository source.  
-**Current verified checkpoint:** Step **18.5I3D**, offline accepted: **53 focused tests passed, 3,591 full-suite tests passed, 17 skipped, 0 failed**, with **15 offline-audited journals and 0 unresolved**.
+**Current verified checkpoint:** Step **18.5I3E**, offline accepted: **70 focused tests passed, 3,661 full-suite tests passed, 17 skipped, 0 failed**, with **15 offline-audited journals and 0 unresolved**.
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
@@ -27,7 +27,8 @@ This directory is the durable reference for the Step 18.5 sequence. It summarize
 | I3B Phase 1 v2 shadow | Accepted offline | Default-disabled connection-only channel; no command delivery |
 | I3B Phase 2 dual-role continuity | Accepted offline | One-challenge correlation of hypothetical plugin-reported role/session snapshots; no live Bridge integration |
 | I3C shadow binding pilot | **Accepted offline** | 75 focused and 3,538 full-suite passes; synthetic read epoch, no Studio connectivity |
-| **I3D host-bound read-only Bridge snapshot** | **Accepted offline** | 53 focused and 3,591 full-suite passes; actual in-memory Bridge session snapshot, no independent Studio identity attestation |
+| I3D host-bound read-only Bridge snapshot | Accepted offline | 53 focused and 3,591 full-suite passes; actual in-memory Bridge session snapshot, no independent Studio identity attestation |
+| **I3E host-bound cross-role correlation** | **Accepted offline** | 70 focused and 3,661 full-suite passes; read-only Bridge snapshot checked around independent in-process shadow idle polling; no Studio identity attestation or write authority |
 | Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
 
 ## Model of evidence
@@ -51,6 +52,7 @@ Never collapse these levels into a single claim that the system is production-sa
 - `server/app/services/scoped_v2_shadow_continuity.py` — I3B Phase 2.
 - `server/app/services/scoped_v2_shadow_binding.py` — I3C accepted offline.
 - `server/app/services/readonly_bridge_snapshot.py` — I3D host-bound, read-only session snapshot adapter.
+- `server/app/services/scoped_v2_host_role_correlation.py` — I3E offline read/shadow session correlation; shadow remains idle-only.
 - `studio_plugin/RobloxAI_Scoped_CAS_Lab_H22.lua` — reviewed legacy H2.2 Lua candidate.
 
 **Security note:** No private local backup/journal files, bearer tokens, local pairing secrets, full Studio source payloads, or machine-specific incident artifacts are included here. Keep those in the local private roots. See [Security boundaries](SECURITY_AND_ARCHITECTURE.md).
