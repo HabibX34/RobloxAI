@@ -9,36 +9,36 @@ As of **2026-11-03**, user-reported Windows results: **53 focused passed**, **3,
 1. **I3C and I3D are validated offline:** the I3C pilot's read epoch is synthetic; I3D separately inspects an actual host-held Bridge session. Keep these claims distinct. The next stage should evaluate a **new, inert I3E adapter** for consuming an I3D snapshot and the I3B shadow generation together without authorizing or delivering commands.
 2. **Review a future I3E cross-role correlation model:** consume bounded host-derived Bridge snapshot evidence with an independently rotating v2 shadow generation; reject disconnect, expiry, session replacement and stale results. Do **not** modify the Bridge or make the correlation an attestation or source-edit permission.
 3. **Do not connect commands yet:** shadow v2 remains idle-only; both the listener and Luau plugin are off by default. Any move from observation to delivery must be a **new, separately reviewed** transport protocol with no silent v1 fallback.
-4. **Address the true crash-to-write race explicitly:** define what could make an editor update atomically conditional on an authority/fence at mutation time. If no Roblox platform facility can guarantee it, retain \`unknown\`/quarantine semantics and document the limitation, rather than claiming a solved race.
+4. **Address the true crash-to-write race explicitly:** define what could make an editor update atomically conditional on an authority/fence at mutation time. If no Roblox platform facility can guarantee it, retain `unknown`/quarantine semantics and document the limitation, rather than claiming a solved race.
 5. **Only after independent review:** consider a connection-only disposable Studio experiment with explicit approval. Do not run a writer, create a journal transaction, install a plugin or alter H2.2 in the course of ordinary offline model work.
 
 ## Reproducible Windows read-only checks
 
-From \`C:\Users\Admin\Documents\RobloxAI\server\` using the configured \`rpy\` PowerShell helper:
+From `C:\Users\Admin\Documents\RobloxAI\server` using the configured `rpy` PowerShell helper:
 
-\`\`\`powershell
+```powershell
 rpy -m pytest -q tests/test_readonly_bridge_snapshot.py tests/test_step18_5i3d_static_guard.py
 rpy -m pytest -q
 .\RobloxAI-Python.ps1 -Action status -Target A
 .\RobloxAI-Python.ps1 -Action audit
 rpy .\try_scoped_v2_shadow.py
-\`\`\`
+```
 
-Expected *behavior*, not a guaranteed count: offline tests pass, journal has no unresolved entry, no managed worker unexpectedly active, and the last command displays \`DISABLED. No listening socket, queue, Studio or writes.\`
+Expected *behavior*, not a guaranteed count: offline tests pass, journal has no unresolved entry, no managed worker unexpectedly active, and the last command displays `DISABLED. No listening socket, queue, Studio or writes.`
 
-**Do not** invoke \`--serve-shadow\` or any writer, \`--queue\`, recovery finalization, plugin installation, or process termination as part of routine reference verification.
+**Do not** invoke `--serve-shadow` or any writer, `--queue`, recovery finalization, plugin installation, or process termination as part of routine reference verification.
 
 I3C has also passed its dedicated Windows test run (75 focused / 3,538 full-suite). To rerun its separate gate:
 
-\`\`\`powershell
+```powershell
 rpy -m pytest -q tests/test_scoped_v2_shadow_binding.py tests/test_step18_5i3c_static_guard.py
-\`\`\`
+```
 
 The read-only source guard pins Lua to LF-normalized SHA-256:
 
-\`\`\`text
+```text
 H2.2 = 40ba47d6543fbb041fa235b88d283566c1354e95bf87978faaaeee4c50ca79c6
-\`\`\`
+```
 
 If results differ, inspect changes and preserve journal quarantine; do not silently update hashes to make tests pass.
 
@@ -49,7 +49,7 @@ If results differ, inspect changes and preserve journal quarantine; do not silen
 - Distinguish accepted offline stages from code-present/unvalidated stages, and from any future *supervised live* results.
 - Update the checkpoint table in [Validation history](VALIDATION_HISTORY.md), then the current status in [README](README.md).
 - Keep all personal local paths, bearer credentials, full source bodies, live transaction logs, private policy receipts and backups out of the repository.
-- Do not erase the earlier limitations just because a later test passes. In particular: **the last-probe-to-\`UpdateSourceAsync\` race and independent Studio identity remain open**.
+- Do not erase the earlier limitations just because a later test passes. In particular: **the last-probe-to-`UpdateSourceAsync` race and independent Studio identity remain open**.
 
 ## Reference links (within this repository)
 
