@@ -1,6 +1,6 @@
 # Step 18.5 — Test evidence and experiment history
 
-**Record date:** 2026-11-03. These are **user-reported Windows results** from separate, sequential checkpoints. They are not GitHub CI results. Test counts can change as files are added. Skips are not passes.
+**Updated through:** 2026-11-04. These are **user-reported Windows results** from separate, sequential checkpoints. They are not GitHub CI results. Test counts can change as files are added. Skips are not passes.
 
 ## Accepted stage checkpoints
 
@@ -18,16 +18,18 @@
 | I3B Phase 2 dual-role continuity | **72 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
 | I3C in-process shadow binding | **75 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline after dedicated Windows validation |
 | I3D host-bound read-only Bridge snapshot | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
-| **I3E host-bound cross-role correlation** | **70 passed** | **3,661 passed / 17 skipped** | **15 / 0** | **Latest user-provided acceptance**, 2026-11-03; shadow default still disabled |
+| I3E host-bound cross-role correlation | **70 passed** | **3,661 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
+| **I3F read-only lifecycle fault testing** | **123 passed** | **3,784 passed / 17 skipped** | **15 / 0** | **Latest user-reported Windows validation**, 2026-11-04; I3F source/tests absent from GitHub `main` at the time of this record |
 
 **Latest exact console summary (user-reported):**
 ```text
-GitHub up to date
-70 passed in 0.22s
-3661 passed, 17 skipped in 90.94s (0:01:30)
+123 passed in 0.44s
+3784 passed, 17 skipped in 91.25s (0:01:31)
 Transactions: 15 | unresolved: 0
 ROBLOXAI I3B: DISABLED. No listening socket, queue, Studio or writes.
 ```
+
+**Repository synchronization caveat (checked 2026-11-04):** The four I3F Python module/test paths are not present on `main` even though they were executed successfully from the user's local Windows workspace. Do not imply that this commit contains the I3F implementation. A later explicit source-sync authorization, code review and commit verification are required before treating `main` as the I3F code baseline.
 
 ## Earlier interruption and recovery lessons
 
