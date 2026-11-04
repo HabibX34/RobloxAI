@@ -1,61 +1,43 @@
-# Step 18.5 — Next work, validation and handoff
+# Step 18.5 — Current checkpoint and next gates
 
-## Latest accepted checkpoint
+## Current accepted checkpoint
 
-As of **2026-11-04**, user-reported Windows results: **123 focused passed**, **3,784 full-suite passed**, **17 skipped**, no failures reported, **15 offline journal entries / 0 unresolved**. **I3F** passed locally on Windows, including read-only lifecycle fault tests. **Its four source/test files are now committed byte-for-byte to GitHub `main` in `9254d3f`**. The user-run Windows validation and repository source-sync are distinct, completed checkpoints. All tests are offline; none independently attests Studio identity or proves an atomic crash fence.
+As of the evidence received **5 November 2026 (Asia/Riyadh)**, I3G is accepted offline on user-reported Windows results: **70 focused passed; 3,854 full-suite passed; 17 skipped; 15 private journal entries / 0 unresolved**. The connected GitHub head was checked at **`f4803b3708eb5174becbc2be88eccffc15b5b6f3`**. The console does not state its test execution date. See [Validation history](VALIDATION_HISTORY.md) for exact commands and fingerprints.
 
-## Immediate next engineering tasks (not automatically authorized)
+## Combined Step 18.5I candidate
 
-1. **I3F passed local Windows tests:** preserve the deterministic, source-free lifecycle fault model and the synthetic I3E integration tests. They test simulated process interruption, not a real kill fence.
-2. **I3F repository gap resolved:** four exact, previously validated I3F sources/tests were reviewed and synchronized to `main` in commit `9254d3f`, with Git blob hashes verified. A future **I3G** can produce an inert, source-free fault coverage/evidence report, but must remain a separate reviewed scope (not command delivery or a Studio writer).
-3. **Do not connect commands yet:** shadow v2 remains idle-only; both the listener and Luau plugin are off by default. Any move from observation to delivery must be a **new, separately reviewed** transport protocol with no silent v1 fallback.
-4. **Address the true crash-to-write race explicitly:** define what could make an editor update atomically conditional on an authority/fence at mutation time. If no Roblox platform facility can guarantee it, retain `unknown`/quarantine semantics and document the limitation, rather than claiming a solved race.
-5. **Only after independent review:** consider a connection-only disposable Studio experiment with explicit approval. Do not run a writer, create a journal transaction, install a plugin or alter H2.2 in the course of ordinary offline model work.
+All I1–I3G files and the remaining offline acceptance tools are delivered together. See [Offline completion](I_OFFLINE_COMPLETION.md) for inventory, scope, local validation and the completion checklist. The existing Bridge, shadow, I3F/I3G and Lua files retain their reviewed bytes.
 
-## Reproducible Windows read-only checks
+The new command checks source fingerprints, runs the 71-case symbolic phase matrix, runs all 4,096 length-three symbolic schedules and executes 76 real-class synthetic scenarios. These are three distinct evidence categories. It does not connect to Studio, read private journals, run pytest, change sources or start a listener.
 
-From `C:\Users\Admin\Documents\RobloxAI\server` using the configured `rpy` PowerShell helper:
+From the repository's `server` folder with the configured `rpy` helper:
 
 ```powershell
-rpy -m pytest -q tests/test_scoped_v2_lifecycle_fault_model.py tests/test_scoped_v2_lifecycle_fault_injection.py tests/test_step18_5i3f_static_guard.py
+rpy -m pytest -q tests/test_scoped_v2_execution_evidence.py tests/test_step18_5i_offline_acceptance.py tests/test_step18_5i_offline_cli.py tests/test_step18_5i_offline_static_guard.py
 rpy -m pytest -q
-.\RobloxAI-Python.ps1 -Action status -Target A
-.\RobloxAI-Python.ps1 -Action audit
+rpy .\try_step18_5i_acceptance.py --pretty
 rpy .\try_scoped_v2_shadow.py
+.\RobloxAI-Python.ps1 -Action audit
 ```
 
-Expected *behavior*, not a guaranteed count: offline tests pass, journal has no unresolved entry, no managed worker unexpectedly active, and the last command displays `DISABLED. No listening socket, queue, Studio or writes.`
+Offline acceptance success reports `offline_checks_passed: true` and exit 0, while `windows_candidate_regression: pending_user_run`, `step18_complete: false` and `live_v2_ready: false` remain explicit. The tool cannot ingest console output as authorization or self-accept a Windows run. The last audit is a separate human-local check using the existing tool. An unresolved journal blocks later live work; never delete it or a lock to obtain a clean report.
 
-**Do not** invoke `--serve-shadow` or any writer, `--queue`, recovery finalization, plugin installation, or process termination as part of routine reference verification.
+After successful focused/full Windows results, record the exact candidate file fingerprints and real passed/skipped counts in `VALIDATION_HISTORY.md`. Then the offline Step 18.5I workstream can be accepted within its documented scope. A source digest is reproducibility evidence, not independent process attestation.
 
-I3C has also passed its dedicated Windows test run (75 focused / 3,538 full-suite). To rerun its separate gate:
+## Remaining live engineering gates
 
-```powershell
-rpy -m pytest -q tests/test_scoped_v2_shadow_binding.py tests/test_step18_5i3c_static_guard.py
-```
+1. **Identity design:** decide the actual trust model and what can be verified independently of plugin claims. Matching PlaceId/UniverseId/challenge labels do not establish independent Roblox process/place attestation.
+2. **Mutation-time crash behavior:** document whether Roblox offers an actual atomic authority fence at the editor mutation point. The last successful probe can race a host crash; absent such a guarantee retain `unknown` and quarantine, with an explicit reviewed residual-risk decision.
+3. **Separate live v2 protocol:** specify command delivery, result correlation, bounded capability, replay/deadline handling, exact source/target binding and revocation semantics. Do not reinterpret idle shadow traffic or design-only frames as executable commands. No silent v1 fallback.
+4. **Reviewed plugin candidate and supervised disposable acceptance:** only after the previous design gates, prepare reviewed code and a concrete lab plan. Independently record real Luau loading, source conflicts, disconnect/restart/expiry, result/readback and recovery observations. These were not performed by the combined offline package.
+5. **General Step 18 integration:** enforce action/policy/dependency checks, exact target scope, private backups, transaction-lifetime locking, durable uncertainty and readback for the accepted future transport. Close Step 18 only against its actual issue criteria, not offline test volume.
 
-The read-only source guard pins Lua to LF-normalized SHA-256:
+Keep the current shadow plugin disabled and general/model/production writes disabled. The combined package does not install plugins, terminate workers, queue commands or finalize recovery. Existing source pins must be reviewed on drift rather than automatically updated to obtain a pass.
 
-```text
-H2.2 = 40ba47d6543fbb041fa235b88d283566c1354e95bf87978faaaeee4c50ca79c6
-```
+## Reference links
 
-If results differ, inspect changes and preserve journal quarantine; do not silently update hashes to make tests pass.
-
-## Rules for later GitHub documentation updates
-
-- Record the **commit SHA** and real current code paths, not assumptions from earlier chats.
-- Attribute test counts correctly: user-run Windows pytest vs CI vs local isolated candidate tests.
-- Distinguish accepted offline stages from code-present/unvalidated stages, and from any future *supervised live* results.
-- Update the checkpoint table in [Validation history](VALIDATION_HISTORY.md), then the current status in [README](README.md).
-- Keep all personal local paths, bearer credentials, full source bodies, live transaction logs, private policy receipts and backups out of the repository.
-- Do not erase the earlier limitations just because a later test passes. In particular: **the last-probe-to-`UpdateSourceAsync` race and independent Studio identity remain open**.
-
-## Reference links (within this repository)
-
-- [Architecture/security](SECURITY_AND_ARCHITECTURE.md)
-- [Historical test and incident evidence](VALIDATION_HISTORY.md)
 - [Stage index](README.md)
-- [Main repository README](../../README.md)
-
-This reference is a **snapshot**, not a substitute for the project code, Git history, or a fresh offline journal audit.
+- [Offline completion and install checklist](I_OFFLINE_COMPLETION.md)
+- [Architecture and security](SECURITY_AND_ARCHITECTURE.md)
+- [Validation and incident history](VALIDATION_HISTORY.md)
+- [Step 18 issue](https://github.com/HabibX34/RobloxAI/issues/21)

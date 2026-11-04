@@ -1,6 +1,6 @@
 # Step 18.5 — Test evidence and experiment history
 
-**Updated through:** 2026-11-04. These are **user-reported Windows results** from separate, sequential checkpoints. They are not GitHub CI results. Test counts can change as files are added. Skips are not passes.
+**Updated through:** 2026-11-05. These are **user-reported Windows results** from separate, sequential checkpoints. They are not GitHub CI results. Test counts can change as files are added. Skips are not passes.
 
 ## Accepted stage checkpoints
 
@@ -19,17 +19,38 @@
 | I3C in-process shadow binding | **75 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline after dedicated Windows validation |
 | I3D host-bound read-only Bridge snapshot | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
 | I3E host-bound cross-role correlation | **70 passed** | **3,661 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
-| **I3F read-only lifecycle fault testing** | **123 passed** | **3,784 passed / 17 skipped** | **15 / 0** | Latest user-reported Windows validation, 2026-11-04; 4 source/test files subsequently synced to `main` in `9254d3f` |
+| **I3F read-only lifecycle fault testing** | **123 passed** | **3,784 passed / 17 skipped** | **15 / 0** | Earlier user-reported Windows validation, 2026-11-04; 4 source/test files subsequently synced to `main` in `9254d3f` |
+
+| **I3G symbolic fault coverage** | **70 passed** | **3,854 passed / 17 skipped** | **15 / 0** | Current user-reported Windows checkpoint, supplied 2026-11-05; source at `f4803b3` |
 
 **Latest exact console summary (user-reported):**
 ```text
-123 passed in 0.44s
-3784 passed, 17 skipped in 91.25s (0:01:31)
+70 passed in 0.41s
+3854 passed, 17 skipped in 93.60s (0:01:33)
 Transactions: 15 | unresolved: 0
 ROBLOXAI I3B: DISABLED. No listening socket, queue, Studio or writes.
 ```
 
 **Repository source sync (2026-11-04):** The user-authorized code commit [`9254d3f`](https://github.com/HabibX34/RobloxAI/commit/9254d3fdc99b926aa2061c17ee79b3f2fde75ce1) adds the **four exact I3F Python module/test files** from the validated candidate ZIP to `main`. Each resulting Git blob SHA matched the expected hash computed from those source bytes. The 123 focused and 3,784 full-suite results remain **user-run Windows evidence**, not GitHub CI. Studio and journal remain untouched.
+
+## I3G source-bound evidence supplied with this work
+
+The user states GitHub is up to date. The connected `main` head was independently checked as `f4803b3708eb5174becbc2be88eccffc15b5b6f3`. The 329 reconstructed text/empty files used for local validation matched their Git blob SHA-1 values. Compiled caches, IDE contents and databases were omitted, not synthesized as runtime evidence.
+
+| Report | Canonical 71 cases | Exhaustive 4,096 length-three cases |
+| --- | --- | --- |
+| Oracle LF SHA-256 | `36ae5194cafa1105ff51eaee696fbe1a67b44123e926bd659558a4b4b4a2df75` | Same |
+| Report content SHA-256 | `8c980f6e579ec5ee267213f415ac9cf0423a3ad0fc2ead6cdd7555259e8f0a04` | `6a476bc348499f983ace4e8007bd5fc82f6aa4c91b6028751d591531817b17fe` |
+| Trace SHA-256 | `bd7b85b200ea9aac7327292e87e40a678d96d890f2339e4023e6c4e7dd690428` | `3d30ca35ba5eeb06760079caa5c9291f2aecbf0d5cbb658d03d282ab84000547` |
+| Missing symbolic fault/phase pairs | 0 | 48 (expected for length three) |
+
+Both reports were regenerated locally from the pinned source and matched these user-supplied digests. They remain `offline_symbolic_oracle_only`, with `execution_test_results_included: false`. The supplied private journal audit and disabled-shadow output are user-reported; no current local journal/Studio check is claimed by the assistant.
+
+## Combined Step 18.5I offline candidate
+
+The candidate adds a test-only actual-class execution harness, source inventory and acceptance CLI. It executes **76 scenarios (61 faults, 15 baselines)** and checks **685 decisions**. Execution is synthetic and in process; no listener or Studio connection is opened. Runtime evidence deliberately lists **19 symbolic pairs with no identical runtime interpretation**.
+
+Local reconstructed baseline: **3,869 passed / 2 skipped**, 62.95 seconds, Linux/Python 3.12. This has the same **3,871 cases** as the user's Windows baseline; platform support determines which cases skip. Combined candidate: **109 new focused tests passed (1.74s)**; **3,978 full-suite passed / 2 skipped (62.40s)** on Linux/Python 3.12.14/pytest 9.2.0. This is assistant-run local evidence, not Windows or CI. Details are recorded in [Offline completion](I_OFFLINE_COMPLETION.md). Windows validation of the combined candidate is pending. No GitHub Actions run, live Studio acceptance, atomic crash fence or independent identity attestation is claimed.
 
 ## Earlier interruption and recovery lessons
 
