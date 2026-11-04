@@ -2,11 +2,11 @@
 
 **Updated through:** 2026-11-05 (Asia/Riyadh)
 **Repository:** `HabibX34/RobloxAI`, `main`
-**Combined candidate source baseline:** `f4803b3708eb5174becbc2be88eccffc15b5b6f3` (I3G)
+**Current design source baseline:** `8c47784d96c1aeaf95d2e1d33bd6ae321497897c`; original I candidate baseline `f4803b3` (I3G)
 **Evidence source:** user's Windows console results (not reproduced by GitHub Actions), plus inspected repository source.
-**Current verified Windows checkpoint:** Step **18.5I3G**. User supplied **70 focused passed (0.41s), 3,854 full-suite passed, 17 skipped (93.60s), 15 journal entries / 0 unresolved**, and disabled-shadow output. Source is present at [`f4803b3`](https://github.com/HabibX34/RobloxAI/commit/f4803b3708eb5174becbc2be88eccffc15b5b6f3). Results were received on 2026-11-05; the console did not state an execution date. These are user-reported results, not CI.
+**Current verified Windows checkpoint:** the combined **Step 18.5I offline workstream is accepted** on the developer-reported **3,962 passed, 18 skipped in 103.54s**. The attached report matched all 48 source pins and all 76 synthetic scenarios. Its deterministic digest is unchanged. GitHub [`8c47784`](https://github.com/HabibX34/RobloxAI/commit/8c47784d96c1aeaf95d2e1d33bd6ae321497897c) contains all 54 distributed files byte-for-byte. See [Windows acceptance](I_WINDOWS_ACCEPTANCE.md).
 
-**Combined Step 18.5I candidate:** see [Offline completion package](I_OFFLINE_COMPLETION.md). It consolidates I1 through I3G, adds 76 real-class synthetic scenarios and one read-only acceptance command. Candidate Windows regression remains pending. Live v2 command delivery, independent Studio identity and atomic crash fencing remain open; Step 18 remains open.
+**Next delivered stage:** [Live v2 protocol and trust-model design](v2_live_design/README.md), including a strict inert reference, 12 frame kinds, binding vectors, clock/uncertainty checks and a concrete staged acceptance plan. No live transport/plugin is added. Studio identity and external atomic fencing remain unresolved; the broader Step 18 stays open.
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
@@ -33,7 +33,7 @@ This directory is the durable reference for the Step 18.5 sequence. It summarize
 | I3E host-bound cross-role correlation | Accepted offline | 70 focused and 3,661 full-suite passes; read-only Bridge snapshot checked around independent in-process shadow idle polling; no Studio identity attestation or write authority |
 | **I3F read-only lifecycle fault testing** | **Accepted offline; source synchronized** | 123 focused and 3,784 full-suite passes; synthetic fault injection covering expiry, disconnect/reconnect, malformed replies and replay; exact source/test blobs committed to `main` |
 | **I3G symbolic fault coverage** | **Accepted offline on user-reported Windows results** | 70 focused / 3,854 full-suite passes / 17 skips; 71 canonical symbolic cases and 4,096 length-three cases; symbolic evidence only |
-| **Combined I offline workstream candidate** | **Local candidate validation; Windows regression pending** | All I files included together; 61 actual synthetic faults plus 15 baseline scenarios; source integrity and explicit live gaps in one report |
+| **Combined I offline workstream** | **Accepted offline on Windows** | 3,962 passed / 18 skipped; 61 synthetic faults plus 15 baselines; exact candidate report reproduced |
 | Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
 
 ## Model of evidence

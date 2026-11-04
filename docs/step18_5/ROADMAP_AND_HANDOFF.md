@@ -2,6 +2,8 @@
 
 ## Current accepted checkpoint
 
+**Combined I accepted:** developer-reported Windows **3,962 passed / 18 skipped in 103.54s**, with an exactly matching candidate report and source synced in `8c47784`. See [Acceptance](I_WINDOWS_ACCEPTANCE.md). The prior I3G checkpoint below is historical.
+
 As of the evidence received **5 November 2026 (Asia/Riyadh)**, I3G is accepted offline on user-reported Windows results: **70 focused passed; 3,854 full-suite passed; 17 skipped; 15 private journal entries / 0 unresolved**. The connected GitHub head was checked at **`f4803b3708eb5174becbc2be88eccffc15b5b6f3`**. The console does not state its test execution date. See [Validation history](VALIDATION_HISTORY.md) for exact commands and fingerprints.
 
 ## Combined Step 18.5I candidate
@@ -22,7 +24,11 @@ rpy .\try_scoped_v2_shadow.py
 
 Offline acceptance success reports `offline_checks_passed: true` and exit 0, while `windows_candidate_regression: pending_user_run`, `step18_complete: false` and `live_v2_ready: false` remain explicit. The tool cannot ingest console output as authorization or self-accept a Windows run. The last audit is a separate human-local check using the existing tool. An unresolved journal blocks later live work; never delete it or a lock to obtain a clean report.
 
-After successful focused/full Windows results, record the exact candidate file fingerprints and real passed/skipped counts in `VALIDATION_HISTORY.md`. Then the offline Step 18.5I workstream can be accepted within its documented scope. A source digest is reproducibility evidence, not independent process attestation.
+The combined I Windows results have now been supplied and accepted; see `I_WINDOWS_ACCEPTANCE.md`. The deterministic tool intentionally retains its pending-user status because it does not ingest pytest output. This separate acceptance record completes that evidence gate without changing reviewed runtime source. A source digest is reproducibility evidence, not independent process attestation.
+
+## Next concrete design stage
+
+The [live v2 design package](v2_live_design/README.md) now specifies the next exchange, trust assumptions, source/capability binding, conservative local-clock leases and uncertainty rules. Its offline reference and tests are delivered for Windows validation. After design review, the next bounded implementation is a **command-free HTTP/session and durable-intent prototype against synthetic peers**, not a writer. See the detailed [gate plan](v2_live_design/ACCEPTANCE_PLAN.md).
 
 ## Remaining live engineering gates
 

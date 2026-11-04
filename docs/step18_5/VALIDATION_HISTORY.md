@@ -88,3 +88,15 @@ The H2.2 SHA-256 is the reviewed pin used by static tests. A SHA match is a file
 ## How to add a new evidence entry
 
 Always record: date/timezone; exact stage, commit SHA and relevant file digests; targeted test command and passed/skipped/failed counts; full test command and result; offline journal count/unresolved; `GitHub up to date` only if checked; whether Studio connected and whether writes were permitted; remaining uncertainty. Never include private pairing secrets, authentication headers, local source backups, full source payloads, or raw device-specific telemetry.
+
+## Combined I Windows acceptance — evidence received 5 November 2026
+
+Developer reports GitHub up to date and **3,962 passed, 18 skipped in 103.54s**. This is the same **3,980 total cases** as the prior local candidate (3,978 passed / 2 skipped). Individual Windows skip reasons were not supplied. All 54 package files were verified byte-for-byte against GitHub `8c47784d96c1aeaf95d2e1d33bd6ae321497897c`. The attached acceptance JSON exactly equals the delivered report, including its digest, 48 matched pins, 76 executed-memory scenarios and 685 decisions.
+
+**Offline Step 18.5I accepted.** Focused Windows results were not separately supplied; no new private audit, real Studio run or atomic-fence proof is claimed. See [full acceptance record](I_WINDOWS_ACCEPTANCE.md). The next [v2 design/reference stage](v2_live_design/README.md) is a separate candidate with its own validation; it does not add command delivery.
+
+## Next-stage live v2 design/reference candidate — 5 November 2026
+
+Baseline `8c47784d96c1aeaf95d2e1d33bd6ae321497897c`; all 339 reconstructed text/empty baseline files matched their Git blobs before changes. New reference covers 12 inert frame kinds, host/plugin pairing and offer correlation, send-based local lease timing and sticky uncertainty. **120 focused tests passed in 0.58s**; complete local suite **4,099 passed / 2 skipped in 63.29s**, Linux/Python 3.12.14/pytest 9.2.0. This is 4,101 total cases, including one additional parametrization in an existing dynamic source-isolation guard.
+
+Design report SHA-256 `42f22f7071a2fb85520e3eb495173d04df7c0dab59bd026c6cbc0feea955c191`; original I report digest unchanged. No existing application/Lua source changes, live transport, plugin install, Studio connection, journal access or source mutation. Windows verification of this candidate is pending. [Design package](v2_live_design/README.md) documents the remaining identity and atomic-fence assumptions and the next command-free prototype gate.

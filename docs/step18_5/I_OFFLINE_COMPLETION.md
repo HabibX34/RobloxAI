@@ -3,11 +3,11 @@
 **Prepared:** 5 November 2026, Asia/Riyadh.
 **GitHub baseline:** [`f4803b3708eb5174becbc2be88eccffc15b5b6f3`](https://github.com/HabibX34/RobloxAI/commit/f4803b3708eb5174becbc2be88eccffc15b5b6f3), `main`, I3G.
 **Delivery:** one combined package containing I1–I3G source/tests, new offline completion tools and refreshed Step 18.5 documentation.
-**Status:** full local regression passed; combined candidate Windows regression pending. No assistant source push, issue update, plugin installation, Studio connection or journal access occurred.
+**Status:** offline workstream accepted on the subsequently supplied Windows full regression: **3,962 passed / 18 skipped in 103.54s**, exact acceptance report matched, all 54 files verified in GitHub `8c47784`. See [acceptance record](I_WINDOWS_ACCEPTANCE.md). Historical candidate instructions/evidence below are retained. No assistant source push, issue update, plugin installation, Studio connection or journal access occurred.
 
 ## Completion boundary
 
-This completes the implementation of the **offline Step 18.5I workstream candidate**. Acceptance still needs the developer's focused/full Windows run on the installed package. It does not complete the larger live write-dispatch stage. Step 18 issue #21 stays open, and live v2 delivery is not implemented by this package.
+This completes the implementation of the **offline Step 18.5I workstream candidate**. The subsequently supplied Windows full regression has been accepted in this offline scope; a separate focused Windows summary was not supplied. The original candidate details below remain useful for reproduction. It does not complete the larger live write-dispatch stage. Step 18 issue #21 stays open, and live v2 delivery is not implemented by this package.
 
 | Work item | State | Evidence / remaining gate |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ This completes the implementation of the **offline Step 18.5I workstream candida
 | I3G symbolic coverage | Windows evidence accepted from this conversation | 70 focused; 3,854 full; 17 skipped; exact report hashes reproduced |
 | Actual-class fault evidence aggregation | Implemented in this package | 61 faults + 15 baselines, 685 checked decisions |
 | One combined source/evidence check | Implemented in this package | 48 pinned source/test files; fixed root binding; missing/drifted/symlinked files block |
-| Candidate Windows regression | Pending | Run commands below; record actual results and file fingerprints |
+| Combined Windows regression | Accepted from developer report | 3,962 passed / 18 skipped in 103.54s; exact report and 54 GitHub files matched |
 | Live v2 protocol, Studio identity, mutation-time crash fence | Open | Separate design, implementation and supervised Studio acceptance |
 
 ## What changed
@@ -109,7 +109,9 @@ Expected behavior: pytest succeeds with actual platform-appropriate skips; accep
 
 The manifest is a review inventory, not a signed attestation or sandbox. Its own file cannot self-authenticate. Do not update reviewed hashes merely to make a check green. Diagnostics and content hashes cannot grant write permissions.
 
-## After the Windows run
+## Recorded Windows acceptance
+
+The supplied full run and matching report have now been accepted; see [I Windows acceptance](I_WINDOWS_ACCEPTANCE.md). The following guidance applies to reproductions or later candidate revisions.
 
 Record the exact focused/full results, skipped reasons as relevant, candidate report digest and separate journal/default-shadow observations. With successful Windows regression, accept the **offline** workstream in this stated scope. No source push or stage issue mutation has been performed by this delivery.
 
