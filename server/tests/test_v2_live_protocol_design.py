@@ -1,8 +1,9 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5 NEXT V2 PROTOCOL DESIGN TESTS
 # File: server/tests/test_v2_live_protocol_design.py
-# Version: 0.1.0
+# Version: 0.1.1
 # Purpose: Reject confused frames, stale bindings, time extension and false closure.
+# Notes: Bounded parameter IDs keep large payloads out of Windows test env vars.
 # ============================================================================
 from dataclasses import replace
 from hashlib import sha256
@@ -58,7 +59,9 @@ def test_envelope_type_and_bounds_are_exact(name, value):
 
 @pytest.mark.parametrize('raw', [b'', b'[]', b'{}', b'null', b'{', b'\xff',
     b'{"kind":"poll","kind":"poll"}', b'{"kind":NaN}',
-    b'['*1200+b']'*1200, b' '*65_537])
+    b'['*1200+b']'*1200, b' '*65_537],
+    ids=['empty', 'array', 'object', 'null', 'truncated', 'invalid-utf8',
+         'duplicate-key', 'nonfinite', 'deep-nesting', 'oversize-65537-bytes'])
 def test_malformed_or_resource_exhausting_json_rejected(raw):
     with pytest.raises(design.ProtocolDesignError):
         design.decode_proposal(raw)
@@ -77,7 +80,11 @@ def test_duplicate_and_nonfinite_fields_are_rejected_inside_known_frame():
     ('proposed_source', design.SOURCE_HEADER + '\0'),
     ('proposed_source', design.SOURCE_HEADER + '\ud800'),
     ('proposed_source', design.SOURCE_HEADER + 'x'*4096),
-    ('expected_sha256', 'A'*64), ('binding_sha256', '0'*64)])
+    ('expected_sha256', 'A'*64), ('binding_sha256', '0'*64)],
+    ids=['wrong-target', 'wrong-class', 'pending-limit', 'lease-limit',
+         'callback-limit', 'wrong-confirmation', 'missing-source-header',
+         'source-nul', 'source-surrogate', 'source-oversize',
+         'uppercase-source-digest', 'wrong-binding-digest'])
 def test_offer_scope_source_binding_and_fixed_bounds(field, value):
     with pytest.raises(design.ProtocolDesignError):
         decode({**FRAMES['offer'], field: value})
@@ -247,3 +254,16 @@ def test_last_permitted_callback_is_still_only_a_local_check():
     assert decision.status == 'local_guard_match'
     assert decision.permits_studio_mutation is False
     assert decision.atomic_crash_fence_proven is False
+
+
+def test_parameter_ids_remain_bounded_for_windows_environment(request):
+    # Pytest publishes nodeid + phase in PYTEST_CURRENT_TEST. On Windows an
+    # individual environment value cannot hold the old 65,537-byte payload ID.
+    # Inspect real collected IDs, including both modules, without shortening
+    # any adversarial input or relying on the current platform to reproduce it.
+    modules = {'test_v2_live_protocol_design.py', 'test_v2_live_protocol_design_cli.py'}
+    identifiers = [item.nodeid for item in request.session.items
+                   if item.path.name in modules]
+    assert identifiers, 'v2 design cases were not collected'
+    assert all(len(name.encode('utf-16-le')) // 2 <= 512 for name in identifiers), (
+        'v2 design test identifiers must use bounded descriptive parameter IDs')
