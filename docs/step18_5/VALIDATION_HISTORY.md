@@ -19,7 +19,7 @@
 | I3C in-process shadow binding | **75 passed** | **3,538 passed / 17 skipped** | **15 / 0** | Accepted offline after dedicated Windows validation |
 | I3D host-bound read-only Bridge snapshot | **53 passed** | **3,591 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
 | I3E host-bound cross-role correlation | **70 passed** | **3,661 passed / 17 skipped** | **15 / 0** | Accepted offline, 2026-11-03 |
-| **I3F read-only lifecycle fault testing** | **123 passed** | **3,784 passed / 17 skipped** | **15 / 0** | **Latest user-reported Windows validation**, 2026-11-04; I3F source/tests absent from GitHub `main` at the time of this record |
+| **I3F read-only lifecycle fault testing** | **123 passed** | **3,784 passed / 17 skipped** | **15 / 0** | Latest user-reported Windows validation, 2026-11-04; 4 source/test files subsequently synced to `main` in `9254d3f` |
 
 **Latest exact console summary (user-reported):**
 ```text
@@ -29,7 +29,7 @@ Transactions: 15 | unresolved: 0
 ROBLOXAI I3B: DISABLED. No listening socket, queue, Studio or writes.
 ```
 
-**Repository synchronization caveat (checked 2026-11-04):** The four I3F Python module/test paths are not present on `main` even though they were executed successfully from the user's local Windows workspace. Do not imply that this commit contains the I3F implementation. A later explicit source-sync authorization, code review and commit verification are required before treating `main` as the I3F code baseline.
+**Repository source sync (2026-11-04):** The user-authorized code commit [`9254d3f`](https://github.com/HabibX34/RobloxAI/commit/9254d3fdc99b926aa2061c17ee79b3f2fde75ce1) adds the **four exact I3F Python module/test files** from the validated candidate ZIP to `main`. Each resulting Git blob SHA matched the expected hash computed from those source bytes. The 123 focused and 3,784 full-suite results remain **user-run Windows evidence**, not GitHub CI. Studio and journal remain untouched.
 
 ## Earlier interruption and recovery lessons
 
