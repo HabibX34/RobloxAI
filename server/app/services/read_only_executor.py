@@ -4,14 +4,13 @@
 # Version: 0.1.0  (development Step 15)
 # Purpose: Execute bounded READ-ONLY Studio actions from validated plans,
 #          using the already-authenticated StudioInspector and autonomy policy.
-# Security: No writes, Luau execution, model-controlled permissions, SQLite,
-#           filesystem changes, or automatic source-code modifications.
+# Scope: Read-only Studio dispatch and optional local plan checkpoints.
 # -----------------============================-----------------
 
 from __future__ import annotations
 # Allow type names in annotations without eagerly evaluating all imports.
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 # Frozen records preserve exact execution receipts and prerequisite claims.
 
 from datetime import datetime, timezone
@@ -48,6 +47,7 @@ from app.services.autonomy_policy import (
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
+from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
 
@@ -135,6 +135,8 @@ class InspectionRunResult:
     stopped_at: str | None
     completions: tuple[ReadStepCompletion, ...]
     budget: BudgetSnapshot
+    read_failure: str | None = None
+    run_id: str | None = None
 
 
 # ============================================================
@@ -306,7 +308,10 @@ class TrustedReadOnlyExecutor:
         with self._lock:
             return self._completion_current(proposal_id, step_id)
 
-    def run_inspection_plan(self, proposal_id: str, *, timeout: float = 15.0) -> InspectionRunResult:
+    def run_inspection_plan(
+        self, proposal_id: str, *, timeout: float = 15.0,
+        checkpoint_store: InspectionCheckpointStore | None = None,
+    ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
         The existing executor remains the dispatch boundary. A run stops at the
@@ -320,20 +325,31 @@ class TrustedReadOnlyExecutor:
         with self._lock:
             completed: list[ReadStepCompletion] = []
             step_id: str | None = None
+            run_id: str | None = None
 
-            def result(status, reason=None):
+            def result(status, reason=None, read_failure=None, *, persist=True):
                 # Recheck completed manifests before reporting progress. An
                 # earlier read remains historical evidence after draft drift.
                 current = tuple(entry for entry in completed
                                 if self._completion_current(proposal_id, entry.step_id))
                 if status == "completed" and len(current) != len(completed):
                     status, reason = "blocked", "evidence_changed"
-                return InspectionRunResult(proposal_id, status, reason, step_id,
-                                           current, self._budget.snapshot())
+                outcome = InspectionRunResult(
+                    proposal_id, status, reason, step_id, current,
+                    self._budget.snapshot(), read_failure, run_id,
+                )
+                if persist and checkpoint_store is not None and run_id is not None:
+                    try:
+                        checkpoint_store.finish(run_id, outcome)
+                    except InspectionCheckpointError:
+                        return replace(outcome, status="blocked", reason="checkpoint_unavailable")
+                return outcome
 
             try:
                 self._budget._check_live()
                 proposal = self._orchestrator.get_proposal(proposal_id)
+                if checkpoint_store is not None:
+                    run_id = checkpoint_store.begin(proposal_id, proposal_fingerprint(proposal))
                 if proposal.plan.open_questions:
                     return result("blocked", "open_questions")
 
@@ -354,7 +370,9 @@ class TrustedReadOnlyExecutor:
                             record = self.execute(batch_id, action.id, timeout=min(timeout, remaining))
                             self._budget._check_live()
                         if not record.success:
-                            return result("failed", "read_failed")
+                            # Report only the validated protocol code or the
+                            # executor's exception class, never plugin text.
+                            return result("failed", "read_failed", record.reason)
                         if record.action_fingerprint != action_hash or record.plan_fingerprint != plan_hash:
                             return result("blocked", "evidence_changed")
                     if self._manifest(proposal_id, step_id)[0] != manifest:
@@ -362,10 +380,14 @@ class TrustedReadOnlyExecutor:
                     completion = self.complete_inspect_step(proposal_id, step_id)
                     if completion.manifest_fingerprint != manifest:
                         return result("blocked", "drafts_changed")
+                    if checkpoint_store is not None and run_id is not None:
+                        checkpoint_store.save_step(run_id, completion)
                     completed.append(completion)
                 self._budget._check_live()
                 step_id = None
                 return result("completed")
+            except InspectionCheckpointError:
+                return result("blocked", "checkpoint_unavailable", persist=False)
             except AutonomyBudgetError:
                 return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
             except (ReadExecutionError, ProposalNotFoundError, contract.StudioProtocolError):

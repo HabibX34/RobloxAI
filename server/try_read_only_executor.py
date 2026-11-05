@@ -4,8 +4,7 @@
 # Version: 0.1.0  (development Step 15)
 # Purpose: Show complete validated plan → action draft → autonomy policy →
 #          authenticated Studio bridge → receipt → inspect-step completion.
-# Important: NO LLM, arbitrary code execution, Studio modifications, SQLite,
-#            project memory writes or automatic retry are performed.
+# Scope: Studio reads and optional local SQLite checkpoints for plan runs.
 # -----------------============================-----------------
 
 from __future__ import annotations
@@ -15,6 +14,7 @@ import argparse
 # Accept a chosen port and a trusted local project label.
 
 import json
+import shlex
 # Build canonical model-shaped, VALIDATED action descriptions as text.
 
 from app.assistant.orchestrator import Orchestrator
@@ -31,6 +31,8 @@ from app.services.autonomy_policy import AutonomyPolicy, AutonomyBudgetError, po
 
 from app.services.read_only_executor import TrustedReadOnlyExecutor, ReadExecutionError
 # New Step 15 trusted read-only execution and step completion layer.
+
+from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
 
 from app.tools.studio_bridge import LocalStudioBridgeServer, StudioBridge, StudioBridgeError
 # Keep traffic on authenticated IPv4 localhost HTTP, with fresh pairing secret.
@@ -104,7 +106,23 @@ def main() -> None:
                         help="Local server port; 8765 is the Step 13/14 default")
     parser.add_argument("--project", default="Local Studio Demo",
                         help="Trusted user-selected project LABEL; not Roblox place attestation")
+    parser.add_argument("--checkpoint-db", help="Opt in to a dedicated SQLite file for run history")
+    history = parser.add_mutually_exclusive_group()
+    history.add_argument("--list-runs", action="store_true", help="List recent checkpoint runs and exit")
+    history.add_argument("--show-run", metavar="RUN_ID", help="Show one historical checkpoint and exit")
     args = parser.parse_args()
+    checkpoint_store = InspectionCheckpointStore(args.checkpoint_db) if args.checkpoint_db else None
+    if args.list_runs or args.show_run is not None:
+        if checkpoint_store is None:
+            parser.error("run history requires --checkpoint-db")
+        try:
+            saved = checkpoint_store.recent() if args.list_runs else checkpoint_store.get(args.show_run)
+        except InspectionCheckpointError as exc:
+            parser.exit(1, f"{exc}\n")
+        if saved is None:
+            parser.exit(1, "Unknown inspection run ID.\n")
+        print(json.dumps(saved, indent=2))
+        return
     # Load the existing app configuration only when the developer runs the
     # demo; importing the module for tests must not touch configuration.
     from app.core.config import load_config
@@ -128,7 +146,9 @@ def main() -> None:
         print("Pair the existing Step 14 RobloxAI plugin with this token LOCALLY:")
         print("PAIRING TOKEN:", bridge.pairing_token)
         print("Never share the pairing token or script-source contents.")
-        print("Read-only protocol ONLY. No Studio edits, shell, SQLite, or Luau execution.")
+        print("Studio access: read-only.")
+        if checkpoint_store is not None:
+            print("Run checkpoint storage: enabled")
         print(COMMANDS)
         while True:
             try:
@@ -146,8 +166,8 @@ def main() -> None:
                 print("S1 inspect complete:", executor.step_completed(plan.proposal_id, "S1"))
                 print("S2 dependent read complete:", executor.step_completed(plan.proposal_id, "S2"))
                 continue
-            words = text.split()
             try:
+                words = shlex.split(text)
                 if len(words) in (3, 4) and words[0].lower() == "run":
                     if started_inspection or started_script:
                         print("Run requires a fresh demo session.")
@@ -164,11 +184,19 @@ def main() -> None:
                         actions.discard_batch(first.batch_id)
                         raise
                     started_inspection = started_script = True
-                    result = executor.run_inspection_plan(plan.proposal_id)
+                    result = executor.run_inspection_plan(plan.proposal_id, checkpoint_store=checkpoint_store)
+                    if result.run_id:
+                        print("Run ID:", result.run_id)
                     print("Run status:", result.status)
                     print("Completed steps:", ", ".join(step.step_id for step in result.completions) or "none")
                     if result.reason:
                         print("Stopped at:", result.stopped_at, "| Reason:", result.reason)
+                    if result.read_failure:
+                        print("Read failure:", result.read_failure)
+                        if result.read_failure == "target_not_found":
+                            print("Select the exact path of an existing script from the Studio hierarchy.")
+                        elif result.read_failure == "not_script":
+                            print("Select a Script, LocalScript, or ModuleScript.")
                     print("Read actions used:", result.budget.actions_reserved)
                 elif len(words) in (2, 3) and words[0].lower() == "inspect":
                     if started_inspection:
@@ -209,7 +237,7 @@ def main() -> None:
         # Cancellation ensures an outstanding read cannot authorize progress.
         executor.cancel()
         server.close()
-        print("Step 15 demo ended; no Studio modifications or persistent project writes.")
+        print("Read-only demo ended.")
 
 
 if __name__ == "__main__":

@@ -539,3 +539,45 @@ def test_shared_dependencies_are_checked_without_expanding_every_path(monkeypatc
     # still invalidate a descendant on the next call.
     actions.discard_batch(batches[0].batch_id)
     assert not executor.step_completed(proposal.proposal_id, "S12")
+
+
+def test_checkpoint_retains_first_step_and_safe_read_error(monkeypatch, tmp_path):
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+
+    proposal, actions, _, _, inspector, executor = setup(kinds=("inspect", "inspect"))
+    add(actions, proposal)
+    add(actions, proposal, step="S2", kinds=("studio.read_script",),
+        targets=[("ServerScriptService", "MissingPrivateScript")])
+    install_fake(monkeypatch, inspector)
+    monkeypatch.setattr(inspector, "read_script", lambda target, *, timeout:
+        reply(c.make_request("studio.read_script", target), error="target_not_found"))
+
+    path = tmp_path / "inspection.sqlite3"
+    result = executor.run_inspection_plan(proposal.proposal_id, checkpoint_store=InspectionCheckpointStore(path))
+    assert (result.status, result.stopped_at, result.read_failure) == ("failed", "S2", "target_not_found")
+    saved = InspectionCheckpointStore(path).get(result.run_id)
+    assert saved["status"] == "failed"
+    assert saved["read_failure"] == "target_not_found"
+    assert [row["step_id"] for row in saved["historical_steps"]] == ["S1"]
+    assert "MissingPrivateScript" not in repr(saved)
+    assert "Simulated plugin read failure" not in repr(saved)
+
+
+def test_checkpoint_write_failure_stops_before_next_read(monkeypatch, tmp_path):
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
+
+    proposal, actions, _, _, inspector, executor = setup(kinds=("inspect", "inspect"))
+    add(actions, proposal)
+    add(actions, proposal, step="S2")
+    calls = install_fake(monkeypatch, inspector)
+    store = InspectionCheckpointStore(tmp_path / "inspection.sqlite3")
+
+    def fail(*_):
+        raise InspectionCheckpointError("Cannot persist step")
+
+    monkeypatch.setattr(store, "save_step", fail)
+    result = executor.run_inspection_plan(proposal.proposal_id, checkpoint_store=store)
+    assert (result.status, result.reason, result.stopped_at) == ("blocked", "checkpoint_unavailable", "S1")
+    assert len(calls) == 1
+    assert store.get(result.run_id)["status"] == "unfinished"
+    assert not store.get(result.run_id)["historical_steps"]
