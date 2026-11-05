@@ -31,3 +31,14 @@ $newRun.discovery_checkpoint.model_plan_sha256 -and ($newRun.discovery_checkpoin
 ```
 
 Expect both comparisons to return True for a completed resume.
+
+## Ollama HTTP failure
+
+The 4,096-token retry returned `ollama_http_error` before a validated plan or run ID was available. It reserved zero Studio actions. The CLI category does not expose the HTTP status or server message. Inspect the Ollama server log for the failed generation request before changing the budget again.
+
+```powershell
+$ollamaLog = Join-Path $env:LOCALAPPDATA "Ollama\server.log"
+Get-Content -LiteralPath $ollamaLog -Tail 80
+```
+
+For a manually started `ollama serve`, use its terminal output. If RobloxAI uses a remote Ollama endpoint, use the logs on that server. Share only the error lines around the failed generation request and omit pairing tokens. [Ollama troubleshooting](https://docs.ollama.com/troubleshooting)
