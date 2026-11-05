@@ -6,15 +6,15 @@ Model-Planned Resume v0.5 restores a saved read-only plan and its model-token re
 
 At [`9cf42ea`](https://github.com/HabibX34/RobloxAI/commit/9cf42ea7a72acf5813bc762c8c8f0a98b4c9a97e), the Windows focused suite passed 161 tests with 2 skips in 7.56 seconds. The full suite passed 4,291 tests with 20 skips in 109.59 seconds.
 
-The first live attempt stopped with `open_questions`, one model call, and zero Studio actions. The planner asked whether the selected hierarchy contained a ModuleScript and whether the Bridge was available. The attempt was blocked before S1, so resume correctly refused it. Native model-planned checkpoint lineage remains pending.
+The first live attempt stopped with `open_questions`, one model call, and zero Studio actions. The planner asked whether the selected hierarchy contained a ModuleScript and whether the Bridge was available. The attempt was blocked before S1, so resume correctly refused it. The next live attempt reported `ollama_output_limit` after reserving 2,048 tokens. It produced no validated plan or run ID and reserved zero Studio actions. Native model-planned checkpoint lineage remains pending.
 
 ## Retry on Windows
 
-Open a place with a known ModuleScript under ServerScriptService. Use the existing checkpoint database copy and create a new job with this goal. Pair the Bridge before pressing Enter.
+Open a place with a known ModuleScript under ServerScriptService. Use the existing checkpoint database copy and create a new job with this goal. Pair the Bridge before pressing Enter. This retry reserves up to 4,096 output tokens per model call and 8,192 total for the plan and subsequent draft. Use the same token settings on resume because they are part of the job intent.
 
 ```powershell
 $goal = "Create exactly two read-only inspect steps. S1 inspects ServerScriptService to discover ModuleScripts. S2 depends on S1 and reads any observed ModuleScript through the paired read-only Studio Bridge. I confirm the Bridge is paired and a ModuleScript exists under this root. S1 discovers its path. If no module is observed at runtime, stop. No operator decision is needed before S1, so return open_questions as an empty array."
-$modelArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $goal, "--checkpoint-db", $modelDb)
+$modelArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $goal, "--checkpoint-db", $modelDb, "--tokens-per-call", "4096", "--output-tokens", "8192")
 rpy .\try_grounded_inspection_run.py @modelArgs --durable-job --pause-after-s1
 ```
 
