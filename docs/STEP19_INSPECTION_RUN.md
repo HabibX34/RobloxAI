@@ -158,7 +158,7 @@ On 2026-11-06, the developer validated [89568a3](https://github.com/HabibX34/Rob
 
 The Ollama-planned run completed S1 and S2 against the live Studio Bridge using the migrated database copy. It reported two model calls, 4,096 reserved model output tokens, three reserved Studio actions, and no planning or read failure. The CLI returned a run ID.
 
-To complete the v2 acceptance, reopen that run from a separate process:
+To reproduce the v2 readback, reopen a completed run from a separate process:
 
 ```powershell
 $runId = Read-Host "Paste the UUID printed by the completed run"
@@ -166,3 +166,11 @@ rpy .\try_read_only_executor.py --checkpoint-db "$validationDb" --show-run "$run
 ```
 
 Verify the completed status, both historical steps, the model counters in `job_state`, and the saved `read_decisions`. A live completion verifies execution. The separate readback verifies what persisted.
+
+### Windows v2 checkpoint readback accepted
+
+On 2026-11-06, a separate Windows CLI process reopened the completed native Ollama run. SQLite returned S1 with one action and S2 with two actions, each with its saved manifest fingerprint. The run was completed with three reserved Studio actions and no stop or read failure.
+
+The saved job metadata showed two model calls, 4,096 reserved output tokens against an 8,192-token limit, and no open questions. The three decision rows recorded two hierarchy inspections and one script read. All three reported routine risk and an unattended policy outcome.
+
+This verifies v2 metadata persistence and readback on Windows. General job ownership and restart revalidation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
