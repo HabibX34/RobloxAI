@@ -29,7 +29,7 @@ from math import isfinite
 from threading import RLock
 # Serialize executions so a batch cannot dispatch a duplicate read in parallel.
 
-from typing import Callable
+from typing import Callable, Literal
 # Describes the trusted, injectable UTC clock.
 
 from app.assistant.orchestrator import Orchestrator, ProposalNotFoundError
@@ -44,7 +44,7 @@ from app.services.approval_service import proposal_fingerprint
 # Recalculate parent-plan hash instead of assuming a prior review is current.
 
 from app.services.autonomy_policy import (
-    AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, PolicyRequest,
+    AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, BudgetSnapshot, PolicyRequest,
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
@@ -123,6 +123,18 @@ class ReadStepCompletion:
     def independently_verified(self) -> bool:
         """A paired plugin isn't independent Studio process attestation."""
         return False
+
+
+@dataclass(frozen=True)
+class InspectionRunResult:
+    """Source-free outcome and evidence references for one inspection run."""
+
+    proposal_id: str
+    status: Literal["completed", "blocked", "failed", "cancelled", "budget_exhausted"]
+    reason: str | None
+    stopped_at: str | None
+    completions: tuple[ReadStepCompletion, ...]
+    budget: BudgetSnapshot
 
 
 # ============================================================
@@ -253,10 +265,19 @@ class TrustedReadOnlyExecutor:
         raw = dumps(signature, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         return sha256(raw.encode("utf-8")).hexdigest(), tuple(rows)
 
-    def _completion_current(self, proposal_id: str, step_id: str, seen: frozenset[str] = frozenset()) -> bool:
+    def _completion_current(
+        self, proposal_id: str, step_id: str, seen: frozenset[str] = frozenset(),
+        verified: set[str] | None = None,
+    ) -> bool:
         """Validate stored completion AND all recursively required steps."""
         if step_id in seen:
             return False
+        # Memoize only within a single validation walk. A later call checks
+        # the registry again, while shared prerequisites are checked once.
+        if verified is None:
+            verified = set()
+        if step_id in verified:
+            return True
         recorded = self._completions.get((proposal_id, step_id))
         if recorded is None:
             return False
@@ -272,7 +293,11 @@ class TrustedReadOnlyExecutor:
                 result = self._records.get((batch_id, action.id))
                 if result is None or not result.success or result.action_fingerprint != action_hash or result.plan_fingerprint != plan_hash:
                     return False
-            return all(self._completion_current(proposal_id, dep, seen | {step_id}) for dep in step.depends_on)
+            if not all(self._completion_current(proposal_id, dep, seen | {step_id}, verified)
+                       for dep in step.depends_on):
+                return False
+            verified.add(step_id)
+            return True
         except (ReadExecutionError, ReadPrerequisiteError, ActionStateError, ProposalNotFoundError, StopIteration, contract.StudioProtocolError):
             return False
 
@@ -280,6 +305,71 @@ class TrustedReadOnlyExecutor:
         """Check a completion against the current plan, drafts and evidence."""
         with self._lock:
             return self._completion_current(proposal_id, step_id)
+
+    def run_inspection_plan(self, proposal_id: str, *, timeout: float = 15.0) -> InspectionRunResult:
+        """Run registered inspect steps in the plan's validated dependency order.
+
+        The existing executor remains the dispatch boundary. A run stops at the
+        first unresolved question, unsupported step, invalid draft or failed
+        read. Successful receipts from this executor may be reused only for
+        the same stored action and plan fingerprints.
+        """
+        if type(timeout) not in (float, int) or not isfinite(timeout) or not 0 < timeout <= 300:
+            raise ValueError("timeout must be a finite number between 0 and 300")
+
+        with self._lock:
+            completed: list[ReadStepCompletion] = []
+            step_id: str | None = None
+
+            def result(status, reason=None):
+                # Recheck completed manifests before reporting progress. An
+                # earlier read remains historical evidence after draft drift.
+                current = tuple(entry for entry in completed
+                                if self._completion_current(proposal_id, entry.step_id))
+                if status == "completed" and len(current) != len(completed):
+                    status, reason = "blocked", "evidence_changed"
+                return InspectionRunResult(proposal_id, status, reason, step_id,
+                                           current, self._budget.snapshot())
+
+            try:
+                self._budget._check_live()
+                proposal = self._orchestrator.get_proposal(proposal_id)
+                if proposal.plan.open_questions:
+                    return result("blocked", "open_questions")
+
+                # Orchestrator validates that every prerequisite appears earlier.
+                for step in proposal.plan.steps:
+                    step_id = step.id
+                    self._budget._check_live()
+                    if step.kind != "inspect":
+                        return result("blocked", "unsupported_step")
+                    manifest, rows = self._manifest(proposal_id, step_id)
+                    for batch_id, action, action_hash, plan_hash in rows:
+                        elapsed = self._budget._check_live()
+                        if self._manifest(proposal_id, step_id)[0] != manifest:
+                            return result("blocked", "drafts_changed")
+                        record = self._records.get((batch_id, action.id))
+                        if record is None:
+                            remaining = self._budget.settings.max_run_seconds - elapsed
+                            record = self.execute(batch_id, action.id, timeout=min(timeout, remaining))
+                            self._budget._check_live()
+                        if not record.success:
+                            return result("failed", "read_failed")
+                        if record.action_fingerprint != action_hash or record.plan_fingerprint != plan_hash:
+                            return result("blocked", "evidence_changed")
+                    if self._manifest(proposal_id, step_id)[0] != manifest:
+                        return result("blocked", "drafts_changed")
+                    completion = self.complete_inspect_step(proposal_id, step_id)
+                    if completion.manifest_fingerprint != manifest:
+                        return result("blocked", "drafts_changed")
+                    completed.append(completion)
+                self._budget._check_live()
+                step_id = None
+                return result("completed")
+            except AutonomyBudgetError:
+                return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
+            except (ReadExecutionError, ProposalNotFoundError, contract.StudioProtocolError):
+                return result("blocked", "trusted_read_refused")
 
     def complete_inspect_step(self, proposal_id: str, step_id: str) -> ReadStepCompletion:
         """Mark a pure INSPECT step complete using observed read results.

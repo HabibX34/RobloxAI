@@ -205,3 +205,47 @@ def test_dependency_denied_even_if_transport_is_paired(local_bridge):
     batch=draft(proposal,actions,step="S2")
     with pytest.raises(ReadPrerequisiteError):exe.execute(batch.batch_id,"A1")
     assert not core._tickets
+
+
+def test_inspection_run_dispatches_both_steps_through_existing_loopback(local_bridge):
+    from concurrent.futures import ThreadPoolExecutor
+
+    core, server = local_bridge
+    code, paired = pair(server)
+    assert code == 200
+    proposal, actions, executor = pipeline(core, steps=2)
+    draft(proposal, actions)
+    draft(proposal, actions, step="S2", kind="studio.read_script")
+    session = paired["session_id"]
+
+    # Pair through HTTP and reply to each real dispatched read, advancing the
+    # sequence even on idle responses. An early failure cannot masquerade as
+    # a completed dependency or let the second read overtake the first.
+    operations = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(executor.run_inspection_plan, proposal.proposal_id, timeout=3)
+        sequence = 0
+        deadline = time.monotonic() + 5
+        while not future.done() and time.monotonic() < deadline:
+            sequence += 1
+            code, packet = post(server, "/v1/poll", {
+                "type": "poll", "session_id": session, "sequence": sequence,
+            })
+            assert code == 200
+            if packet["type"] == "idle":
+                time.sleep(0.005)
+                continue
+            assert packet["type"] == "request"
+            operations.append(packet["operation"])
+            sequence += 1
+            code, ack = post(server, "/v1/result", {
+                "type": "result", "session_id": session, "sequence": sequence,
+                "response": answer(packet),
+            })
+            assert code == 200 and ack["type"] == "ack"
+        result = future.result(timeout=3)
+
+    assert operations == ["studio.inspect_hierarchy", "studio.read_script"]
+    assert result.status == "completed"
+    assert [completion.step_id for completion in result.completions] == ["S1", "S2"]
+    assert executor.records()[1].receipt.source_sha256_validated

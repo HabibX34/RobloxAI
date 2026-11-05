@@ -32,12 +32,12 @@ from app.tools.studio_inspection import StudioInspector, InspectionReceipt
 PROJECT = "Neon Arena"
 
 
-def setup(*, kinds=("inspect",), dependencies=None, require_approval=True, settings=None, max_records=250):
+def setup(*, kinds=("inspect",), dependencies=None, require_approval=True, settings=None, max_records=250, open_questions=()):
     """Create authentic existing registries; only local Studio results are faked."""
     if dependencies is None:
         dependencies = tuple(() if i == 0 else (f"S{i}",) for i in range(len(kinds)))
     plan = DevelopmentPlan(schema_version=1, goal="Observe checkpoint Studio scripts",
-        assumptions=(), open_questions=(), steps=tuple(
+        assumptions=(), open_questions=open_questions, steps=tuple(
             PlanStep(id=f"S{i+1}", title=f"Step {i+1}", description="Observe only",
                 kind=kind, depends_on=dependencies[i])
             for i, kind in enumerate(kinds)
@@ -440,3 +440,102 @@ def test_malicious_read_draft_with_hidden_source_rejected(monkeypatch):
     calls=install_fake(monkeypatch,inspector)
     with pytest.raises(c.StudioProtocolError):exe.execute(batch.batch_id,"A1")
     assert not calls
+
+
+@pytest.mark.parametrize("require_approval", [True, False])
+def test_run_inspection_plan_completes_dependencies_once(monkeypatch, require_approval):
+    proposal, actions, _, _, inspector, executor = setup(
+        kinds=("inspect", "inspect"), require_approval=require_approval,
+    )
+    add(actions, proposal)
+    add(actions, proposal, step="S2", kinds=("studio.read_script",),
+        targets=[("ServerScriptService", "Checkpoint")])
+    calls = install_fake(monkeypatch, inspector)
+
+    result = executor.run_inspection_plan(proposal.proposal_id)
+    assert result.status == "completed"
+    assert result.stopped_at is None
+    assert [step.step_id for step in result.completions] == ["S1", "S2"]
+    assert [request.operation for request, _ in calls] == [
+        "studio.inspect_hierarchy", "studio.read_script",
+    ]
+    assert "return { Enabled = true }" not in repr(result)
+
+    repeated = executor.run_inspection_plan(proposal.proposal_id)
+    assert repeated.status == "completed"
+    assert repeated.budget.actions_reserved == 2
+    assert len(calls) == 2
+
+
+def test_run_stops_at_implementation_step(monkeypatch):
+    proposal, actions, _, _, inspector, executor = setup(kinds=("inspect", "implement"))
+    add(actions, proposal)
+    add(actions, proposal, step="S2", kinds=("studio.replace_script_source",),
+        targets=[("ServerScriptService", "Checkpoint")])
+    calls = install_fake(monkeypatch, inspector)
+
+    result = executor.run_inspection_plan(proposal.proposal_id)
+    assert (result.status, result.reason, result.stopped_at) == ("blocked", "unsupported_step", "S2")
+    assert [step.step_id for step in result.completions] == ["S1"]
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("fault", ["read_error", "cancel", "draft_added", "action_limit"])
+def test_run_stops_before_dependent_read(monkeypatch, fault):
+    settings = {"autonomy": {"max_actions_per_run": 1}} if fault == "action_limit" else None
+    proposal, actions, _, _, inspector, executor = setup(kinds=("inspect", "inspect"), settings=settings)
+    add(actions, proposal)
+    add(actions, proposal, step="S2")
+
+    after = {"cancel": executor.cancel, "draft_added": lambda: add(actions, proposal)}.get(fault)
+    calls = install_fake(monkeypatch, inspector, after=after,
+                         outcome="target_not_found" if fault == "read_error" else None)
+    result = executor.run_inspection_plan(proposal.proposal_id)
+
+    expected = {
+        "read_error": ("failed", "S1", []),
+        "cancel": ("cancelled", "S1", []),
+        "draft_added": ("blocked", "S1", []),
+        "action_limit": ("budget_exhausted", "S2", ["S1"]),
+    }[fault]
+    assert (result.status, result.stopped_at, [step.step_id for step in result.completions]) == expected
+    assert len(calls) == 1
+    assert not executor.step_completed(proposal.proposal_id, "S2")
+
+
+def test_run_with_open_questions_performs_no_reads(monkeypatch):
+    proposal, actions, _, _, inspector, executor = setup(open_questions=("Which scope?",))
+    add(actions, proposal)
+    calls = install_fake(monkeypatch, inspector)
+
+    result = executor.run_inspection_plan(proposal.proposal_id)
+    assert (result.status, result.reason, result.completions) == ("blocked", "open_questions", ())
+    assert not calls
+
+
+def test_shared_dependencies_are_checked_without_expanding_every_path(monkeypatch):
+    steps = 12
+    dependencies = tuple(tuple(f"S{i + 1}" for i in range(index)) for index in range(steps))
+    proposal, actions, _, _, inspector, executor = setup(
+        kinds=("inspect",) * steps, dependencies=dependencies,
+    )
+    batches = [add(actions, proposal, step=f"S{i + 1}") for i in range(steps)]
+    install_fake(monkeypatch, inspector)
+    assert executor.run_inspection_plan(proposal.proposal_id).status == "completed"
+
+    original = executor._manifest
+    checks = 0
+
+    def counted(*args):
+        nonlocal checks
+        checks += 1
+        return original(*args)
+
+    monkeypatch.setattr(executor, "_manifest", counted)
+    assert executor.step_completed(proposal.proposal_id, "S12")
+    assert checks <= steps * 2
+
+    # Memoization lasts only for the walk. Removing an earlier draft must
+    # still invalidate a descendant on the next call.
+    actions.discard_batch(batches[0].batch_id)
+    assert not executor.step_completed(proposal.proposal_id, "S12")

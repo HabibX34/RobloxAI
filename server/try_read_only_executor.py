@@ -41,6 +41,8 @@ from app.tools.studio_contract import StudioProtocolError
 from app.tools.studio_inspection import StudioInspector
 # Exact authenticated, source-hash-validating Step 14 read facade.
 
+COMMANDS = "Commands: status | inspect SERVICE [depth] | read SERVICE/SCRIPT | run SERVICE SERVICE/SCRIPT [depth] | progress | exit"
+
 
 class DemoPlanner:
     """Return a STATIC, operator-known plan; never call Ollama."""
@@ -127,7 +129,7 @@ def main() -> None:
         print("PAIRING TOKEN:", bridge.pairing_token)
         print("Never share the pairing token or script-source contents.")
         print("Read-only protocol ONLY. No Studio edits, shell, SQLite, or Luau execution.")
-        print("Commands: status | inspect SERVICE [depth] | read SERVICE/SCRIPT | progress | exit")
+        print(COMMANDS)
         while True:
             try:
                 text = input("trusted-read> ").strip()
@@ -146,7 +148,29 @@ def main() -> None:
                 continue
             words = text.split()
             try:
-                if len(words) in (2, 3) and words[0].lower() == "inspect":
+                if len(words) in (3, 4) and words[0].lower() == "run":
+                    if started_inspection or started_script:
+                        print("Run requires a fresh demo session.")
+                        continue
+                    if not bridge.connected:
+                        print("Pair the read-only Bridge before starting a run.")
+                        continue
+                    depth = int(words[3]) if len(words) == 4 else 2
+                    first = draft(actions, plan.proposal_id, "S1", "studio.inspect_hierarchy",
+                                  tuple(words[1].split("/")), depth=depth)
+                    try:
+                        draft(actions, plan.proposal_id, "S2", "studio.read_script", tuple(words[2].split("/")))
+                    except (ActionValidationError, ActionStateError):
+                        actions.discard_batch(first.batch_id)
+                        raise
+                    started_inspection = started_script = True
+                    result = executor.run_inspection_plan(plan.proposal_id)
+                    print("Run status:", result.status)
+                    print("Completed steps:", ", ".join(step.step_id for step in result.completions) or "none")
+                    if result.reason:
+                        print("Stopped at:", result.stopped_at, "| Reason:", result.reason)
+                    print("Read actions used:", result.budget.actions_reserved)
+                elif len(words) in (2, 3) and words[0].lower() == "inspect":
                     if started_inspection:
                         print("S1 was already attempted. Start a new demo to retry a failed read safely.")
                         continue
@@ -175,10 +199,12 @@ def main() -> None:
                         executor.complete_inspect_step(plan.proposal_id, "S2")
                         print("S2 completed with a correlated source-hash-validated receipt.")
                 elif text:
-                    print("Commands: status | inspect SERVICE [depth] | read SERVICE/SCRIPT | progress | exit")
+                    print(COMMANDS)
             except (ReadExecutionError, StudioBridgeError, StudioProtocolError,
                     ActionValidationError, ActionStateError, AutonomyBudgetError, ValueError) as exc:
                 print("Trusted read refused:", str(exc))
+    except KeyboardInterrupt:
+        print("\nInspection run cancelled.")
     finally:
         # Cancellation ensures an outstanding read cannot authorize progress.
         executor.cancel()

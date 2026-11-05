@@ -92,3 +92,9 @@ Report the offline results first. Native connection observations can then accept
 - [HttpService API](https://create.roblox.com/docs/reference/engine/classes/HttpService): RequestAsync and JSON helpers.
 
 These references informed API choices; they do not substitute for loading this candidate in your Studio version.
+
+## Windows offline acceptance
+
+On 5 November 2026, the developer reported 58 focused tests passed and one skipped in 7.43 seconds. The full Windows run had 4,246 passed and 20 skipped in 104.43 seconds. The 4,266 collected cases match the Linux candidate. The source checker matched the disabled peer digest `acb4292339962772fa1a972ac568462672cf093340c4e509deeb136ea514025c` and lab copy digest `38201b9a0886aa22e82475f2908730f1fd7660bdfb25c28ae953f0829f0af90d`. The default launcher reported disabled.
+
+GitHub main includes the candidate in [commit 2430f5c](https://github.com/HabibX34/RobloxAI/commit/2430f5c40d8fc04529bd5b3684f5ea5e2ce75d0f). This accepts the Windows offline gate. The supervised native Studio run and broader Step 18 acceptance remain open.
