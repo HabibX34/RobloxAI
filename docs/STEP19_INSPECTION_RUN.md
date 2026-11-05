@@ -250,16 +250,23 @@ $resumeArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService
 rpy .\try_grounded_inspection_run.py @resumeArgs --durable-job --pause-after-discovery
 ```
 
-Copy the job UUID, pair the Bridge, and press Enter to start S1. When `S1 checkpoint saved` appears, press Ctrl+C. Then run the commands below. Pair again with the new token, press Enter, and use the run UUID from the completed result for `--show-run`.
+Copy the job UUID, pair the Bridge, and press Enter to start S1. When `S1 checkpoint saved` appears, press Ctrl+C. Then run the commands below. Pair again with the new token, press Enter, then use the latest attempt’s `run_id` for `--show-run`. The job ID is used to look up the attempt history.
 
 ```powershell
 $jobId = Read-Host "Paste the Inspection job ID"
 rpy .\try_grounded_inspection_run.py @resumeArgs --resume-job "$jobId"
-rpy .\try_read_only_executor.py --checkpoint-db "$resumeDb" --show-job "$jobId"
-$runId = Read-Host "Paste the resumed run ID"
+$job = rpy .\try_read_only_executor.py --checkpoint-db "$resumeDb" --show-job "$jobId" | ConvertFrom-Json
+$job.attempts | Format-Table ordinal, status, run_id, run_status
+$runId = $job.attempts[-1].run_id
 rpy .\try_read_only_executor.py --checkpoint-db "$resumeDb" --show-run "$runId"
 ```
 
 Expect attempt 1 to be interrupted with an unfinished linked run and attempt 2 to be completed with S1 and S2, two reserved read actions, and zero model calls. The completed run’s `discovery_checkpoint.refreshed_from_run_id` should equal attempt 1’s run ID.
 
-Local validation passed 114 focused tests and 4,305 full-suite tests with two skips. The synthetic CLI test verified interruption at the S1 pause, fresh pairing, completed readback with checkpoint lineage, and refusal after completion. Native Windows validation of this intermediate resume remains pending. General model-planned resume, human decision provenance, and write reconciliation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+Local validation passed 114 focused tests and 4,305 full-suite tests with two skips. The synthetic CLI test verified interruption at the S1 pause, fresh pairing, completed readback with checkpoint lineage, and refusal after completion. General model-planned resume, human decision provenance, and write reconciliation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+
+#### Windows intermediate resume execution verified
+
+On 2026-11-06, the developer reported **112 focused tests passed, 2 skipped** in 6.44 seconds and **4,287 full-suite tests passed, 20 skipped** in 105.89 seconds. In live Studio, attempt 1 stopped at the S1 checkpoint prompt. Attempt 2 paired again, completed S1 and S2, and reported two reserved read actions and zero model calls. A separate Windows process read both attempt records from the same database and confirmed an interrupted attempt with an unfinished run followed by a completed attempt with a completed run.
+
+The final native checkpoint lineage readback is pending. The submitted `--show-run` command used the job ID. Use the completed attempt’s `run_id` and confirm its `discovery_checkpoint.refreshed_from_run_id` equals the interrupted attempt’s `run_id`.
