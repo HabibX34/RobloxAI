@@ -42,3 +42,36 @@ Get-Content -LiteralPath $ollamaLog -Tail 80
 ```
 
 For a manually started `ollama serve`, use its terminal output. If RobloxAI uses a remote Ollama endpoint, use the logs on that server. Share only the error lines around the failed generation request and omit pairing tokens. [Ollama troubleshooting](https://docs.ollama.com/troubleshooting)
+
+## CUDA runner crash during model warmup
+
+The Ollama log confirmed HTTP 500 from `POST /api/generate`. The CUDA runner reported `shared object initialization failed` during warmup and then exited with `0xc0000409`. This identifies the failing component. The log alone does not identify the underlying CUDA or driver cause.
+
+Use `ollama list` to check for a smaller installed model that previously generated successfully. For example, if `ministral-3:14b` is installed, add a local validation profile in `config/models.toml`:
+
+```toml
+[profiles.step20-validation]
+provider = "ollama"
+model = "ministral-3:14b"
+num_ctx = 8192
+```
+
+Set `active_profile = "step20-validation"` in the existing `[llm]` section of `config/settings.toml`. Use the project provider to test the configured model from `server`:
+
+```powershell
+@'
+from app.core.config import load_config
+from app.llm.ollama_provider import OllamaProvider
+cfg = load_config()
+llm = cfg['llm']
+provider = OllamaProvider(llm['base_url'], llm['model'], llm['timeout_seconds'],
+                          {**cfg['generation'], 'num_predict': 4096})
+try:
+    print('Model:', llm['model'])
+    print(provider.generate('Reply with only OK.'))
+finally:
+    provider.close()
+'@ | rpy -
+```
+
+If the probe succeeds, start a new job with the retry arguments above. Keep the same selected profile for both attempts. The model and effective generation settings are part of the job intent. Native model-planned resume remains pending.
