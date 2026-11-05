@@ -196,7 +196,7 @@ $jobArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", 
 rpy .\try_grounded_inspection_run.py @jobArgs --durable-job
 ```
 
-At the first pairing prompt, copy the printed job UUID and press Ctrl+C. Then run the restart command, pair with the new token, and press Enter.
+For the interruption test, use a newly created job. Copy its printed UUID and press Ctrl+C at the first pairing prompt, before pairing or pressing Enter. Run the restart command with that new job ID, pair with the new token, and press Enter.
 
 ```powershell
 $jobId = Read-Host "Paste the Inspection job ID"
@@ -207,3 +207,11 @@ rpy .\try_read_only_executor.py --checkpoint-db "$jobDb" --show-job "$jobId"
 Expect an interrupted attempt followed by a completed attempt with a linked run ID. Repeating the restart command after completion should be refused before pairing. An `active` record means the attempt was unfinalized. The kernel lock determines whether it still has an owner.
 
 Local validation passed 110 focused tests and 4,301 full-suite tests with two skips. A synthetic Studio CLI run confirmed fresh pairing and new step evidence after restart. Native Windows validation remains pending. Resuming from an intermediate step, human decision provenance, and write reconciliation remain open.
+
+#### Windows durable-job completion verified
+
+On 2026-11-06, the developer reported **108 focused passes and 2 skips** in 5.14 seconds and **4,283 full-suite passes and 20 skips** in 109.23 seconds at [5207986](https://github.com/HabibX34/RobloxAI/commit/5207986f27ba4e16d477b74990a04524efbd0cb3).
+
+A live discovery job completed S1 and S2 with two reserved Studio actions. The restart command correctly refused that completed job. A separate `--show-job` process reopened one completed attempt with its linked completed inspection run.
+
+This verifies native completion, durable readback, and the completed-job restart guard. The native interrupted-job restart check still requires a separate newly created job interrupted at its pairing prompt.
