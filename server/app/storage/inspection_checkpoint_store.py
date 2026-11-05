@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 2
+_SCHEMA_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,9 @@ class InspectionCheckpointStore:
         self._path = Path(path).expanduser().absolute()
 
     @contextmanager
-    def _transaction(self, *, write: bool, schema_version: int | None = None):
+    def _transaction(
+        self, *, write: bool, schema_version: int | None = None, minimum_schema: int = 2,
+    ):
         # Use a fresh connection for each operation. BEGIN IMMEDIATE serializes
         # schema initialization and updates across multiple local processes.
         mode = "ro" if not write else "rw" if schema_version is not None else "rwc"
@@ -65,13 +67,19 @@ class InspectionCheckpointStore:
                             raise InspectionCheckpointError("Choose a dedicated inspection checkpoint database.")
                         self._initialize(db)
                         version = 1
-                    elif application_id != _APPLICATION_ID or version not in (1, _SCHEMA_VERSION):
+                    elif application_id != _APPLICATION_ID or version not in (1, 2, _SCHEMA_VERSION):
                         raise InspectionCheckpointError("Unsupported inspection checkpoint database.")
                     if write:
-                        target = _SCHEMA_VERSION if schema_version is None else schema_version
-                        if version < target:
+                        target = max(version, minimum_schema) if schema_version is None else schema_version
+                        if version == 1 and target >= 2:
                             self._upgrade(db)
-                        elif version > target:
+                            version = 2
+                        if version == 2 and target == 3:
+                            self._upgrade_jobs(db)
+                        if version == 3 and target < 3:
+                            self._downgrade_jobs(db)
+                            version = 2
+                        if version == 2 and target == 1:
                             self._downgrade(db)
                     yield db
         except (sqlite3.Error, json.JSONDecodeError) as exc:
@@ -141,7 +149,7 @@ class InspectionCheckpointStore:
                 PRIMARY KEY (run_id, batch_id, action_id)
             )
         """)
-        db.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+        db.execute("PRAGMA user_version = 2")
 
     @staticmethod
     def _downgrade(db: sqlite3.Connection) -> None:
@@ -154,9 +162,124 @@ class InspectionCheckpointStore:
         db.execute("DROP TABLE inspection_job_state")
         db.execute("PRAGMA user_version = 1")
 
+    @staticmethod
+    def _upgrade_jobs(db: sqlite3.Connection) -> None:
+        db.execute("""
+            CREATE TABLE inspection_jobs (
+                job_id TEXT PRIMARY KEY,
+                intent_fingerprint TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
+        db.execute("""
+            CREATE TABLE inspection_job_attempts (
+                attempt_id TEXT PRIMARY KEY,
+                job_id TEXT NOT NULL REFERENCES inspection_jobs(job_id),
+                ordinal INTEGER NOT NULL CHECK (ordinal BETWEEN 1 AND 3),
+                status TEXT NOT NULL CHECK (status IN (
+                    'active', 'interrupted', 'completed', 'blocked', 'failed',
+                    'cancelled', 'budget_exhausted'
+                )),
+                started_at TEXT NOT NULL,
+                finished_at TEXT,
+                reason TEXT,
+                run_id TEXT UNIQUE REFERENCES inspection_runs(run_id),
+                UNIQUE (job_id, ordinal)
+            )
+        """)
+        db.execute("""
+            CREATE UNIQUE INDEX inspection_job_one_active
+            ON inspection_job_attempts (job_id) WHERE status = 'active'
+        """)
+        db.execute("PRAGMA user_version = 3")
+
+    @staticmethod
+    def _downgrade_jobs(db: sqlite3.Connection) -> None:
+        if db.execute("SELECT 1 FROM inspection_jobs LIMIT 1").fetchone():
+            raise InspectionCheckpointError("Cannot downgrade a database with durable inspection jobs.")
+        db.execute("DROP TABLE inspection_job_attempts")
+        db.execute("DROP TABLE inspection_jobs")
+        db.execute("PRAGMA user_version = 2")
+
+    def open_job_attempt(self, job_id: str, intent_fingerprint: str, *, restart: bool) -> str:
+        """Claim an attempt while the caller holds the job's kernel lock."""
+        now = datetime.now(timezone.utc).isoformat()
+        attempt_id = str(uuid4())
+        with self._transaction(write=True, minimum_schema=3) as db:
+            ordinal = 1
+            if restart:
+                job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
+                if job is None:
+                    raise InspectionCheckpointError("Unknown inspection job.")
+                if job["intent_fingerprint"] != intent_fingerprint:
+                    raise InspectionCheckpointError("Restart intent or configuration differs from the original job.")
+                last = db.execute("""
+                    SELECT a.attempt_id, a.ordinal, a.status, r.status AS run_status
+                    FROM inspection_job_attempts a LEFT JOIN inspection_runs r ON r.run_id = a.run_id
+                    WHERE a.job_id = ? ORDER BY a.ordinal DESC LIMIT 1
+                """, (job_id,)).fetchone()
+                if last is None or last["status"] not in {"active", "interrupted"}:
+                    raise InspectionCheckpointError("Only an interrupted inspection job can be restarted.")
+                if last["run_status"] not in {None, "unfinished"}:
+                    raise InspectionCheckpointError("The linked inspection already has a terminal outcome.")
+                ordinal = last["ordinal"] + 1
+                if ordinal > 3:
+                    raise InspectionCheckpointError("Inspection job attempt limit reached.")
+                # The kernel lock proves that the previous cooperating process
+                # no longer owns the job. Preserve its linked run as evidence.
+                db.execute("""
+                    UPDATE inspection_job_attempts SET status = 'interrupted', finished_at = ?
+                    WHERE attempt_id = ? AND status = 'active'
+                """, (now, last["attempt_id"]))
+            else:
+                db.execute("INSERT INTO inspection_jobs VALUES (?, ?, ?)", (job_id, intent_fingerprint, now))
+            db.execute("""
+                INSERT INTO inspection_job_attempts
+                    (attempt_id, job_id, ordinal, status, started_at)
+                VALUES (?, ?, ?, 'active', ?)
+            """, (attempt_id, job_id, ordinal, now))
+        return attempt_id
+
+    def finish_job_attempt(self, attempt_id: str, status: str, *, reason: str | None = None) -> None:
+        with self._transaction(write=True, minimum_schema=3) as db:
+            updated = db.execute("""
+                UPDATE inspection_job_attempts SET status = ?, finished_at = ?, reason = ?
+                WHERE attempt_id = ? AND status = 'active' AND ? != 'active'
+                  AND (? != 'completed' OR EXISTS (
+                      SELECT 1 FROM inspection_runs r
+                      WHERE r.run_id = inspection_job_attempts.run_id AND r.status = 'completed'
+                  ))
+            """, (status, datetime.now(timezone.utc).isoformat(), reason, attempt_id, status, status))
+            if updated.rowcount != 1:
+                raise InspectionCheckpointError("Job attempt is inactive or lacks completion evidence.")
+
+    def get_job(self, job_id: str) -> dict[str, object] | None:
+        with self._transaction(write=False) as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] < 3:
+                return None
+            job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
+            if job is None:
+                return None
+            attempts = db.execute("""
+                SELECT a.attempt_id, a.ordinal, a.status, a.started_at, a.finished_at,
+                       a.reason, a.run_id, r.status AS run_status
+                FROM inspection_job_attempts a LEFT JOIN inspection_runs r ON r.run_id = a.run_id
+                WHERE a.job_id = ? ORDER BY a.ordinal
+            """, (job_id,))
+            return {**dict(job), "attempts": [dict(row) for row in attempts]}
+
+    @staticmethod
+    def _assert_active_run_owner(db: sqlite3.Connection, run_id: str) -> None:
+        if db.execute("PRAGMA user_version").fetchone()[0] >= 3:
+            attempt = db.execute("""
+                SELECT status FROM inspection_job_attempts WHERE run_id = ?
+            """, (run_id,)).fetchone()
+            if attempt is not None and attempt["status"] != "active":
+                raise InspectionCheckpointError("The checkpoint belongs to an inactive job attempt.")
+
     def migrate(self, version: int) -> None:
         """Move an existing checkpoint file to a supported schema transactionally."""
-        if type(version) is not int or version not in (1, _SCHEMA_VERSION):
+        if type(version) is not int or version not in (1, 2, _SCHEMA_VERSION):
             raise InspectionCheckpointError("Unsupported checkpoint schema target.")
         with self._transaction(write=True, schema_version=version):
             pass
@@ -165,6 +288,7 @@ class InspectionCheckpointStore:
         self, proposal_id: str, plan_fingerprint: str, *,
         open_questions: tuple[str, ...] = (),
         model_budget: ModelBudgetCheckpoint | None = None,
+        job_attempt_id: str | None = None,
     ) -> str:
         # Questions are bounded plan text. They are historical prompts for the
         # operator and are never interpreted as approval or executable input.
@@ -172,11 +296,18 @@ class InspectionCheckpointStore:
                 or any(type(q) is not str or not 1 <= len(q) <= 500 for q in open_questions)):
             raise InspectionCheckpointError("Open questions exceed checkpoint limits.")
         run_id = str(uuid4())
-        with self._transaction(write=True) as db:
+        with self._transaction(write=True, minimum_schema=3 if job_attempt_id else 2) as db:
             db.execute("""
                 INSERT INTO inspection_runs (run_id, proposal_id, plan_fingerprint, started_at, status)
                 VALUES (?, ?, ?, ?, 'unfinished')
             """, (run_id, proposal_id, plan_fingerprint, datetime.now(timezone.utc).isoformat()))
+            if job_attempt_id is not None:
+                linked = db.execute("""
+                    UPDATE inspection_job_attempts SET run_id = ?
+                    WHERE attempt_id = ? AND status = 'active' AND run_id IS NULL
+                """, (run_id, job_attempt_id))
+                if linked.rowcount != 1:
+                    raise InspectionCheckpointError("A run requires an active, unlinked job attempt.")
             if open_questions or model_budget is not None:
                 db.execute("""
                     INSERT INTO inspection_job_state
@@ -192,6 +323,7 @@ class InspectionCheckpointStore:
     def reserve_model_output(self, run_id: str, budget: ModelBudgetCheckpoint) -> None:
         """Commit each additional reservation before the next provider request."""
         with self._transaction(write=True) as db:
+            self._assert_active_run_owner(db, run_id)
             updated = db.execute("""
                 UPDATE inspection_job_state SET model_calls = ?, model_output_tokens_reserved = ?
                 WHERE run_id = ? AND model_calls + 1 = ?
@@ -210,6 +342,7 @@ class InspectionCheckpointStore:
     ) -> None:
         """Keep policy provenance separate from proof that a read completed."""
         with self._transaction(write=True) as db:
+            self._assert_active_run_owner(db, run_id)
             inserted = db.execute("""
                 INSERT INTO inspection_read_decisions
                     (run_id, step_id, batch_id, action_id, action_fingerprint, policy_fingerprint,
@@ -226,6 +359,7 @@ class InspectionCheckpointStore:
         # Bind the evidence to the original run and its exact plan. Commit each
         # step before the executor proceeds to the next Studio action.
         with self._transaction(write=True) as db:
+            self._assert_active_run_owner(db, run_id)
             inserted = db.execute("""
                 INSERT INTO inspection_steps
                     (run_id, step_id, manifest_fingerprint, action_count, recorded_at)
@@ -238,6 +372,7 @@ class InspectionCheckpointStore:
 
     def finish(self, run_id: str, result: InspectionRunResult) -> None:
         with self._transaction(write=True) as db:
+            self._assert_active_run_owner(db, run_id)
             updated = db.execute("""
                 UPDATE inspection_runs SET status = ?, finished_at = ?, reason = ?, stopped_at = ?,
                     read_failure = ?, actions_reserved = ?, elapsed_seconds = ?
@@ -261,7 +396,7 @@ class InspectionCheckpointStore:
             result = {**dict(row), "historical_steps": [dict(step) for step in steps]}
             result["job_state"] = None
             result["read_decisions"] = []
-            if db.execute("PRAGMA user_version").fetchone()[0] == _SCHEMA_VERSION:
+            if db.execute("PRAGMA user_version").fetchone()[0] >= 2:
                 state = db.execute("""
                     SELECT open_questions_json, model_calls, model_output_tokens_reserved, model_output_token_limit
                     FROM inspection_job_state WHERE run_id = ?

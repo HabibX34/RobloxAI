@@ -1,0 +1,89 @@
+# ============================================================================
+# ROBLOXAI | DURABLE READ-ONLY INSPECTION OWNERSHIP
+# File: server/app/services/inspection_job.py
+# Purpose: Own one inspection attempt across process exits and fresh starts.
+# ============================================================================
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+from uuid import UUID, uuid4
+
+from app.services.autonomy_policy import AutonomyPolicy, PolicyRequest
+from app.services.write_target_lock import StudioTargetLock
+from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
+from app.tools import studio_contract as contract
+
+
+def inspection_intent_fingerprint(
+    policy: AutonomyPolicy, *, goal: str, project_name: str, root: tuple[str, ...],
+    depth: int, discover_module: bool, model_settings: dict | None,
+) -> str:
+    """Revalidate the operator's current read intent and hash its exact settings."""
+    request = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth)
+    if (not isinstance(goal, str) or not 1 <= len(goal.strip()) <= 1000
+            or not isinstance(project_name, str) or not 1 <= len(project_name.strip()) <= 120):
+        raise InspectionCheckpointError("A durable inspection needs a bounded goal and project label.")
+    decision = policy.evaluate(PolicyRequest(
+        operation=request.operation, project_name=project_name.strip(),
+        target=request.target, actions_in_batch=1,
+    ))
+    if request.target[0] == "game" or decision.outcome != "unattended":
+        raise InspectionCheckpointError("Current policy refused the selected inspection scope.")
+    # Only a digest is persisted. A restart requires the operator to supply
+    # the same inputs and the current policy to produce the same fingerprint.
+    payload = {
+        "intent_version": 1, "goal": goal.strip(), "project": project_name.strip(),
+        "root": request.target, "depth": request.max_depth,
+        "mode": "discover_module" if discover_module else "model_planned",
+        "policy": decision.policy_fingerprint, "model": model_settings,
+    }
+    encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("ascii")).hexdigest()
+
+
+@dataclass(frozen=True)
+class OwnedInspectionAttempt:
+    job_id: str
+    attempt_id: str
+
+
+class InspectionJobOwner:
+    """Hold the existing cross-process kernel lock until a run shuts down."""
+
+    def __init__(self, checkpoint_db: str | Path) -> None:
+        path = Path(checkpoint_db).expanduser().absolute()
+        if path.is_symlink():
+            raise InspectionCheckpointError("A durable job requires a regular checkpoint file path.")
+        self.path = path.resolve()
+        self.store = InspectionCheckpointStore(self.path)
+
+    @contextmanager
+    def claim(self, fingerprint: str, *, restart_job: str | None = None):
+        try:
+            job_id = UUID(restart_job) if restart_job is not None else uuid4()
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise InspectionCheckpointError("Invalid inspection job UUID.") from exc
+        if self.path.exists():
+            info = self.path.stat()
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise InspectionCheckpointError("A durable job requires a regular, unlinked checkpoint file.")
+        elif restart_job is not None:
+            raise InspectionCheckpointError("Restart requires the original checkpoint database.")
+
+        # Reuse the OS lock implementation with a separate namespace. The
+        # synthetic key identifies a database and job, never a Studio target.
+        database_key = hashlib.sha256(os.path.normcase(str(self.path)).encode("utf-8")).hexdigest()
+        lock = StudioTargetLock(
+            self.path.parent, project=f"InspectionJob {database_key}",
+            target=("ServerStorage", f"Job_{job_id.hex}"),
+        )
+        with lock:
+            attempt_id = self.store.open_job_attempt(str(job_id), fingerprint, restart=restart_job is not None)
+            yield OwnedInspectionAttempt(str(job_id), attempt_id)

@@ -145,7 +145,10 @@ class GroundedInspectionRun:
     def run(
         self, goal: str, *, project_name: str, root: tuple[str, ...], depth: int = 2,
         checkpoint_store: InspectionCheckpointStore | None = None,
+        job_attempt_id: str | None = None,
     ) -> GroundedRunResult:
+        if job_attempt_id is not None and checkpoint_store is None:
+            raise ValueError("A durable attempt requires a checkpoint store.")
         # Validate the operator-selected scope before requesting any model
         # output. The model can propose reads only within this target prefix.
         root = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth).target
@@ -238,6 +241,7 @@ class GroundedInspectionRun:
                 prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
                 model_budget=self._model.snapshot(),
                 checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
+                job_attempt_id=job_attempt_id,
             )
         finally:
             self._model.on_reserve = None

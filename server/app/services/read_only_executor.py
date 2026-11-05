@@ -326,6 +326,7 @@ class TrustedReadOnlyExecutor:
         require_module_script: bool = False,
         model_budget: ModelBudgetCheckpoint | None = None,
         checkpoint_started: Callable[[str], None] | None = None,
+        job_attempt_id: str | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -339,6 +340,8 @@ class TrustedReadOnlyExecutor:
         if type(timeout) not in (float, int) or not isfinite(timeout) or not 0 < timeout <= 300:
             raise ValueError("timeout must be a finite number between 0 and 300")
 
+        if job_attempt_id is not None and checkpoint_store is None:
+            raise ValueError("A durable attempt requires a checkpoint store.")
         with self._lock:
             completed: list[ReadStepCompletion] = []
             step_id: str | None = None
@@ -369,6 +372,7 @@ class TrustedReadOnlyExecutor:
                     run_id = checkpoint_store.begin(
                         proposal_id, proposal_fingerprint(proposal),
                         open_questions=proposal.plan.open_questions, model_budget=model_budget,
+                        job_attempt_id=job_attempt_id,
                     )
                     if checkpoint_started is not None:
                         checkpoint_started(run_id)

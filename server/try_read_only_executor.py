@@ -110,11 +110,13 @@ def main() -> None:
     history = parser.add_mutually_exclusive_group()
     history.add_argument("--list-runs", action="store_true", help="List recent checkpoint runs and exit")
     history.add_argument("--show-run", metavar="RUN_ID", help="Show one historical checkpoint and exit")
-    history.add_argument("--checkpoint-schema", type=int, choices=(1, 2),
+    history.add_argument("--show-job", metavar="JOB_ID", help="Show a durable inspection job and its attempts")
+    history.add_argument("--checkpoint-schema", type=int, choices=(1, 2, 3),
                          help="Migrate an existing checkpoint file and exit")
     args = parser.parse_args()
     checkpoint_store = InspectionCheckpointStore(args.checkpoint_db) if args.checkpoint_db else None
-    if args.list_runs or args.show_run is not None or args.checkpoint_schema is not None:
+    if (args.list_runs or args.show_run is not None or args.show_job is not None
+            or args.checkpoint_schema is not None):
         if checkpoint_store is None:
             parser.error("checkpoint commands require --checkpoint-db")
         try:
@@ -122,11 +124,16 @@ def main() -> None:
                 checkpoint_store.migrate(args.checkpoint_schema)
                 print(json.dumps({"checkpoint_schema": args.checkpoint_schema}))
                 return
-            saved = checkpoint_store.recent() if args.list_runs else checkpoint_store.get(args.show_run)
+            if args.list_runs:
+                saved = checkpoint_store.recent()
+            elif args.show_job is not None:
+                saved = checkpoint_store.get_job(args.show_job)
+            else:
+                saved = checkpoint_store.get(args.show_run)
         except InspectionCheckpointError as exc:
             parser.exit(1, f"{exc}\n")
         if saved is None:
-            parser.exit(1, "Unknown inspection run ID.\n")
+            parser.exit(1, "Unknown inspection job ID.\n" if args.show_job is not None else "Unknown inspection run ID.\n")
         print(json.dumps(saved, indent=2))
         return
     # Load the existing app configuration only when the developer runs the

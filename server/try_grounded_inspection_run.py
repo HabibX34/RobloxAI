@@ -7,13 +7,16 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import json
 
 from app.core.config import load_config
 from app.llm.ollama_provider import OllamaProvider
 from app.services.autonomy_policy import AutonomyPolicy, policy_from_config
 from app.services.grounded_inspection_run import GroundedInspectionRun
-from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+from app.services.inspection_job import InspectionJobOwner, inspection_intent_fingerprint
+from app.services.write_target_lock import TargetLockError
+from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
 from app.tools.studio_bridge import LocalStudioBridgeServer, StudioBridge
 from app.tools.studio_contract import StudioProtocolError
 from app.tools.studio_inspection import StudioInspector
@@ -30,9 +33,16 @@ def main() -> int:
     parser.add_argument("--depth", type=int, default=2)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--checkpoint-db", help="Optional existing folder's inspection database path")
+    jobs = parser.add_mutually_exclusive_group()
+    jobs.add_argument("--durable-job", action="store_true", help="Create an exclusively owned read-only job")
+    jobs.add_argument("--restart-job", metavar="JOB_ID", help="Restart an interrupted job from fresh evidence")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
+    if (args.durable_job or args.restart_job is not None) and not args.checkpoint_db:
+        parser.error("durable jobs require --checkpoint-db")
+    if not 1 <= args.tokens_per_call <= args.output_tokens <= 65536:
+        parser.error("expected positive model token limits, per call <= total <= 65536")
 
     config = load_config()
     llm = config["llm"]
@@ -48,15 +58,44 @@ def main() -> int:
             generation={**config["generation"], "num_predict": limit},
         )
 
-    bridge = StudioBridge()
-    server = LocalStudioBridgeServer(bridge, port=args.port)
+    goal = args.goal if not args.discover_module else "Inspect the hierarchy and read one observed ModuleScript."
+    root = tuple(args.root.split("/"))
+    cleanup = ExitStack()
+    attempt = None
+    server = None
     run = None
+
+    def interrupt_attempt(reason: str) -> None:
+        if attempt is not None and store is not None:
+            try:
+                store.finish_job_attempt(attempt.attempt_id, "interrupted", reason=reason)
+            except InspectionCheckpointError:
+                print("Attempt status could not be finalized. Inspect job history before retrying.")
+
     try:
+        if args.durable_job or args.restart_job is not None:
+            owner = InspectionJobOwner(args.checkpoint_db)
+            store = owner.store
+            fingerprint = inspection_intent_fingerprint(
+                policy, goal=goal, project_name=args.project, root=root, depth=args.depth,
+                discover_module=args.discover_module,
+                model_settings=None if args.discover_module else {
+                    "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
+                    "generation": {**config["generation"], "num_predict": args.tokens_per_call},
+                    "output_budget": args.output_tokens,
+                },
+            )
+            attempt = cleanup.enter_context(owner.claim(fingerprint, restart_job=args.restart_job))
+            print("Inspection job ID:", attempt.job_id, flush=True)
+            print("Inspection attempt ID:", attempt.attempt_id, flush=True)
+        bridge = StudioBridge()
+        server = LocalStudioBridgeServer(bridge, port=args.port)
         server.start()
         print(f"RobloxAI grounded inspection | http://127.0.0.1:{server.port}")
         print("Local pairing token:", bridge.pairing_token)
         input("Pair the read-only Bridge in Studio, then press Enter to start: ")
         if not bridge.connected:
+            interrupt_attempt("bridge_unpaired")
             print("Pair the Studio Bridge before starting the inspection.")
             return 1
         run = GroundedInspectionRun(
@@ -65,11 +104,13 @@ def main() -> int:
             discover_module=args.discover_module,
         )
         result = run.run(
-            args.goal if not args.discover_module else "Inspect the hierarchy and read one observed ModuleScript.",
-            project_name=args.project, root=tuple(args.root.split("/")),
-            depth=args.depth, checkpoint_store=store,
+            goal, project_name=args.project, root=root, depth=args.depth,
+            checkpoint_store=store, job_attempt_id=attempt.attempt_id if attempt else None,
         )
         inspection = result.inspection
+        if attempt is not None and store is not None:
+            status = "interrupted" if result.reason == "checkpoint_unavailable" else result.status
+            store.finish_job_attempt(attempt.attempt_id, status, reason=result.reason)
         print(json.dumps({
             "inspection_status": result.status,
             "reason": result.reason,
@@ -81,6 +122,8 @@ def main() -> int:
                 for step in result.proposal.plan.steps
             ] if result.proposal else [],
             "open_questions": result.proposal.plan.open_questions if result.proposal else (),
+            "job_id": attempt.job_id if attempt else None,
+            "attempt_id": attempt.attempt_id if attempt else None,
             "run_id": inspection.run_id if inspection else None,
             "completed_steps": [step.step_id for step in inspection.completions] if inspection else [],
             "stopped_at": inspection.stopped_at if inspection else None,
@@ -89,15 +132,20 @@ def main() -> int:
         }, indent=2))
         return 0 if result.status == "completed" else 1
     except (EOFError, KeyboardInterrupt):
+        interrupt_attempt("operator_interrupted")
         print("\nInspection stopped by operator.")
         return 130
-    except (ValueError, StudioProtocolError) as exc:
+    except (ValueError, StudioProtocolError, InspectionCheckpointError, TargetLockError) as exc:
         print("Inspection setup refused:", exc)
         return 1
     finally:
-        if run is not None:
-            run.cancel()
-        server.close()
+        try:
+            if run is not None:
+                run.cancel()
+            if server is not None:
+                server.close()
+        finally:
+            cleanup.close()
 
 
 if __name__ == "__main__":
