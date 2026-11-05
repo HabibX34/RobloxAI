@@ -43,7 +43,7 @@ from app.services.approval_service import proposal_fingerprint
 # Recalculate parent-plan hash instead of assuming a prior review is current.
 
 from app.services.autonomy_policy import (
-    AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, BudgetSnapshot, PolicyRequest,
+    AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, BudgetSnapshot, ModelOutputBudgetError, PolicyRequest,
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
@@ -68,6 +68,10 @@ class ReadExecutionError(RuntimeError):
 
 class ReadPrerequisiteError(ReadExecutionError):
     """A dependency lacks complete, still-current read-only evidence."""
+
+
+class InspectionDraftError(ReadExecutionError):
+    """The grounded planner could not prepare the next inspect step."""
 
 
 @dataclass(frozen=True)
@@ -311,13 +315,17 @@ class TrustedReadOnlyExecutor:
     def run_inspection_plan(
         self, proposal_id: str, *, timeout: float = 15.0,
         checkpoint_store: InspectionCheckpointStore | None = None,
+        prepare_step: Callable[[str], None] | None = None,
+        read_scope: tuple[str, ...] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
         The existing executor remains the dispatch boundary. A run stops at the
         first unresolved question, unsupported step, invalid draft or failed
         read. Successful receipts from this executor may be reused only for
-        the same stored action and plan fingerprints.
+        the same stored action and plan fingerprints. Trusted callers can
+        register drafts after prerequisites complete and supply a target
+        prefix that every action in the run must satisfy.
         """
         if type(timeout) not in (float, int) or not isfinite(timeout) or not 0 < timeout <= 300:
             raise ValueError("timeout must be a finite number between 0 and 300")
@@ -359,7 +367,16 @@ class TrustedReadOnlyExecutor:
                     self._budget._check_live()
                     if step.kind != "inspect":
                         return result("blocked", "unsupported_step")
+                    if not all(self._completion_current(proposal_id, dep) for dep in step.depends_on):
+                        return result("blocked", "prerequisite_incomplete")
+                    if prepare_step is not None:
+                        prepare_step(step_id)
+                        self._budget._check_live()
                     manifest, rows = self._manifest(proposal_id, step_id)
+                    if read_scope is not None and any(
+                        action.target[:len(read_scope)] != read_scope for _, action, _, _ in rows
+                    ):
+                        return result("blocked", "outside_read_scope")
                     for batch_id, action, action_hash, plan_hash in rows:
                         elapsed = self._budget._check_live()
                         if self._manifest(proposal_id, step_id)[0] != manifest:
@@ -388,6 +405,10 @@ class TrustedReadOnlyExecutor:
                 return result("completed")
             except InspectionCheckpointError:
                 return result("blocked", "checkpoint_unavailable", persist=False)
+            except InspectionDraftError:
+                return result("blocked", "grounded_draft_refused")
+            except ModelOutputBudgetError:
+                return result("budget_exhausted", "model_output_budget_exhausted")
             except AutonomyBudgetError:
                 return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
             except (ReadExecutionError, ProposalNotFoundError, contract.StudioProtocolError):

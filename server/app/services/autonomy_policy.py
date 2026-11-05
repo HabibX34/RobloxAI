@@ -99,6 +99,10 @@ class AutonomyBudgetError(RuntimeError):
     """An automation run has been cancelled or exceeded a hard budget."""
 
 
+class ModelOutputBudgetError(AutonomyBudgetError):
+    """The next model request would exceed its output allocation."""
+
+
 @dataclass(frozen=True)
 class PolicySettings:
     """Validated, trusted settings read from settings.toml by the host."""
@@ -532,6 +536,11 @@ class AutonomyRunBudget:
         if elapsed < 0 or elapsed >= self.settings.max_run_seconds:
             raise AutonomyBudgetError("Run has exceeded its time budget")
         return elapsed
+
+    def remaining_seconds(self) -> float:
+        """Return the available time for a new bounded transport operation."""
+        with self._lock:
+            return self.settings.max_run_seconds - self._check_live()
 
     def reserve_actions(self, count: int = 1) -> BudgetSnapshot:
         """Atomically reserve operation slots, without running anything."""

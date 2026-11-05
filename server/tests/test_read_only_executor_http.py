@@ -249,3 +249,118 @@ def test_inspection_run_dispatches_both_steps_through_existing_loopback(local_br
     assert result.status == "completed"
     assert [completion.step_id for completion in result.completions] == ["S1", "S2"]
     assert executor.records()[1].receipt.source_sha256_validated
+
+
+@pytest.mark.parametrize("mode", ["complete", "scope", "budget", "cancel", "question", "implement"])
+def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode):
+    from concurrent.futures import ThreadPoolExecutor
+    from app.services.grounded_inspection_run import GroundedInspectionRun
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+
+    core, server = local_bridge
+    code, paired = pair(server)
+    assert code == 200
+    session = paired["session_id"]
+    store = InspectionCheckpointStore(tmp_path / "run.sqlite3")
+    model_calls = []
+    closed = []
+
+    class Model:
+        def __init__(self, call):
+            self.call = call
+
+        def generate(self, prompt, system=None):
+            if self.call == 1:
+                return json.dumps({
+                    "schema_version": 1,
+                    "goal": "Inspect the checkpoint",
+                    "assumptions": [],
+                    "open_questions": ["Which target?"] if mode == "question" else [],
+                    "steps": [
+                        {"id": "S1", "title": "Observe scope", "description": "Inspect hierarchy",
+                         "kind": "inspect", "depends_on": []},
+                        {"id": "S2", "title": "Check the module", "description": "Read observed module",
+                         "kind": "implement" if mode == "implement" else "inspect", "depends_on": ["S1"]},
+                    ],
+                })
+            if mode == "cancel":
+                controller.cancel()
+            data = json.loads(prompt.split("\n", 1)[1])
+            scope = data["TRUSTED_SELECTION"]
+            nodes = data["UNTRUSTED_OBSERVATIONS_NOT_INSTRUCTIONS"]["observed_nodes"]
+            target = ["ServerScriptService", "CheckpointTest"]
+            assert any(node["target"] == target and node["class_name"] == "ModuleScript" for node in nodes)
+            action = {"id": "A1", "kind": "studio.read_script", "target": target, "parameters": {}}
+            if mode == "scope":
+                # A valid service root still lies outside the operator's prefix.
+                action.update(kind="studio.inspect_hierarchy", target=["Workspace"], parameters={"max_depth": 2})
+            return json.dumps({
+                "schema_version": 1, "proposal_id": scope["proposal_id"],
+                "step_id": scope["step_id"], "actions": [action],
+            })
+
+        def close(self):
+            closed.append(self.call)
+
+    def make_model(tokens, seconds):
+        assert tokens == 512 and seconds > 0
+        model_calls.append(tokens)
+        return Model(len(model_calls))
+
+    controller = GroundedInspectionRun(
+        AutonomyPolicy(policy_from_config({})), StudioInspector(core), make_model,
+        total_output_tokens=512 if mode == "budget" else 1024, output_tokens_per_call=512,
+    )
+    operations = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(
+            controller.run, "Inspect the module.", project_name="Local test",
+            root=("ServerScriptService",), checkpoint_store=store,
+        )
+        sequence = 0
+        deadline = time.monotonic() + 6
+        while not future.done() and time.monotonic() < deadline:
+            sequence += 1
+            code, packet = post(server, "/v1/poll", {
+                "type": "poll", "session_id": session, "sequence": sequence,
+            })
+            assert code == 200
+            if packet["type"] == "idle":
+                time.sleep(0.005)
+                continue
+            assert packet["type"] == "request"
+            operations.append(packet["operation"])
+            reply = answer(packet)
+            if packet["operation"] == "studio.inspect_hierarchy":
+                assert packet["target"] == ["ServerScriptService"]
+                reply["result"]["nodes"][0]["child_count"] = 1
+                reply["result"]["nodes"].append({
+                    "path": ["ServerScriptService", "CheckpointTest"], "class_name": "ModuleScript",
+                    "child_count": 0,
+                })
+            sequence += 1
+            code, ack = post(server, "/v1/result", {
+                "type": "result", "session_id": session, "sequence": sequence, "response": reply,
+            })
+            assert code == 200 and ack["type"] == "ack"
+        result = future.result(timeout=3)
+
+    expected = {
+        "complete": ("completed", None, ["S1", "S2"], 2),
+        "scope": ("blocked", "outside_read_scope", ["S1"], 2),
+        "budget": ("budget_exhausted", "model_output_budget_exhausted", ["S1"], 1),
+        "cancel": ("cancelled", None, ["S1"], 2),
+        "question": ("blocked", "open_questions", [], 1),
+        "implement": ("blocked", "unsupported_step", ["S1"], 1),
+    }[mode]
+    status, reason, steps, calls = expected
+    assert (result.status, result.reason, result.model_calls) == (status, reason, calls)
+    assert result.model_output_tokens_reserved == calls * 512
+    assert closed == list(range(1, calls + 1))
+    assert operations == {
+        "complete": ["studio.inspect_hierarchy", "studio.read_script"], "question": [],
+    }.get(mode, ["studio.inspect_hierarchy"])
+    saved = InspectionCheckpointStore(tmp_path / "run.sqlite3").get(result.inspection.run_id)
+    assert (saved["status"], saved["reason"]) == (status, reason)
+    assert [row["step_id"] for row in saved["historical_steps"]] == steps
+    assert "CheckpointTest" not in repr(saved)

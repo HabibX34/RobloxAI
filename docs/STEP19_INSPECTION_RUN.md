@@ -24,6 +24,8 @@ A valid read pair reports `Run status: completed`, `Completed steps: S1, S2` and
 
 The developer reported 4,256 Windows passes and 20 skips in 104.52 seconds. The Studio Bridge paired, S1 completed and S2 reported `read_failed` after the request for `ServerScriptService/Checkpoint`. That output established a real partial run. The original CLI hid the exact error code, so the cause remains undetermined and a two-step native success is still pending. The verified source was [GitHub commit 7f3a5b7](https://github.com/HabibX34/RobloxAI/commit/7f3a5b7ad4d15ccb8d7ed9020087a83ab1b43fb1).
 
+A later native Windows run verified S1 and S2, both with and without checkpoints. A separate CLI process reopened both saved steps. The Windows suite reported 4,261 passes and 20 skips in 109.26 seconds on [GitHub commit a149b41](https://github.com/HabibX34/RobloxAI/commit/a149b41582f819a7980917a30f5571ff6b4ebf87).
+
 ## Step 20 durable inspection checkpoints
 
 Create a dedicated local folder and pass its SQLite path when starting the demo. The database is created when the first plan run starts. The existing manual `inspect` and `read` commands can help find a target. Start a fresh demo session before running a whole plan.
@@ -59,3 +61,27 @@ Saved evidence is historical. A fresh run requires current plan and Studio valid
 | 27 and 28 | Integrated fault testing, Windows installation and first release acceptance | Close stages against their issue criteria and verify the release candidate as a whole. |
 
 Use focused checks while iterating and a full regression at each delivery boundary. Bundle interdependent files together for one Windows handoff. Keep production behavior gated by the relevant issue criteria. See the [master roadmap](https://github.com/HabibX34/RobloxAI/issues/3), [Step 19](https://github.com/HabibX34/RobloxAI/issues/22) and [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+
+## Model-planned, grounded inspection milestone
+
+This optional demo connects the existing Planner, grounded action drafter, and trusted read executor. The operator sets an exact Studio root. The first inspect step reads its hierarchy. Later inspect steps can draft reads from observed nodes after their prerequisites complete. The runner checks that every action stays inside the selected root. Plans with open questions stop before reading. A non-inspection step stops the run at that boundary and preserves completed inspection evidence.
+
+Start Ollama with the configured model available. From `server`, start the demo in a place with a ModuleScript inside the selected service. If another demo owns port 8765, exit it first.
+
+```powershell
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --goal "Inspect the hierarchy, then read an observed ModuleScript." --checkpoint-db "$db"
+```
+
+Omit `--checkpoint-db` if you want an in-memory run. To use checkpoints, set `$db` as shown above. Pair the existing read-only Studio Bridge with the local token and press Enter in the demo terminal. The report lists the planned step types, completed steps, open questions, stop reason, and model output tokens reserved. The model can propose different valid inspection plans for the same goal. Treat the completed step evidence as the result of the actual reads.
+
+For a saved run, list and inspect its history using the existing CLI. Copy the reported UUID into the variable without surrounding angle brackets.
+
+```powershell
+rpy .\try_read_only_executor.py --checkpoint-db "$db" --list-runs
+$runId = Read-Host "Paste the exact run UUID"
+rpy .\try_read_only_executor.py --checkpoint-db "$db" --show-run "$runId"
+```
+
+Each model request reserves its output cap before dispatch. Both planning and grounded drafting share the total allocation. The defaults reserve 2,048 output tokens per call and 8,192 for the run. The existing action and time budgets govern Studio reads. Model requests use the lesser of the configured HTTP timeout and the remaining run time. Late results are discarded after cancellation or budget expiry. These are configured output limits and reservation counters. Exact input token accounting and immediate interruption of an in-flight provider call remain open.
+
+The checkpoint schema stays compatible with existing inspection history. The demo writes completed read evidence and the terminal reason. Model counters and open questions are displayed in the terminal. Persisting them as resumable job state remains part of Step 20. Trusted live edits, Studio test dispatch, and automatic repair and retry remain open.
