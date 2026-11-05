@@ -51,3 +51,7 @@ Keep the current shadow plugin disabled and general/model/production writes disa
 ## Command-free prototype candidate
 
 The [v2 session/durability prototype](V2_SESSION_PROTOTYPE.md) now implements an isolated default-disabled session channel and a dedicated synthetic intent journal. It delivers no commands and mints no lease. The [design Windows acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md) is recorded separately. Prototype Windows validation is pending; real read-snapshot provenance and command/result correlation remain future work.
+
+## Host-owned binding candidate
+
+The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is pending; it still delivers no command or lease and does not establish Studio identity or an atomic fence.

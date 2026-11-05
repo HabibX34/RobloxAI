@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | COMMAND-FREE V2 SESSION PROTOTYPE
 # File: server/app/tools/v2_session_prototype.py
-# Version: 0.1.0
+# Version: 0.2.0
 # Purpose: Authenticated synthetic sessions and durable diagnostic uncertainty.
 # Notes: DEFAULT DISABLED. No sources, offers, grants, results or Studio APIs.
 #        This separate protocol cannot activate the v2 design or legacy writer.
@@ -18,6 +18,8 @@ import sqlite3
 import threading
 import time
 from uuid import UUID, uuid4
+
+from app.services.v2_host_binding import HostReadBinding, CorrelationJournal
 
 PROTOCOL = 'robloxai-v2-session-prototype-1'
 CONTEXT = ('host_epoch', 'read_binding', 'scoped_epoch', 'plugin_nonce')
@@ -160,13 +162,19 @@ class PrototypeJournal:
 
 
 class SessionPrototype:
-    def __init__(self, *, enabled=False, journal=None, clock=time.monotonic, idle_seconds=10):
+    def __init__(self, *, enabled=False, journal=None, clock=time.monotonic, idle_seconds=10, host_binding=None, correlation=None):
         if type(enabled) is not bool or not callable(clock):
             raise PrototypeError('invalid_configuration')
         if type(idle_seconds) not in (int,float) or not math.isfinite(idle_seconds) or not 2 <= idle_seconds <= 3600:
             raise PrototypeError('invalid_idle_window')
         if enabled and (type(journal) is not PrototypeJournal or journal.unresolved()):
             raise PrototypeError('fresh_owned_journal_required')
+        if host_binding is not None or correlation is not None:
+            if not enabled or type(host_binding) is not HostReadBinding or type(correlation) is not CorrelationJournal or correlation.unresolved():
+                raise PrototypeError('fresh_host_binding_and_correlation_required')
+        self._binding, self._correlation = host_binding, correlation
+        self._binding_label = host_binding.claim() if host_binding is not None else None
+        self._correlation_attempted = False
         self._lock = threading.RLock()
         self._enabled, self._journal, self._clock = enabled, journal, clock
         self._idle = idle_seconds
@@ -192,11 +200,23 @@ class SessionPrototype:
                     'independently_attested':False, 'atomic_crash_fence_proven':False}
 
     def _revoke(self):
+        if self._closed:
+            return
         self._closed = True
         self._session, self._context = None, None
         self._token = secrets.token_urlsafe(32)
-        if self._intent:
-            self._journal.mark_unknown()
+        try:
+            if self._intent:
+                self._journal.mark_unknown()
+        finally:
+            if self._binding is not None:
+                self._binding.revoke()
+                if self._correlation_attempted:
+                    self._correlation.mark_unknown()
+
+    def _check_host_binding(self):
+        if self._binding is not None and not self._binding.current():
+            raise PrototypeError('host_read_binding_expired_or_changed')
 
     def _now(self):
         value = self._clock()
@@ -215,9 +235,15 @@ class SessionPrototype:
             try:
                 if set(data) != {'protocol','kind','plugin_nonce','pair_challenge'} or data['protocol'] != PROTOCOL or data['kind'] != 'hello' or data['pair_challenge'] != self._challenge:
                     raise PrototypeError('handshake_rejected')
+                self._check_host_binding()
                 _uuid(data['plugin_nonce'])
                 self._last = self._now()
                 self._context = dict(zip(CONTEXT, (str(uuid4()),str(uuid4()),str(uuid4()),data['plugin_nonce'])))
+                if self._binding is not None:
+                    self._context['read_binding'] = self._binding_label
+                    self._correlation_attempted = True
+                    self._correlation.begin(self._context)
+                    self._check_host_binding()
                 self._session = secrets.token_urlsafe(32)
                 return ({'protocol':PROTOCOL,'kind':'paired',**self._context,
                          'pair_challenge':self._challenge,'commands_enabled':False}, self._session)
@@ -232,6 +258,7 @@ class SessionPrototype:
             if type(session) is not str or not session.isascii() or not hmac.compare_digest(session, self._session):
                 raise PrototypeError('authentication_failed')
             try:
+                self._check_host_binding()
                 now = self._now()
                 if now - self._last >= self._idle:
                     raise PrototypeError('session_expired')
@@ -245,6 +272,9 @@ class SessionPrototype:
                 self._seq, self._last = seq, now
                 response = {'protocol':PROTOCOL,'kind':'idle',**self._context,'seq':seq,
                             'commands_enabled':False,'lease_granted':False}
+                if self._binding is not None and kind != 'disconnect':
+                    self._correlation.observe(self._context,seq)
+                    self._check_host_binding()
                 if kind == 'disconnect':
                     self._revoke()
                     response['kind'] = 'disconnected'
@@ -262,6 +292,8 @@ class SessionPrototype:
         with self._lock:
             if self._closed or self._session is None or self._intent:
                 raise PrototypeError('intent_unavailable')
+            if self._binding is not None:
+                raise PrototypeError('bound_session_already_has_durable_intent')
             try:
                 self._intent = True  # Poison first if commit outcome is uncertain.
                 self._journal.record_diagnostic_intent(str(uuid4()))

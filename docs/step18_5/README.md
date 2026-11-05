@@ -69,3 +69,7 @@ Never collapse these levels into a single claim that the system is production-sa
 ## Latest implementation candidate
 
 The v2 design/reference stage passed the developer Windows rerun (121 focused / 4,084 full passed / 18 skipped). See [design acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md). The next [command-free session prototype](V2_SESSION_PROTOTYPE.md) is delivered as a new candidate; it has no Studio command route and needs its own Windows validation.
+
+## Host-owned binding candidate
+
+The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is pending; it still delivers no command or lease and does not establish Studio identity or an atomic fence.
