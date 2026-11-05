@@ -10,7 +10,6 @@ import hashlib
 import http.client
 import json
 import threading
-import time
 from types import SimpleNamespace
 from unittest.mock import Mock
 from uuid import uuid4
@@ -94,31 +93,38 @@ def pair(env):
 
 def exchange_read(env, session_id, sequence, *, source=OLD, bad_hash=False):
     captured = {}
+    # An idle poll consumes its sequence. Wait for the actual enqueue instead
+    # of racing the worker and then replaying the same sequence on an idle.
+    queued = threading.Event()
+    original_enqueue = env.bridge.enqueue_read
+    def enqueue(request):
+        result = original_enqueue(request)
+        queued.set()
+        return result
+    env.bridge.enqueue_read = enqueue
     def worker():
         try:
             captured["receipt"] = env.inspector.read_script(TARGET, timeout=1.5)
         except Exception as exc:
             captured["error"] = exc
     runner = threading.Thread(target=worker)
-    runner.start()
-    for attempt in range(80):
+    try:
+        runner.start()
+        assert queued.wait(timeout=1), "Synthetic read was not enqueued"
         status, payload = post(env, "/v1/poll", {
             "type": "poll", "session_id": session_id, "sequence": sequence})
-        assert status == 200
-        if payload["type"] == "request":
-            break
-        time.sleep(0.005)
-    else:
-        pytest.fail("Fake read-only plugin did not poll the expected request")
-    assert payload["operation"] == "studio.read_script"
-    response = {"type": "response", "version": 1, "request_id": payload["request_id"],
-                "operation": "studio.read_script", "status": "ok", "error": None,
-                "result": {"target": payload["target"], "class_name": "ModuleScript",
-                           "source": source, "sha256": "0" * 64 if bad_hash else hashlib.sha256(source.encode()).hexdigest()}}
-    status, ack = post(env, "/v1/result", {
-        "type": "result", "session_id": session_id, "sequence": sequence + 1,
-        "response": response})
-    runner.join(timeout=3)
+        assert status == 200 and payload["type"] == "request"
+        assert payload["operation"] == "studio.read_script"
+        response = {"type": "response", "version": 1, "request_id": payload["request_id"],
+                    "operation": "studio.read_script", "status": "ok", "error": None,
+                    "result": {"target": payload["target"], "class_name": "ModuleScript",
+                               "source": source, "sha256": "0" * 64 if bad_hash else hashlib.sha256(source.encode()).hexdigest()}}
+        status, ack = post(env, "/v1/result", {
+            "type": "result", "session_id": session_id, "sequence": sequence + 1,
+            "response": response})
+    finally:
+        env.bridge.enqueue_read = original_enqueue
+        runner.join(timeout=3)
     assert not runner.is_alive()
     return captured, status
 

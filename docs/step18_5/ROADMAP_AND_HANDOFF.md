@@ -2,6 +2,8 @@
 
 ## Current accepted checkpoint
 
+The latest accepted checkpoint is now [host binding/correlation Windows acceptance](V2_HOST_BINDING_WINDOWS_ACCEPTANCE.md): 4,194 passed / 19 skipped, with successful synthetic host self-test. The next [connection-only Studio peer candidate](V2_CONNECTION_PEER.md) is delivered for offline checks and supervised disposable Studio acceptance. This stage has no command, lease or mutation support. Earlier checkpoint notes below preserve history.
+
 **Combined I accepted:** developer-reported Windows **3,962 passed / 18 skipped in 103.54s**, with an exactly matching candidate report and source synced in `8c47784`. See [Acceptance](I_WINDOWS_ACCEPTANCE.md). The prior I3G checkpoint below is historical.
 
 As of the evidence received **5 November 2026 (Asia/Riyadh)**, I3G is accepted offline on user-reported Windows results: **70 focused passed; 3,854 full-suite passed; 17 skipped; 15 private journal entries / 0 unresolved**. The connected GitHub head was checked at **`f4803b3708eb5174becbc2be88eccffc15b5b6f3`**. The console does not state its test execution date. See [Validation history](VALIDATION_HISTORY.md) for exact commands and fingerprints.
@@ -50,8 +52,8 @@ Keep the current shadow plugin disabled and general/model/production writes disa
 
 ## Command-free prototype candidate
 
-The [v2 session/durability prototype](V2_SESSION_PROTOTYPE.md) now implements an isolated default-disabled session channel and a dedicated synthetic intent journal. It delivers no commands and mints no lease. The [design Windows acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md) is recorded separately. Prototype Windows validation is pending; real read-snapshot provenance and command/result correlation remain future work.
+The [v2 session/durability prototype](V2_SESSION_PROTOTYPE.md) now implements an isolated default-disabled session channel and a dedicated synthetic intent journal. It delivers no commands and mints no lease. The [design Windows acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md) is recorded separately. Prototype Windows validation is now accepted in its synthetic scope; host binding/correlation is also accepted separately. Command/result delivery remains future work.
 
 ## Host-owned binding candidate
 
-The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is pending; it still delivers no command or lease and does not establish Studio identity or an atomic fence.
+The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is now recorded separately; it still delivers no command or lease and does not establish Studio identity or an atomic fence.

@@ -2,11 +2,9 @@
 
 **Updated through:** 2026-11-05 (Asia/Riyadh)
 **Repository:** `HabibX34/RobloxAI`, `main`
-**Current design source baseline:** `8c47784d96c1aeaf95d2e1d33bd6ae321497897c`; original I candidate baseline `f4803b3` (I3G)
-**Evidence source:** user's Windows console results (not reproduced by GitHub Actions), plus inspected repository source.
-**Current verified Windows checkpoint:** the combined **Step 18.5I offline workstream is accepted** on the developer-reported **3,962 passed, 18 skipped in 103.54s**. The attached report matched all 48 source pins and all 76 synthetic scenarios. Its deterministic digest is unchanged. GitHub [`8c47784`](https://github.com/HabibX34/RobloxAI/commit/8c47784d96c1aeaf95d2e1d33bd6ae321497897c) contains all 54 distributed files byte-for-byte. See [Windows acceptance](I_WINDOWS_ACCEPTANCE.md).
-
-**Next delivered stage:** [Live v2 protocol and trust-model design](v2_live_design/README.md), including a strict inert reference, 12 frame kinds, binding vectors, clock/uncertainty checks and a concrete staged acceptance plan. No live transport/plugin is added. Studio identity and external atomic fencing remain unresolved; the broader Step 18 stays open.
+**Current candidate baseline:** `0d3253e006c577f5d732f78515d2d48b4c4327b6` (host binding/correlation).
+**Current accepted Windows checkpoint:** [host binding/correlation](V2_HOST_BINDING_WINDOWS_ACCEPTANCE.md): **4,194 passed / 19 skipped**, plus successful synthetic self-test. Prior offline I and design fingerprints remain unchanged.
+**Next delivered stage:** [connection-only Studio peer and supervised lab](V2_CONNECTION_PEER.md). Default disabled, no commands or lease. Windows and native Studio acceptance of this new candidate are pending. Broader Step 18 remains open.
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
@@ -34,6 +32,10 @@ This directory is the durable reference for the Step 18.5 sequence. It summarize
 | **I3F read-only lifecycle fault testing** | **Accepted offline; source synchronized** | 123 focused and 3,784 full-suite passes; synthetic fault injection covering expiry, disconnect/reconnect, malformed replies and replay; exact source/test blobs committed to `main` |
 | **I3G symbolic fault coverage** | **Accepted offline on user-reported Windows results** | 70 focused / 3,854 full-suite passes / 17 skips; 71 canonical symbolic cases and 4,096 length-three cases; symbolic evidence only |
 | **Combined I offline workstream** | **Accepted offline on Windows** | 3,962 passed / 18 skipped; 61 synthetic faults plus 15 baselines; exact candidate report reproduced |
+| Live v2 design/reference | Accepted offline on Windows | 4,084 passed / 18 skipped; no execution authority |
+| Command-free session prototype | Accepted synthetic scope on Windows | 4,149 passed / 19 skipped; no Studio connection |
+| Host-owned binding/correlation | Accepted synthetic scope on Windows | 4,194 passed / 19 skipped; host snapshot and durable context |
+| Connection-only Studio peer | Candidate; new Windows and native Studio acceptance pending | Disabled plugin, explicitly armed lab, idle exchanges only |
 | Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
 
 ## Model of evidence

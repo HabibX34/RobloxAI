@@ -108,3 +108,7 @@ Baseline `37d40c1d7967bee0d5ca4c46206769408c6efa35`; 352 reconstructed baseline 
 ## Host-owned binding/correlation candidate — 5 November 2026
 
 Baseline `b7cb5a434dcaede69468f6506d9194a79707233d`, 358 source files verified against Git blobs. Prior command-free prototype accepted on user-reported Windows 65 passed / 1 skipped focused, 4,149 passed / 19 skipped full, and successful synthetic HTTP/quarantine self-test. New candidate: **45 focused passed in 5.94s** and **4,211 full passed / 2 skipped in 126.30s**, Linux/Python 3.12.14/pytest 9.2.0. I and design report hashes unchanged. Host continuity checks surround pairing and authenticated idle observations; dedicated durable context/sequence correlation remains unresolved on restart. No command/source/lease grant, live Studio connection or atomic fence. New candidate Windows acceptance pending; see [host binding](V2_HOST_BINDING.md).
+
+## Host binding Windows acceptance and connection peer candidate — 5 November 2026
+
+Developer reports 110 passed / 1 skipped focused, 4,194 passed / 19 skipped full, and the successful synthetic host-binding self-test. GitHub verified at `0d3253e006c577f5d732f78515d2d48b4c4327b6`. See [acceptance record](V2_HOST_BINDING_WINDOWS_ACCEPTANCE.md). The next [connection-only peer](V2_CONNECTION_PEER.md) adds a separate disabled Lua candidate and explicitly armed lab, with no writer. Its exact local regression evidence is distributed in the package's VALIDATION_EVIDENCE.json. New Windows and native Studio acceptance are pending; static source checks do not execute Luau.
