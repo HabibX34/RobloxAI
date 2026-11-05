@@ -270,3 +270,5 @@ Local validation passed 114 focused tests and 4,305 full-suite tests with two sk
 On 2026-11-06, the developer reported **112 focused tests passed, 2 skipped** in 6.44 seconds and **4,287 full-suite tests passed, 20 skipped** in 105.89 seconds. In live Studio, attempt 1 stopped at the S1 checkpoint prompt. Attempt 2 paired again, completed S1 and S2, and reported two reserved read actions and zero model calls. A separate Windows process read both attempt records from the same database and confirmed an interrupted attempt with an unfinished run followed by a completed attempt with a completed run.
 
 The Windows `--show-run` readback confirmed the completed attempt persisted S1 and S2, one hierarchy inspection decision and one script read decision, two reserved actions, and zero model calls. Its `discovery_checkpoint.refreshed_from_run_id` matched the interrupted attempt’s run ID. This completes the Windows acceptance for intermediate ModuleScript discovery resume.
+
+See the [model-planned resume Windows guide](STEP20_MODEL_PLANNED_RESUME.md) for the v0.5 workflow and validation results.
