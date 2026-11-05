@@ -47,3 +47,7 @@ Keep the current shadow plugin disabled and general/model/production writes disa
 - [Architecture and security](SECURITY_AND_ARCHITECTURE.md)
 - [Validation and incident history](VALIDATION_HISTORY.md)
 - [Step 18 issue](https://github.com/HabibX34/RobloxAI/issues/21)
+
+## Command-free prototype candidate
+
+The [v2 session/durability prototype](V2_SESSION_PROTOTYPE.md) now implements an isolated default-disabled session channel and a dedicated synthetic intent journal. It delivers no commands and mints no lease. The [design Windows acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md) is recorded separately. Prototype Windows validation is pending; real read-snapshot provenance and command/result correlation remain future work.

@@ -65,3 +65,7 @@ Never collapse these levels into a single claim that the system is production-sa
 - `studio_plugin/RobloxAI_Scoped_CAS_Lab_H22.lua` — reviewed legacy H2.2 Lua candidate.
 
 **Security note:** No private local backup/journal files, bearer tokens, local pairing secrets, full Studio source payloads, or machine-specific incident artifacts are included here. Keep those in the local private roots. See [Security boundaries](SECURITY_AND_ARCHITECTURE.md).
+
+## Latest implementation candidate
+
+The v2 design/reference stage passed the developer Windows rerun (121 focused / 4,084 full passed / 18 skipped). See [design acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md). The next [command-free session prototype](V2_SESSION_PROTOTYPE.md) is delivered as a new candidate; it has no Studio command route and needs its own Windows validation.
