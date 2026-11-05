@@ -224,4 +224,42 @@ On 2026-11-06, the developer stopped a new job at its first pairing prompt. A se
 
 A separate `--show-job` process reported attempt 1 as `interrupted` with `operator_interrupted` and no linked inspection run. It reported attempt 2 as `completed` with a linked completed inspection run. This verifies restart before the first read on Windows. The separate automated process-exit test covers preservation of already committed evidence after an abrupt exit.
 
-Intermediate-step resumption and write reconciliation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+Intermediate-step resumption is covered below. Write reconciliation remains open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+
+### Step 20 intermediate resume for ModuleScript discovery
+
+The Intermediate Resume v0.4 package adds `--pause-after-discovery` and `--resume-job JOB_ID` to the deterministic, read-only `--discover-module` workflow. This milestone supports interruption after S1 has committed and before any S2 read decision. Resume uses the latest interrupted attempt, the same database and job ID, and the same intent and current policy. The job still allows three attempts total.
+
+Pair Studio again on resume. The new attempt re-reads S1 under the current policy. A complete hierarchy response must match the saved fingerprint across root, depth, node paths, classes, and child counts. Node order can vary. A match saves a new S1 and permits S2 to select from the new receipt. A changed or truncated response blocks the attempt before S2. A prior S2 read decision also prevents resume because dispatch may already have occurred.
+
+Schema 4 stores the hierarchy digest and, after successful revalidation, a reference to the previous run. The old attempt and its S1 remain available in history. The new checkpoint stores neither script source nor the hierarchy payload. Older checkpoints remain readable. Schema 4 downgrades to 3 only while the discovery checkpoint table is empty.
+
+Run the focused suite and full regression from `server` on Windows after installing the package.
+
+```powershell
+rpy -m pytest -q tests/test_inspection_job.py tests/test_inspection_checkpoint_store.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py tests/test_write_target_lock.py
+rpy -m pytest -q
+```
+
+Use a fresh copy of the existing `$validationDb` and the same PowerShell window for both attempts. Open the Studio place with a ModuleScript under `ServerScriptService` and keep the hierarchy stable between attempts.
+
+```powershell
+$resumeDb = Join-Path (Split-Path -Parent $validationDb) ("resume-validation-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath "$validationDb" -Destination "$resumeDb"
+$resumeArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--discover-module", "--checkpoint-db", $resumeDb)
+rpy .\try_grounded_inspection_run.py @resumeArgs --durable-job --pause-after-discovery
+```
+
+Copy the job UUID, pair the Bridge, and press Enter to start S1. When `S1 checkpoint saved` appears, press Ctrl+C. Then run the commands below. Pair again with the new token, press Enter, and use the run UUID from the completed result for `--show-run`.
+
+```powershell
+$jobId = Read-Host "Paste the Inspection job ID"
+rpy .\try_grounded_inspection_run.py @resumeArgs --resume-job "$jobId"
+rpy .\try_read_only_executor.py --checkpoint-db "$resumeDb" --show-job "$jobId"
+$runId = Read-Host "Paste the resumed run ID"
+rpy .\try_read_only_executor.py --checkpoint-db "$resumeDb" --show-run "$runId"
+```
+
+Expect attempt 1 to be interrupted with an unfinished linked run and attempt 2 to be completed with S1 and S2, two reserved read actions, and zero model calls. The completed run’s `discovery_checkpoint.refreshed_from_run_id` should equal attempt 1’s run ID.
+
+Local validation passed 114 focused tests and 4,305 full-suite tests with two skips. The synthetic CLI test verified interruption at the S1 pause, fresh pairing, completed readback with checkpoint lineage, and refusal after completion. Native Windows validation of this intermediate resume remains pending. General model-planned resume, human decision provenance, and write reconciliation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
