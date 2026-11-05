@@ -174,3 +174,36 @@ On 2026-11-06, a separate Windows CLI process reopened the completed native Olla
 The saved job metadata showed two model calls, 4,096 reserved output tokens against an 8,192-token limit, and no open questions. The three decision rows recorded two hierarchy inspections and one script read. All three reported routine risk and an unattended policy outcome.
 
 This verifies v2 metadata persistence and readback on Windows. General job ownership and restart revalidation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
+
+### Step 20 durable read-only restart
+
+The Durable Restart v0.3 package adds `--durable-job` and `--restart-job`. A job stores an intent fingerprint and a history of attempts. The fingerprint covers the operator's goal, project label, scope and depth, current policy, and effective model settings when planning is enabled. A restart requires the same inputs and configuration.
+
+The owner holds a kernel lock in the checkpoint database's private folder. A second process cannot take over while that lock is held. After process exit, an explicit restart can replace an unfinished attempt. The prior run and its saved evidence remain available. A linked terminal run prevents restart even if the process exited before finalizing the attempt. Each job allows at most three attempts.
+
+A new attempt pairs a fresh read-only Bridge, builds a new plan, and starts with a fresh hierarchy read. Prior checkpoints provide history only. The project label and pairing confirm operator selection and the local session, with independent Studio identity attestation still open.
+
+Schema 3 adds jobs and attempts alongside the existing v1 and v2 history. Starting a durable job upgrades the database transactionally. `--checkpoint-schema 3` can also upgrade a copy explicitly. Downgrade to v2 is available only before any durable jobs are stored.
+
+On Windows, close the demo and run the following from `server` using a copy of the validated database. Set `$validationDb` to the existing checkpoint file.
+
+```powershell
+rpy -m pytest -q tests/test_inspection_job.py tests/test_inspection_checkpoint_store.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py tests/test_write_target_lock.py
+rpy -m pytest -q
+$jobDb = Join-Path (Split-Path -Parent $validationDb) ("restart-validation-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath "$validationDb" -Destination "$jobDb"
+$jobArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--discover-module", "--checkpoint-db", $jobDb)
+rpy .\try_grounded_inspection_run.py @jobArgs --durable-job
+```
+
+At the first pairing prompt, copy the printed job UUID and press Ctrl+C. Then run the restart command, pair with the new token, and press Enter.
+
+```powershell
+$jobId = Read-Host "Paste the Inspection job ID"
+rpy .\try_grounded_inspection_run.py @jobArgs --restart-job "$jobId"
+rpy .\try_read_only_executor.py --checkpoint-db "$jobDb" --show-job "$jobId"
+```
+
+Expect an interrupted attempt followed by a completed attempt with a linked run ID. Repeating the restart command after completion should be refused before pairing. An `active` record means the attempt was unfinalized. The kernel lock determines whether it still has an owner.
+
+Local validation passed 110 focused tests and 4,301 full-suite tests with two skips. A synthetic Studio CLI run confirmed fresh pairing and new step evidence after restart. Native Windows validation remains pending. Resuming from an intermediate step, human decision provenance, and write reconciliation remain open.
