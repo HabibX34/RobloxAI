@@ -251,7 +251,10 @@ def test_inspection_run_dispatches_both_steps_through_existing_loopback(local_br
     assert executor.records()[1].receipt.source_sha256_validated
 
 
-@pytest.mark.parametrize("mode", ["complete", "scope", "budget", "cancel", "question", "implement"])
+@pytest.mark.parametrize("mode", [
+    "complete", "scope", "budget", "cancel", "question", "implement",
+    "discover", "no_module", "module_class_changed",
+])
 def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode):
     from concurrent.futures import ThreadPoolExecutor
     from app.services.grounded_inspection_run import GroundedInspectionRun
@@ -264,6 +267,7 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
     store = InspectionCheckpointStore(tmp_path / "run.sqlite3")
     model_calls = []
     closed = []
+    discover = mode in {"discover", "no_module", "module_class_changed"}
 
     class Model:
         def __init__(self, call):
@@ -303,6 +307,7 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
             closed.append(self.call)
 
     def make_model(tokens, seconds):
+        assert not discover, "Module discovery should not contact the model"
         assert tokens == 512 and seconds > 0
         model_calls.append(tokens)
         return Model(len(model_calls))
@@ -310,6 +315,7 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
     controller = GroundedInspectionRun(
         AutonomyPolicy(policy_from_config({})), StudioInspector(core), make_model,
         total_output_tokens=512 if mode == "budget" else 1024, output_tokens_per_call=512,
+        discover_module=discover,
     )
     operations = []
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -335,9 +341,20 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
                 assert packet["target"] == ["ServerScriptService"]
                 reply["result"]["nodes"][0]["child_count"] = 1
                 reply["result"]["nodes"].append({
-                    "path": ["ServerScriptService", "CheckpointTest"], "class_name": "ModuleScript",
-                    "child_count": 0,
+                    "path": ["ServerScriptService", "CheckpointTest"],
+                    "class_name": "Script" if mode == "no_module" else "ModuleScript", "child_count": 0,
                 })
+                if mode == "discover":
+                    # Return the lexically later module first to exercise stable selection.
+                    reply["result"]["nodes"][0]["child_count"] = 2
+                    reply["result"]["nodes"].insert(1, {
+                        "path": ["ServerScriptService", "LaterModule"],
+                        "class_name": "ModuleScript", "child_count": 0,
+                    })
+            elif discover:
+                assert packet["target"] == ["ServerScriptService", "CheckpointTest"]
+                if mode == "module_class_changed":
+                    reply["result"]["class_name"] = "Script"
             sequence += 1
             code, ack = post(server, "/v1/result", {
                 "type": "result", "session_id": session, "sequence": sequence, "response": reply,
@@ -352,13 +369,19 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
         "cancel": ("cancelled", None, ["S1"], 2),
         "question": ("blocked", "open_questions", [], 1),
         "implement": ("blocked", "unsupported_step", ["S1"], 1),
+        "discover": ("completed", None, ["S1", "S2"], 0),
+        "no_module": ("blocked", "no_module_observed", ["S1"], 0),
+        "module_class_changed": ("blocked", "observed_module_changed", ["S1"], 0),
     }[mode]
     status, reason, steps, calls = expected
     assert (result.status, result.reason, result.model_calls) == (status, reason, calls)
     assert result.model_output_tokens_reserved == calls * 512
     assert closed == list(range(1, calls + 1))
     assert operations == {
-        "complete": ["studio.inspect_hierarchy", "studio.read_script"], "question": [],
+        "complete": ["studio.inspect_hierarchy", "studio.read_script"],
+        "discover": ["studio.inspect_hierarchy", "studio.read_script"],
+        "module_class_changed": ["studio.inspect_hierarchy", "studio.read_script"],
+        "question": [],
     }.get(mode, ["studio.inspect_hierarchy"])
     saved = InspectionCheckpointStore(tmp_path / "run.sqlite3").get(result.inspection.run_id)
     assert (saved["status"], saved["reason"]) == (status, reason)

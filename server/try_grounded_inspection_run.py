@@ -20,8 +20,11 @@ from app.tools.studio_inspection import StudioInspector
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run one scoped, model-planned Studio inspection.")
-    parser.add_argument("--goal", required=True, help="Describe the read-only inspection objective")
+    parser = argparse.ArgumentParser(description="Run one scoped, read-only Studio inspection.")
+    intent = parser.add_mutually_exclusive_group(required=True)
+    intent.add_argument("--goal", help="Describe the read-only objective for the model planner")
+    intent.add_argument("--discover-module", action="store_true",
+                        help="Inspect the selected hierarchy and read its first observed ModuleScript")
     parser.add_argument("--project", required=True, help="Operator-selected project label")
     parser.add_argument("--root", required=True, help="Exact Studio service or slash-separated subtree")
     parser.add_argument("--depth", type=int, default=2)
@@ -59,9 +62,11 @@ def main() -> int:
         run = GroundedInspectionRun(
             policy, StudioInspector(bridge), make_model,
             total_output_tokens=args.output_tokens, output_tokens_per_call=args.tokens_per_call,
+            discover_module=args.discover_module,
         )
         result = run.run(
-            args.goal, project_name=args.project, root=tuple(args.root.split("/")),
+            args.goal if not args.discover_module else "Inspect the hierarchy and read one observed ModuleScript.",
+            project_name=args.project, root=tuple(args.root.split("/")),
             depth=args.depth, checkpoint_store=store,
         )
         inspection = result.inspection

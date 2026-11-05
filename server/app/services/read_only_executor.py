@@ -74,6 +74,10 @@ class InspectionDraftError(ReadExecutionError):
     """The grounded planner could not prepare the next inspect step."""
 
 
+class NoObservedModuleError(InspectionDraftError):
+    """The discovery scope produced no eligible ModuleScript."""
+
+
 @dataclass(frozen=True)
 class ReadExecutionRecord:
     """Result of ONE validated request; NOT a write-authorization token.
@@ -317,6 +321,7 @@ class TrustedReadOnlyExecutor:
         checkpoint_store: InspectionCheckpointStore | None = None,
         prepare_step: Callable[[str], None] | None = None,
         read_scope: tuple[str, ...] | None = None,
+        require_module_script: bool = False,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -390,6 +395,12 @@ class TrustedReadOnlyExecutor:
                             # Report only the validated protocol code or the
                             # executor's exception class, never plugin text.
                             return result("failed", "read_failed", record.reason)
+                        if require_module_script and action.kind == "studio.read_script":
+                            # The class may have changed between discovery and
+                            # the editor read. Preserve S1, but do not certify S2.
+                            script = record.receipt.script if record.receipt else None
+                            if script is None or script.class_name != "ModuleScript":
+                                return result("blocked", "observed_module_changed")
                         if record.action_fingerprint != action_hash or record.plan_fingerprint != plan_hash:
                             return result("blocked", "evidence_changed")
                     if self._manifest(proposal_id, step_id)[0] != manifest:
@@ -405,6 +416,8 @@ class TrustedReadOnlyExecutor:
                 return result("completed")
             except InspectionCheckpointError:
                 return result("blocked", "checkpoint_unavailable", persist=False)
+            except NoObservedModuleError:
+                return result("blocked", "no_module_observed")
             except InspectionDraftError:
                 return result("blocked", "grounded_draft_refused")
             except ModelOutputBudgetError:

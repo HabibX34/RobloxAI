@@ -12,13 +12,15 @@ from threading import Lock
 from typing import Callable, Protocol
 
 from app.assistant.orchestrator import OrchestrationError, Orchestrator, PlanProposal
-from app.assistant.planner import Planner
+from app.assistant.planner import DevelopmentPlan, Planner, PlanStep
 from app.services.action_service import ActionService
 from app.services.autonomy_policy import (
     AutonomyBudgetError, AutonomyPolicy, AutonomyRunBudget, ModelOutputBudgetError,
 )
 from app.services.grounded_action_service import GroundedActionService, GroundedDraftError
-from app.services.read_only_executor import InspectionDraftError, InspectionRunResult, TrustedReadOnlyExecutor
+from app.services.read_only_executor import (
+    InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
+)
 from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
 from app.tools import studio_contract as contract
 from app.tools.studio_inspection import StudioInspector
@@ -79,6 +81,22 @@ class GroundedRunResult:
     model_output_tokens_reserved: int
 
 
+class _ModuleDiscoveryPlanner:
+    """Build the exact read sequence selected by the operator's CLI flag."""
+
+    def create_plan(self, request: str, **_: object) -> DevelopmentPlan:
+        return DevelopmentPlan(
+            schema_version=1,
+            goal=request,
+            assumptions=(),
+            open_questions=(),
+            steps=(
+                PlanStep("S1", "Discover modules", "Inspect the selected subtree.", "inspect", ()),
+                PlanStep("S2", "Read a module", "Read the first observed ModuleScript.", "inspect", ("S1",)),
+            ),
+        )
+
+
 class GroundedInspectionRun:
     """One run with isolated registries and one shared policy/time budget."""
 
@@ -86,13 +104,16 @@ class GroundedInspectionRun:
         self, policy: AutonomyPolicy, inspector: StudioInspector,
         make_model: Callable[[int, float], ModelSession],
         *, total_output_tokens: int = 8192, output_tokens_per_call: int = 2048,
+        discover_module: bool = False,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
                 or not 1 <= output_tokens_per_call <= total_output_tokens <= 65536):
             raise ValueError("Expected positive model token limits, per call <= total <= 65536.")
         self._budget = AutonomyRunBudget(policy.settings)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
-        self._orchestrator = Orchestrator(Planner(self._model), max_proposals=1)
+        self._discover_module = discover_module
+        planner = _ModuleDiscoveryPlanner() if discover_module else Planner(self._model)
+        self._orchestrator = Orchestrator(planner, max_proposals=1)
         self._actions = ActionService(self._orchestrator)
         self._executor = TrustedReadOnlyExecutor(
             self._actions, self._orchestrator, policy, inspector, budget=self._budget,
@@ -132,7 +153,10 @@ class GroundedInspectionRun:
                 project_context=(
                     "This run supports inspection only. Start with a hierarchy inspection of "
                     "the operator-selected scope. Later inspection steps use observed evidence. "
-                    "Use open_questions for decisions that require the operator. "
+                    "The hierarchy read discovers paths and classes. Script reads use the Studio "
+                    "Bridge, so they need no local file path or pasted source. If the goal delegates "
+                    "selection of an observed script, do not ask the operator to choose a script "
+                    "before discovery. Use open_questions for decisions that inspection cannot resolve. "
                     f"Selected scope as JSON data: {json.dumps(root)}"
                 ),
             )
@@ -143,20 +167,35 @@ class GroundedInspectionRun:
         except (OrchestrationError, RunModelError, ValueError):
             return result("blocked", "planning_failed")
 
+        def register_read(step_id: str, kind: str, target: tuple[str, ...], parameters: dict) -> None:
+            assert proposal is not None
+            packet = {
+                "schema_version": 1, "proposal_id": proposal.proposal_id, "step_id": step_id,
+                "actions": [{"id": "A1", "kind": kind, "target": list(target), "parameters": parameters}],
+            }
+            self._actions.propose_actions(json.dumps(packet), proposal_id=proposal.proposal_id, step_id=step_id)
+
         def prepare(step_id: str) -> None:
             assert proposal is not None
             if step_id == proposal.plan.steps[0].id:
                 # Bootstrap from trusted operator input. Planning text cannot
                 # change the initial operation, depth or target.
-                packet = {
-                    "schema_version": 1, "proposal_id": proposal.proposal_id, "step_id": step_id,
-                    "actions": [{"id": "A1", "kind": "studio.inspect_hierarchy", "target": list(root),
-                                 "parameters": {"max_depth": depth}}],
-                }
-                self._actions.propose_actions(json.dumps(packet), proposal_id=proposal.proposal_id, step_id=step_id)
+                register_read(step_id, "studio.inspect_hierarchy", root, {"max_depth": depth})
                 return
             try:
-                self._drafter.propose(proposal.proposal_id, step_id, goal=goal)
+                if self._discover_module:
+                    evidence = self._drafter.evidence(proposal.proposal_id)
+                    # Choose deterministically among authenticated hierarchy
+                    # observations in scope, regardless of reply ordering.
+                    target = min((
+                        node.path for node in evidence.nodes
+                        if node.class_name == "ModuleScript" and node.path[:len(root)] == root
+                    ), default=None)
+                    if target is None:
+                        raise NoObservedModuleError("No ModuleScript was observed within the selected depth.")
+                    register_read(step_id, "studio.read_script", target, {})
+                else:
+                    self._drafter.propose(proposal.proposal_id, step_id, goal=goal)
             except GroundedDraftError as exc:
                 # The drafting service wraps model errors. Preserve budget
                 # and cancellation outcomes at the outer run boundary.
@@ -167,6 +206,6 @@ class GroundedInspectionRun:
 
         inspection = self._executor.run_inspection_plan(
             proposal.proposal_id, checkpoint_store=checkpoint_store,
-            prepare_step=prepare, read_scope=root,
+            prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
         )
         return result(inspection.status, inspection.reason, inspection)

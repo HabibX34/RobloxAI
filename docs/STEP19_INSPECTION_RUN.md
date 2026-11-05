@@ -74,14 +74,29 @@ rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root Server
 
 Omit `--checkpoint-db` if you want an in-memory run. To use checkpoints, set `$db` as shown above. Pair the existing read-only Studio Bridge with the local token and press Enter in the demo terminal. The report lists the planned step types, completed steps, open questions, stop reason, and model output tokens reserved. The model can propose different valid inspection plans for the same goal. Treat the completed step evidence as the result of the actual reads.
 
-For a saved run, list and inspect its history using the existing CLI. Copy the reported UUID into the variable without surrounding angle brackets.
+For a saved run, list and inspect its history using the existing CLI. Assign the reported UUID directly to the variable without surrounding angle brackets. If using Read-Host instead, paste the UUID at its input prompt.
 
 ```powershell
 rpy .\try_read_only_executor.py --checkpoint-db "$db" --list-runs
-$runId = Read-Host "Paste the exact run UUID"
+$runId = "88a01ae3-480d-4318-8400-3fc0cfa76356"  # Replace with the UUID printed by your run
 rpy .\try_read_only_executor.py --checkpoint-db "$db" --show-run "$runId"
 ```
 
 Each model request reserves its output cap before dispatch. Both planning and grounded drafting share the total allocation. The defaults reserve 2,048 output tokens per call and 8,192 for the run. The existing action and time budgets govern Studio reads. Model requests use the lesser of the configured HTTP timeout and the remaining run time. Late results are discarded after cancellation or budget expiry. These are configured output limits and reservation counters. Exact input token accounting and immediate interruption of an in-flight provider call remain open.
 
 The checkpoint schema stays compatible with existing inspection history. The demo writes completed read evidence and the terminal reason. Model counters and open questions are displayed in the terminal. Persisting them as resumable job state remains part of Step 20. Trusted live edits, Studio test dispatch, and automatic repair and retry remain open.
+
+
+### Discover and read any observed ModuleScript
+
+The first native model-planned run on Windows stopped at `open_questions` before reading. The model asked for the script name and content location even though discovery was part of the goal. The run reserved zero Studio actions and its blocked checkpoint appeared in history. The Windows regression at [184bd53](https://github.com/HabibX34/RobloxAI/commit/184bd53bcdebaf009d22cb58b7be213bc6258df8) reported 4,267 passed and 20 skipped.
+
+Use the explicit discovery preset when any observed ModuleScript is acceptable.
+
+```powershell
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --discover-module --checkpoint-db "$db"
+```
+
+Pair the existing Studio Bridge and press Enter. The preset runs two bounded Studio reads. It inspects the hierarchy, then reads the first observed ModuleScript in lexical path order. This preset uses a fixed plan and makes zero model calls. If no eligible module is visible at the selected depth, it reports `no_module_observed` and saves S1. If the reply reports a different script class after discovery, it reports `observed_module_changed` and leaves S2 incomplete.
+
+Use `--goal` in place of `--discover-module` to test the Ollama-planned path. Its planning context now explains what the hierarchy read can resolve. A model plan with unresolved questions still stops before dispatch. For a goal that delegates the choice, say that any ModuleScript found within the selected subtree is acceptable.
