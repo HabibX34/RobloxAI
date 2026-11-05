@@ -1,0 +1,33 @@
+# Step 20 model-planned inspection resume
+
+Model-Planned Resume v0.5 restores a saved read-only plan and its model-token reservations after an interruption at S1. The resumed attempt pairs a fresh Studio Bridge and checks a fresh hierarchy against the stored checkpoint before drafting later reads. Eligible plans have at least two inspection steps and no open questions. Schema 5 records a plan digest alongside the hierarchy digest and checkpoint lineage.
+
+## Windows validation, 2026-11-06
+
+At [`9cf42ea`](https://github.com/HabibX34/RobloxAI/commit/9cf42ea7a72acf5813bc762c8c8f0a98b4c9a97e), the Windows focused suite passed 161 tests with 2 skips in 7.56 seconds. The full suite passed 4,291 tests with 20 skips in 109.59 seconds.
+
+The first live attempt stopped with `open_questions`, one model call, and zero Studio actions. The planner asked whether the selected hierarchy contained a ModuleScript and whether the Bridge was available. The attempt was blocked before S1, so resume correctly refused it. Native model-planned checkpoint lineage remains pending.
+
+## Retry on Windows
+
+Open a place with a known ModuleScript under ServerScriptService. Use the existing checkpoint database copy and create a new job with this goal. Pair the Bridge before pressing Enter.
+
+```powershell
+$goal = "Create exactly two read-only inspect steps. S1 inspects ServerScriptService to discover ModuleScripts. S2 depends on S1 and reads any observed ModuleScript through the paired read-only Studio Bridge. I confirm the Bridge is paired and a ModuleScript exists under this root. S1 discovers its path. If no module is observed at runtime, stop. No operator decision is needed before S1, so return open_questions as an empty array."
+$modelArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $goal, "--checkpoint-db", $modelDb)
+rpy .\try_grounded_inspection_run.py @modelArgs --durable-job --pause-after-s1
+```
+
+Press Ctrl+C only after `S1 checkpoint saved`. Then use the new job ID and the same arguments to resume. Keep the hierarchy stable and pair again with the new token.
+
+```powershell
+$jobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @modelArgs --resume-job "$jobId"
+$job = rpy .\try_read_only_executor.py --checkpoint-db "$modelDb" --show-job "$jobId" | ConvertFrom-Json
+$oldRun = rpy .\try_read_only_executor.py --checkpoint-db "$modelDb" --show-run ($job.attempts[0].run_id) | ConvertFrom-Json
+$newRun = rpy .\try_read_only_executor.py --checkpoint-db "$modelDb" --show-run ($job.attempts[-1].run_id) | ConvertFrom-Json
+$newRun.discovery_checkpoint.refreshed_from_run_id -eq $oldRun.run_id
+$newRun.discovery_checkpoint.model_plan_sha256 -and ($newRun.discovery_checkpoint.model_plan_sha256 -eq $oldRun.discovery_checkpoint.model_plan_sha256)
+```
+
+Expect both comparisons to return True for a completed resume.
