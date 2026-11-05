@@ -208,7 +208,7 @@ rpy .\try_read_only_executor.py --checkpoint-db "$jobDb" --show-job "$jobId"
 
 Expect an interrupted attempt followed by a completed attempt with a linked run ID. Repeating the restart command after completion should be refused before pairing. An `active` record means the attempt was unfinalized. The kernel lock determines whether it still has an owner.
 
-Local validation passed 110 focused tests and 4,301 full-suite tests with two skips. A synthetic Studio CLI run confirmed fresh pairing and new step evidence after restart. Native Windows validation remains pending. Resuming from an intermediate step, human decision provenance, and write reconciliation remain open.
+Local validation passed 110 focused tests and 4,301 full-suite tests with two skips. A synthetic Studio CLI run confirmed fresh pairing and new step evidence after restart. Native Windows results are recorded below. Resuming from an intermediate step, human decision provenance, and write reconciliation remain open.
 
 #### Windows durable-job completion verified
 
@@ -216,4 +216,12 @@ On 2026-11-06, the developer reported **108 focused passes and 2 skips** in 5.14
 
 A live discovery job completed S1 and S2 with two reserved Studio actions. The restart command correctly refused that completed job. A separate `--show-job` process reopened one completed attempt with its linked completed inspection run.
 
-This verifies native completion, durable readback, and the completed-job restart guard. The native interrupted-job restart check still requires a separate newly created job interrupted at its pairing prompt.
+This verifies native completion, durable readback, and the completed-job restart guard.
+
+#### Windows interrupted-job restart accepted
+
+On 2026-11-06, the developer stopped a new job at its first pairing prompt. A separate invocation restarted the same job against the same database, paired a fresh Studio Bridge, and completed S1 and S2 using two reserved Studio actions.
+
+A separate `--show-job` process reported attempt 1 as `interrupted` with `operator_interrupted` and no linked inspection run. It reported attempt 2 as `completed` with a linked completed inspection run. This verifies restart before the first read on Windows. The separate automated process-exit test covers preservation of already committed evidence after an abrupt exit.
+
+Intermediate-step resumption and write reconciliation remain open in [Step 20](https://github.com/HabibX34/RobloxAI/issues/23).
