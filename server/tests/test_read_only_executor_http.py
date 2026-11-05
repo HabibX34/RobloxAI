@@ -448,3 +448,203 @@ def test_planning_diagnostics_do_not_create_checkpoint_or_leak_text(tmp_path, mo
     assert closed == [True]
     assert not db.exists()
     assert "private model output" not in repr(result)
+
+
+@pytest.mark.parametrize(("mode", "model_planned"), [
+    ("match", False), ("changed", False), ("truncated", False), ("later_decision", False),
+    ("match", True), ("changed", True), ("budget", True), ("corrupt_plan", True),
+])
+def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_planned):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.services.grounded_inspection_run import GroundedInspectionRun
+    from app.services.inspection_job import InspectionJobOwner, inspection_intent_fingerprint
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointError, ModelBudgetCheckpoint
+
+    owner = InspectionJobOwner(tmp_path / "resume.sqlite3")
+    policy = AutonomyPolicy(policy_from_config({}))
+    root = ("ServerScriptService",)
+    intent = inspection_intent_fingerprint(
+        policy, goal="Find a module", project_name="Local", root=root, depth=2,
+        discover_module=not model_planned, model_settings={"output_budget": 1024} if model_planned else None,
+    )
+
+    model_requests = []
+
+    class Interrupted(Exception):
+        pass
+
+    def stop():
+        raise Interrupted
+
+    def run_attempt(attempt, *, first):
+        bridge = StudioBridge(pairing_token=TOKEN)
+        server = LocalStudioBridgeServer(bridge, port=0)
+        server.start()
+        try:
+            code, paired = pair(server)
+            assert code == 200
+            def generate(prompt, system=None):
+                if first:
+                    assert not model_requests
+                    model_requests.append("plan")
+                    return json.dumps({
+                        "schema_version": 1, "goal": "Find a module", "assumptions": [], "open_questions": [],
+                        "steps": [
+                            {"id": "S1", "title": "Hierarchy", "description": "Observe scope",
+                             "kind": "inspect", "depends_on": []},
+                            {"id": "S2", "title": "Read observed module", "description": "Inspect a module",
+                             "kind": "inspect", "depends_on": ["S1"]},
+                        ],
+                    })
+                payload = json.loads(prompt.split("\n", 1)[1])
+                selection = payload["TRUSTED_SELECTION"]
+                assert selection["step_title"] == "Read observed module"
+                current = owner.store.get(owner.store.recent()[0]["run_id"])
+                assert current["discovery_checkpoint"]["refreshed_from_run_id"] == attempt.resume_source.run_id
+                assert current["job_state"]["model_calls"] == 2
+                assert current["job_state"]["model_output_tokens_reserved"] == 1024
+                model_requests.append("draft")
+                return json.dumps({
+                    "schema_version": 1, "proposal_id": selection["proposal_id"], "step_id": selection["step_id"],
+                    "actions": [{"id": "A1", "kind": "studio.read_script",
+                                 "target": [*root, "ExampleModule"], "parameters": {}}],
+                })
+
+            make_model = Mock(side_effect=AssertionError("Unexpected model call"))
+            if model_planned:
+                make_model = Mock(return_value=Mock(generate=generate))
+            controller = GroundedInspectionRun(
+                policy, StudioInspector(bridge), make_model,
+                discover_module=not model_planned, total_output_tokens=1024, output_tokens_per_call=512,
+            )
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(
+                    controller.run, "Find a module", project_name="Local", root=root,
+                    checkpoint_store=owner.store, job_attempt_id=attempt.attempt_id,
+                    resume_source=attempt.resume_source,
+                    discovery_saved=stop if first and mode != "later_decision" else None,
+                )
+                ops = []
+                sequence = 0
+                deadline = time.monotonic() + 6
+                while not future.done() and time.monotonic() < deadline:
+                    sequence += 1
+                    code, request = post(server, "/v1/poll", {
+                        "type": "poll", "session_id": paired["session_id"], "sequence": sequence,
+                    })
+                    assert code == 200
+                    if request["type"] == "idle":
+                        time.sleep(0.005)
+                        continue
+                    ops.append(request["operation"])
+                    reply = answer(request)
+                    if request["operation"] == "studio.inspect_hierarchy":
+                        nodes = reply["result"]["nodes"]
+                        nodes[0]["child_count"] = 2
+                        names = ["ExampleModule", "OtherModule"]
+                        if not first:
+                            names.reverse()  # Different reply order for the same hierarchy.
+                            if mode == "changed":
+                                names[0] = "RenamedModule"
+                            reply["result"]["truncated"] = mode == "truncated"
+                        nodes.extend({
+                            "path": [*root, name], "class_name": "ModuleScript", "child_count": 0,
+                        } for name in names)
+                    else:
+                        assert request["target"] == [*root, "ExampleModule"]
+                        if first:
+                            # S2 was delivered but did not complete successfully.
+                            reply = answer(request, error="target_not_found")
+                    sequence += 1
+                    assert post(server, "/v1/result", {
+                        "type": "result", "session_id": paired["session_id"],
+                        "sequence": sequence, "response": reply,
+                    })[0] == 200
+                if first and mode != "later_decision":
+                    with pytest.raises(Interrupted):
+                        future.result(timeout=3)
+                    assert ops == ["studio.inspect_hierarchy"]
+                    return None, ops
+                return future.result(timeout=3), ops
+        finally:
+            server.close()
+
+    with owner.claim(intent) as initial:
+        if mode == "later_decision":
+            # Leave the linked run unfinished, as a host crash after dispatch would.
+            with pytest.MonkeyPatch.context() as patch:
+                def refuse_finish(*_):
+                    raise InspectionCheckpointError("Simulated interruption before finalization.")
+
+                patch.setattr(owner.store, "finish", refuse_finish)
+                _, ops = run_attempt(initial, first=True)
+                assert ops == ["studio.inspect_hierarchy", "studio.read_script"]
+        else:
+            run_attempt(initial, first=True)
+        old_run = owner.store.get_job(initial.job_id)["attempts"][0]["run_id"]
+        if mode == "budget":
+            # Model work may have been reserved after S1 without a later Studio decision.
+            owner.store.reserve_model_output(old_run, ModelBudgetCheckpoint(2, 1024, 1024))
+        owner.store.finish_job_attempt(initial.attempt_id, "interrupted")
+    old = owner.store.get(old_run)
+    assert old["status"] == "unfinished"
+    assert [step["step_id"] for step in old["historical_steps"]] == ["S1"]
+    assert old["discovery_checkpoint"]["refreshed_from_run_id"] is None
+    if model_planned:
+        assert "model_plan_sha256" in old["discovery_checkpoint"]
+        assert "Read observed module" not in repr(old)
+        with pytest.raises(InspectionCheckpointError, match="database with saved resume plans"):
+            owner.store.migrate(4)
+    else:
+        with pytest.raises(InspectionCheckpointError, match="database with discovery checkpoints"):
+            owner.store.migrate(3)
+
+    if mode == "corrupt_plan":
+        import sqlite3
+
+        with sqlite3.connect(tmp_path / "resume.sqlite3") as db:
+            db.execute("UPDATE inspection_resume_plans SET plan_json = '{}'")
+        db.close()
+        with pytest.raises(InspectionCheckpointError, match="failed its integrity check"):
+            with owner.claim(intent, resume_job=initial.job_id, model_planned_resume=True):
+                pytest.fail("A corrupt saved plan was accepted")
+        assert len(owner.store.get_job(initial.job_id)["attempts"]) == 1
+        return
+
+    if mode == "later_decision":
+        assert old["read_decisions"][-1]["step_id"] == "S2"
+        with pytest.raises(InspectionCheckpointError, match="no later read decisions"):
+            with owner.claim(intent, resume_job=initial.job_id):
+                pytest.fail("S2 may already have been dispatched")
+        assert len(owner.store.get_job(initial.job_id)["attempts"]) == 1
+        return
+
+    with owner.claim(intent, resume_job=initial.job_id, model_planned_resume=model_planned) as resumed:
+        assert resumed.resume_source.run_id == old_run
+        result, ops = run_attempt(resumed, first=False)
+        owner.store.finish_job_attempt(resumed.attempt_id, result.status, reason=result.reason)
+    new = owner.store.get(result.inspection.run_id)
+    assert owner.store.get(old_run) == old
+    if model_planned:
+        expected = ["plan", "draft"] if mode == "match" else ["plan"]
+        assert model_requests == expected
+        assert result.model_calls == (2 if mode in {"match", "budget"} else 1)
+    else:
+        assert result.model_calls == 0
+    assert ops[0] == "studio.inspect_hierarchy"
+    if mode == "match":
+        assert result.status == "completed"
+        assert ops == ["studio.inspect_hierarchy", "studio.read_script"]
+        assert [step["step_id"] for step in new["historical_steps"]] == ["S1", "S2"]
+        assert new["discovery_checkpoint"] == {**old["discovery_checkpoint"], "refreshed_from_run_id": old_run}
+    elif mode == "budget":
+        assert (result.status, result.reason) == ("budget_exhausted", "model_output_budget_exhausted")
+        assert ops == ["studio.inspect_hierarchy"]
+        assert new["job_state"]["model_output_tokens_reserved"] == 1024
+    else:
+        reason = "resume_evidence_changed" if mode == "changed" else "resume_evidence_unavailable"
+        assert (result.status, result.reason) == ("blocked", reason)
+        assert ops == ["studio.inspect_hierarchy"]
+        assert new["historical_steps"] == []
+        assert "discovery_checkpoint" not in new

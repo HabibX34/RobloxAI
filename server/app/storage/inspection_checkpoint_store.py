@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
@@ -22,7 +23,8 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 3
+_SCHEMA_VERSION = 5
+_MAX_RESUME_PLAN_CHARS = 262144
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,14 @@ class ModelBudgetCheckpoint:
     calls: int
     output_tokens_reserved: int
     output_token_limit: int
+
+
+@dataclass(frozen=True)
+class DiscoveryCheckpoint:
+    run_id: str
+    hierarchy_sha256: str
+    model_plan_json: str | None = None
+    model_budget: ModelBudgetCheckpoint | None = None
 
 
 class InspectionCheckpointError(RuntimeError):
@@ -67,15 +77,27 @@ class InspectionCheckpointStore:
                             raise InspectionCheckpointError("Choose a dedicated inspection checkpoint database.")
                         self._initialize(db)
                         version = 1
-                    elif application_id != _APPLICATION_ID or version not in (1, 2, _SCHEMA_VERSION):
+                    elif application_id != _APPLICATION_ID or not 1 <= version <= _SCHEMA_VERSION:
                         raise InspectionCheckpointError("Unsupported inspection checkpoint database.")
                     if write:
                         target = max(version, minimum_schema) if schema_version is None else schema_version
                         if version == 1 and target >= 2:
                             self._upgrade(db)
                             version = 2
-                        if version == 2 and target == 3:
+                        if version == 2 and target >= 3:
                             self._upgrade_jobs(db)
+                            version = 3
+                        if version == 3 and target >= 4:
+                            self._upgrade_discovery(db)
+                            version = 4
+                        if version == 4 and target == 5:
+                            self._upgrade_resume_plans(db)
+                        if version == 5 and target < 5:
+                            self._downgrade_resume_plans(db)
+                            version = 4
+                        if version == 4 and target < 4:
+                            self._downgrade_discovery(db)
+                            version = 3
                         if version == 3 and target < 3:
                             self._downgrade_jobs(db)
                             version = 2
@@ -201,20 +223,81 @@ class InspectionCheckpointStore:
         db.execute("DROP TABLE inspection_jobs")
         db.execute("PRAGMA user_version = 2")
 
-    def open_job_attempt(self, job_id: str, intent_fingerprint: str, *, restart: bool) -> str:
+    @staticmethod
+    def _upgrade_discovery(db: sqlite3.Connection) -> None:
+        db.execute("""
+            CREATE TABLE inspection_discovery_checkpoints (
+                run_id TEXT PRIMARY KEY REFERENCES inspection_runs(run_id),
+                hierarchy_sha256 TEXT NOT NULL,
+                refreshed_from_run_id TEXT REFERENCES inspection_discovery_checkpoints(run_id)
+            )
+        """)
+        db.execute("PRAGMA user_version = 4")
+
+    @staticmethod
+    def _downgrade_discovery(db: sqlite3.Connection) -> None:
+        if db.execute("SELECT 1 FROM inspection_discovery_checkpoints LIMIT 1").fetchone():
+            raise InspectionCheckpointError("Cannot downgrade a database with discovery checkpoints.")
+        db.execute("DROP TABLE inspection_discovery_checkpoints")
+        db.execute("PRAGMA user_version = 3")
+
+    @staticmethod
+    def _upgrade_resume_plans(db: sqlite3.Connection) -> None:
+        db.execute("""
+            CREATE TABLE inspection_resume_plans (
+                run_id TEXT PRIMARY KEY REFERENCES inspection_discovery_checkpoints(run_id),
+                plan_json TEXT NOT NULL,
+                plan_sha256 TEXT NOT NULL
+            )
+        """)
+        db.execute("PRAGMA user_version = 5")
+
+    @staticmethod
+    def _downgrade_resume_plans(db: sqlite3.Connection) -> None:
+        if db.execute("SELECT 1 FROM inspection_resume_plans LIMIT 1").fetchone():
+            raise InspectionCheckpointError("Cannot downgrade a database with saved resume plans.")
+        db.execute("DROP TABLE inspection_resume_plans")
+        db.execute("PRAGMA user_version = 4")
+
+    @staticmethod
+    def _resume_source(db: sqlite3.Connection, run_id: str, hierarchy_sha256: str) -> DiscoveryCheckpoint:
+        if db.execute("PRAGMA user_version").fetchone()[0] == 5:
+            model = db.execute("""
+                SELECT p.plan_json, p.plan_sha256, s.model_calls,
+                       s.model_output_tokens_reserved, s.model_output_token_limit
+                FROM inspection_resume_plans p JOIN inspection_job_state s ON s.run_id = p.run_id
+                WHERE p.run_id = ?
+            """, (run_id,)).fetchone()
+            if model is not None:
+                plan_json = model["plan_json"]
+                if (type(plan_json) is not str or len(plan_json) > _MAX_RESUME_PLAN_CHARS
+                        or not plan_json.isascii()
+                        or sha256(plan_json.encode("ascii")).hexdigest() != model["plan_sha256"]):
+                    raise InspectionCheckpointError("Saved inspection plan failed its integrity check.")
+                budget = ModelBudgetCheckpoint(
+                    model["model_calls"], model["model_output_tokens_reserved"], model["model_output_token_limit"],
+                )
+                return DiscoveryCheckpoint(run_id, hierarchy_sha256, plan_json, budget)
+        return DiscoveryCheckpoint(run_id, hierarchy_sha256)
+
+    def open_job_attempt(
+        self, job_id: str, intent_fingerprint: str, *, restart: bool, resume: bool = False,
+        model_planned_resume: bool = False,
+    ) -> tuple[str, DiscoveryCheckpoint | None]:
         """Claim an attempt while the caller holds the job's kernel lock."""
         now = datetime.now(timezone.utc).isoformat()
         attempt_id = str(uuid4())
-        with self._transaction(write=True, minimum_schema=3) as db:
+        source = None
+        with self._transaction(write=True, minimum_schema=4 if resume else 3) as db:
             ordinal = 1
-            if restart:
+            if restart or resume:
                 job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
                 if job is None:
                     raise InspectionCheckpointError("Unknown inspection job.")
                 if job["intent_fingerprint"] != intent_fingerprint:
                     raise InspectionCheckpointError("Restart intent or configuration differs from the original job.")
                 last = db.execute("""
-                    SELECT a.attempt_id, a.ordinal, a.status, r.status AS run_status
+                    SELECT a.attempt_id, a.ordinal, a.status, a.run_id, r.status AS run_status
                     FROM inspection_job_attempts a LEFT JOIN inspection_runs r ON r.run_id = a.run_id
                     WHERE a.job_id = ? ORDER BY a.ordinal DESC LIMIT 1
                 """, (job_id,)).fetchone()
@@ -225,6 +308,24 @@ class InspectionCheckpointStore:
                 ordinal = last["ordinal"] + 1
                 if ordinal > 3:
                     raise InspectionCheckpointError("Inspection job attempt limit reached.")
+                if resume:
+                    evidence = db.execute("""
+                        SELECT d.run_id, d.hierarchy_sha256 FROM inspection_discovery_checkpoints d
+                        JOIN inspection_steps s ON s.run_id = d.run_id AND s.step_id = 'S1'
+                        WHERE d.run_id = ? AND s.action_count = 1
+                          AND NOT EXISTS (
+                              SELECT 1 FROM inspection_steps WHERE run_id = d.run_id AND step_id != 'S1'
+                          )
+                          AND NOT EXISTS (
+                              SELECT 1 FROM inspection_read_decisions
+                              WHERE run_id = d.run_id AND step_id != 'S1'
+                          )
+                    """, (last["run_id"],)).fetchone()
+                    if evidence is None:
+                        raise InspectionCheckpointError("Resume requires a saved S1 and no later read decisions.")
+                    source = self._resume_source(db, evidence["run_id"], evidence["hierarchy_sha256"])
+                    if (source.model_plan_json is not None) != model_planned_resume:
+                        raise InspectionCheckpointError("Resume requires a saved checkpoint for the original plan mode.")
                 # The kernel lock proves that the previous cooperating process
                 # no longer owns the job. Preserve its linked run as evidence.
                 db.execute("""
@@ -238,7 +339,7 @@ class InspectionCheckpointStore:
                     (attempt_id, job_id, ordinal, status, started_at)
                 VALUES (?, ?, ?, 'active', ?)
             """, (attempt_id, job_id, ordinal, now))
-        return attempt_id
+        return attempt_id, source
 
     def finish_job_attempt(self, attempt_id: str, status: str, *, reason: str | None = None) -> None:
         with self._transaction(write=True, minimum_schema=3) as db:
@@ -279,7 +380,7 @@ class InspectionCheckpointStore:
 
     def migrate(self, version: int) -> None:
         """Move an existing checkpoint file to a supported schema transactionally."""
-        if type(version) is not int or version not in (1, 2, _SCHEMA_VERSION):
+        if type(version) is not int or not 1 <= version <= _SCHEMA_VERSION:
             raise InspectionCheckpointError("Unsupported checkpoint schema target.")
         with self._transaction(write=True, schema_version=version):
             pass
@@ -355,10 +456,23 @@ class InspectionCheckpointStore:
             if inserted.rowcount != 1:
                 raise InspectionCheckpointError("Policy decision does not match an unfinished run.")
 
-    def save_step(self, run_id: str, step: ReadStepCompletion) -> None:
+    def save_step(
+        self, run_id: str, step: ReadStepCompletion, *, discovery_sha256: str | None = None,
+        resume_source: DiscoveryCheckpoint | None = None,
+        model_plan_json: str | None = None,
+    ) -> None:
         # Bind the evidence to the original run and its exact plan. Commit each
         # step before the executor proceeds to the next Studio action.
-        with self._transaction(write=True) as db:
+        if resume_source is not None and (
+            discovery_sha256 != resume_source.hierarchy_sha256 or model_plan_json != resume_source.model_plan_json
+        ):
+            raise InspectionCheckpointError("Refreshed evidence does not match the source checkpoint.")
+        if model_plan_json is not None and (
+            discovery_sha256 is None or len(model_plan_json) > _MAX_RESUME_PLAN_CHARS or not model_plan_json.isascii()
+        ):
+            raise InspectionCheckpointError("Saved inspection plan exceeds checkpoint limits.")
+        minimum_schema = 5 if model_plan_json is not None else 4 if discovery_sha256 is not None else 2
+        with self._transaction(write=True, minimum_schema=minimum_schema) as db:
             self._assert_active_run_owner(db, run_id)
             inserted = db.execute("""
                 INSERT INTO inspection_steps
@@ -369,6 +483,27 @@ class InspectionCheckpointStore:
                   step.recorded_at.isoformat(), run_id, step.proposal_id, step.plan_fingerprint))
             if inserted.rowcount != 1:
                 raise InspectionCheckpointError("Step evidence does not match an unfinished run.")
+
+            if discovery_sha256 is not None:
+                if step.step_id != "S1" or step.action_count != 1:
+                    raise InspectionCheckpointError("Discovery evidence requires a single S1 read.")
+                source_run = resume_source.run_id if resume_source else None
+                saved = db.execute("""
+                    INSERT INTO inspection_discovery_checkpoints
+                    SELECT current.run_id, ?, ? FROM inspection_job_attempts current
+                    WHERE current.run_id = ? AND (? IS NULL OR EXISTS (
+                        SELECT 1 FROM inspection_job_attempts previous
+                        JOIN inspection_discovery_checkpoints d ON d.run_id = previous.run_id
+                        WHERE previous.job_id = current.job_id AND previous.ordinal = current.ordinal - 1
+                          AND previous.status = 'interrupted' AND d.run_id = ? AND d.hierarchy_sha256 = ?
+                    ))
+                """, (discovery_sha256, source_run, run_id, source_run, source_run, discovery_sha256))
+                if saved.rowcount != 1:
+                    raise InspectionCheckpointError("Discovery evidence does not match this job attempt.")
+                if model_plan_json is not None:
+                    db.execute("INSERT INTO inspection_resume_plans VALUES (?, ?, ?)", (
+                        run_id, model_plan_json, sha256(model_plan_json.encode("ascii")).hexdigest(),
+                    ))
 
     def finish(self, run_id: str, result: InspectionRunResult) -> None:
         with self._transaction(write=True) as db:
@@ -396,7 +531,21 @@ class InspectionCheckpointStore:
             result = {**dict(row), "historical_steps": [dict(step) for step in steps]}
             result["job_state"] = None
             result["read_decisions"] = []
-            if db.execute("PRAGMA user_version").fetchone()[0] >= 2:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version >= 4:
+                discovery = db.execute("""
+                    SELECT hierarchy_sha256, refreshed_from_run_id FROM inspection_discovery_checkpoints
+                    WHERE run_id = ?
+                """, (run_id,)).fetchone()
+                if discovery is not None:
+                    result["discovery_checkpoint"] = dict(discovery)
+                    if version >= 5:
+                        plan = db.execute("""
+                            SELECT plan_sha256 FROM inspection_resume_plans WHERE run_id = ?
+                        """, (run_id,)).fetchone()
+                        if plan is not None:
+                            result["discovery_checkpoint"]["model_plan_sha256"] = plan["plan_sha256"]
+            if version >= 2:
                 state = db.execute("""
                     SELECT open_questions_json, model_calls, model_output_tokens_reserved, model_output_token_limit
                     FROM inspection_job_state WHERE run_id = ?

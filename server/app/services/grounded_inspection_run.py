@@ -23,7 +23,7 @@ from app.services.read_only_executor import (
     InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
 )
 from app.storage.inspection_checkpoint_store import (
-    InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
 )
 from app.tools import studio_contract as contract
 from app.tools.studio_inspection import StudioInspector
@@ -129,7 +129,8 @@ class GroundedInspectionRun:
         self._budget = AutonomyRunBudget(policy.settings)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
         self._discover_module = discover_module
-        planner = _ModuleDiscoveryPlanner() if discover_module else Planner(self._model)
+        self._planner = Planner(self._model)
+        planner = _ModuleDiscoveryPlanner() if discover_module else self._planner
         self._orchestrator = Orchestrator(planner, max_proposals=1)
         self._actions = ActionService(self._orchestrator)
         self._executor = TrustedReadOnlyExecutor(
@@ -146,6 +147,8 @@ class GroundedInspectionRun:
         self, goal: str, *, project_name: str, root: tuple[str, ...], depth: int = 2,
         checkpoint_store: InspectionCheckpointStore | None = None,
         job_attempt_id: str | None = None,
+        resume_source: DiscoveryCheckpoint | None = None,
+        discovery_saved: Callable[[], None] | None = None,
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
@@ -169,18 +172,33 @@ class GroundedInspectionRun:
             )
 
         try:
-            proposal = self._orchestrator.propose(
-                goal, project_name=project_name,
-                project_context=(
-                    "This run supports inspection only. Start with a hierarchy inspection of "
-                    "the operator-selected scope. Later inspection steps use observed evidence. "
-                    "The hierarchy read discovers paths and classes. Script reads use the Studio "
-                    "Bridge, so they need no local file path or pasted source. If the goal delegates "
-                    "selection of an observed script, do not ask the operator to choose a script "
-                    "before discovery. Use open_questions for decisions that inspection cannot resolve. "
-                    f"Selected scope as JSON data: {json.dumps(root)}"
-                ),
-            )
+            if resume_source is not None and not self._discover_module:
+                snapshot = resume_source.model_budget
+                if resume_source.model_plan_json is None or snapshot is None or (
+                    type(snapshot.calls) is not int or snapshot.calls < 1
+                    or type(snapshot.output_tokens_reserved) is not int
+                    or snapshot.output_tokens_reserved != snapshot.calls * self._model.output_tokens_per_call
+                    or snapshot.output_token_limit != self._model.total_output_tokens
+                    or snapshot.output_tokens_reserved > snapshot.output_token_limit
+                ):
+                    return result("blocked", "resume_plan_unavailable")
+                restored = self._planner.parse_plan(resume_source.model_plan_json)
+                self._model.calls = snapshot.calls
+                self._model.reserved = snapshot.output_tokens_reserved
+                proposal = self._orchestrator.register_plan(restored, project_name=project_name)
+            else:
+                proposal = self._orchestrator.propose(
+                    goal, project_name=project_name,
+                    project_context=(
+                        "This run supports inspection only. Start with a hierarchy inspection of "
+                        "the operator-selected scope. Later inspection steps use observed evidence. "
+                        "The hierarchy read discovers paths and classes. Script reads use the Studio "
+                        "Bridge, so they need no local file path or pasted source. If the goal delegates "
+                        "selection of an observed script, do not ask the operator to choose a script "
+                        "before discovery. Use open_questions for decisions that inspection cannot resolve. "
+                        f"Selected scope as JSON data: {json.dumps(root)}"
+                    ),
+                )
         except ModelOutputBudgetError:
             return result("budget_exhausted", "model_output_budget_exhausted")
         except AutonomyBudgetError:
@@ -188,6 +206,8 @@ class GroundedInspectionRun:
         except RunModelError as exc:
             return result("blocked", "planning_failed", planning_failure=exc.failure)
         except PlannerValidationError:
+            if resume_source is not None:
+                return result("blocked", "resume_plan_unavailable")
             return result("blocked", "planning_failed", planning_failure="invalid_plan")
         except (OrchestrationError, ValueError):
             return result("blocked", "planning_failed", planning_failure="planning_rejected")
@@ -241,7 +261,7 @@ class GroundedInspectionRun:
                 prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
                 model_budget=self._model.snapshot(),
                 checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
-                job_attempt_id=job_attempt_id,
+                job_attempt_id=job_attempt_id, resume_source=resume_source, discovery_saved=discovery_saved,
             )
         finally:
             self._model.on_reserve = None

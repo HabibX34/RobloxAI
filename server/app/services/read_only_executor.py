@@ -10,7 +10,7 @@
 from __future__ import annotations
 # Allow type names in annotations without eagerly evaluating all imports.
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 # Frozen records preserve exact execution receipts and prerequisite claims.
 
 from datetime import datetime, timezone
@@ -48,7 +48,7 @@ from app.services.autonomy_policy import (
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
 from app.storage.inspection_checkpoint_store import (
-    InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
 )
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
@@ -327,6 +327,8 @@ class TrustedReadOnlyExecutor:
         model_budget: ModelBudgetCheckpoint | None = None,
         checkpoint_started: Callable[[str], None] | None = None,
         job_attempt_id: str | None = None,
+        resume_source: DiscoveryCheckpoint | None = None,
+        discovery_saved: Callable[[], None] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -342,6 +344,8 @@ class TrustedReadOnlyExecutor:
 
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
+        if (resume_source is not None or discovery_saved is not None) and job_attempt_id is None:
+            raise ValueError("Resume checkpoints require a durable inspection run.")
         with self._lock:
             completed: list[ReadStepCompletion] = []
             step_id: str | None = None
@@ -378,6 +382,16 @@ class TrustedReadOnlyExecutor:
                         checkpoint_started(run_id)
                 if proposal.plan.open_questions:
                     return result("blocked", "open_questions")
+
+                model_plan_json = None
+                if (job_attempt_id is not None and not require_module_script and model_budget is not None
+                        and len(proposal.plan.steps) >= 2
+                        and all(step.kind == "inspect" for step in proposal.plan.steps)):
+                    model_plan_json = dumps(asdict(proposal.plan), ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+                track_discovery = job_attempt_id is not None and (require_module_script or model_plan_json is not None)
+                if ((discovery_saved is not None or resume_source is not None) and not track_discovery
+                        or resume_source is not None and model_plan_json != resume_source.model_plan_json):
+                    return result("blocked", "resume_plan_unavailable")
 
                 # Orchestrator validates that every prerequisite appears earlier.
                 for step in proposal.plan.steps:
@@ -422,12 +436,43 @@ class TrustedReadOnlyExecutor:
                             return result("blocked", "evidence_changed")
                     if self._manifest(proposal_id, step_id)[0] != manifest:
                         return result("blocked", "drafts_changed")
+                    discovery_sha256 = None
+                    if track_discovery and step_id == "S1":
+                        if len(rows) == 1:
+                            batch_id, action, _, _ = rows[0]
+                            receipt = self._records[(batch_id, action.id)].receipt
+                            if receipt and receipt.hierarchy and not receipt.hierarchy.truncated:
+                                hierarchy = receipt.hierarchy
+                                snapshot = {
+                                    "version": 1,
+                                    "root": hierarchy.root,
+                                    "depth": receipt.request.max_depth,
+                                    "nodes": sorted(
+                                        (node.path, node.class_name, node.child_count)
+                                        for node in hierarchy.nodes
+                                    ),
+                                }
+                                canonical = dumps(snapshot, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+                                discovery_sha256 = sha256(canonical.encode("ascii")).hexdigest()
+                        if discovery_sha256 is None and (resume_source is not None or discovery_saved is not None):
+                            return result("blocked", "resume_evidence_unavailable")
+                        if resume_source is not None and discovery_sha256 != resume_source.hierarchy_sha256:
+                            return result("blocked", "resume_evidence_changed")
+
                     completion = self.complete_inspect_step(proposal_id, step_id)
                     if completion.manifest_fingerprint != manifest:
                         return result("blocked", "drafts_changed")
                     if checkpoint_store is not None and run_id is not None:
-                        checkpoint_store.save_step(run_id, completion)
+                        if discovery_sha256 is None:
+                            checkpoint_store.save_step(run_id, completion)
+                        else:
+                            checkpoint_store.save_step(
+                                run_id, completion, discovery_sha256=discovery_sha256, resume_source=resume_source,
+                                model_plan_json=model_plan_json,
+                            )
                     completed.append(completion)
+                    if discovery_sha256 is not None and discovery_saved is not None:
+                        discovery_saved()
                 self._budget._check_live()
                 step_id = None
                 return result("completed")

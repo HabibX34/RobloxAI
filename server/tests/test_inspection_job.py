@@ -73,6 +73,11 @@ with owner.claim(sys.argv[2]) as attempt:
             with owner.claim(mismatch, restart_job=job_id):
                 pytest.fail("A stale configuration was accepted")
 
+    with pytest.raises(InspectionCheckpointError, match="requires a saved S1"):
+        with owner.claim(fingerprint, resume_job=job_id):
+            pytest.fail("A legacy S1 without a hierarchy fingerprint was accepted")
+    assert len(owner.store.get_job(job_id)["attempts"]) == 1
+
     with owner.claim(fingerprint, restart_job=job_id) as restarted:
         state = owner.store.get_job(job_id)
         old, new = state["attempts"]

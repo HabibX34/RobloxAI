@@ -36,11 +36,17 @@ def main() -> int:
     jobs = parser.add_mutually_exclusive_group()
     jobs.add_argument("--durable-job", action="store_true", help="Create an exclusively owned read-only job")
     jobs.add_argument("--restart-job", metavar="JOB_ID", help="Restart an interrupted job from fresh evidence")
+    jobs.add_argument("--resume-job", metavar="JOB_ID", help="Resume after revalidating a saved S1 checkpoint")
+    parser.add_argument("--pause-after-s1", "--pause-after-discovery", action="store_true",
+                        help="Wait for operator input after saving S1 of a new durable read-only job")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
-    if (args.durable_job or args.restart_job is not None) and not args.checkpoint_db:
+    durable = args.durable_job or args.restart_job is not None or args.resume_job is not None
+    if durable and not args.checkpoint_db:
         parser.error("durable jobs require --checkpoint-db")
+    if args.pause_after_s1 and not args.durable_job:
+        parser.error("--pause-after-s1 requires --durable-job")
     if not 1 <= args.tokens_per_call <= args.output_tokens <= 65536:
         parser.error("expected positive model token limits, per call <= total <= 65536")
 
@@ -72,8 +78,11 @@ def main() -> int:
             except InspectionCheckpointError:
                 print("Attempt status could not be finalized. Inspect job history before retrying.")
 
+    def pause_after_s1() -> None:
+        input("S1 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
+
     try:
-        if args.durable_job or args.restart_job is not None:
+        if durable:
             owner = InspectionJobOwner(args.checkpoint_db)
             store = owner.store
             fingerprint = inspection_intent_fingerprint(
@@ -85,7 +94,10 @@ def main() -> int:
                     "output_budget": args.output_tokens,
                 },
             )
-            attempt = cleanup.enter_context(owner.claim(fingerprint, restart_job=args.restart_job))
+            attempt = cleanup.enter_context(owner.claim(
+                fingerprint, restart_job=args.restart_job, resume_job=args.resume_job,
+                model_planned_resume=not args.discover_module,
+            ))
             print("Inspection job ID:", attempt.job_id, flush=True)
             print("Inspection attempt ID:", attempt.attempt_id, flush=True)
         bridge = StudioBridge()
@@ -106,6 +118,8 @@ def main() -> int:
         result = run.run(
             goal, project_name=args.project, root=root, depth=args.depth,
             checkpoint_store=store, job_attempt_id=attempt.attempt_id if attempt else None,
+            resume_source=attempt.resume_source if attempt else None,
+            discovery_saved=pause_after_s1 if args.pause_after_s1 else None,
         )
         inspection = result.inspection
         if attempt is not None and store is not None:

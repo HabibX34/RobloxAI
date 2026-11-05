@@ -281,8 +281,12 @@ class Orchestrator:
             history=history,
         )
 
-        # Do not store anything unless validation succeeded.
-        # Even a custom/fake planner must return an acceptable plan.
+        return self.register_plan(plan, project_name=project_name)
+
+    def register_plan(self, plan: DevelopmentPlan, *, project_name: str | None = None) -> PlanProposal:
+        """Register an unapproved plan under a new process-local identity."""
+        if len(self._proposals) >= self.max_proposals:
+            raise OrchestrationError("Proposal limit reached; discard a proposal before creating another")
         plan = _check_validated_plan(plan)
 
         # Capture the selected project label without changing it.

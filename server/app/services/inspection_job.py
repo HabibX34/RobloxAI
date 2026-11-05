@@ -17,7 +17,9 @@ from uuid import UUID, uuid4
 
 from app.services.autonomy_policy import AutonomyPolicy, PolicyRequest
 from app.services.write_target_lock import StudioTargetLock
-from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
+from app.storage.inspection_checkpoint_store import (
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore,
+)
 from app.tools import studio_contract as contract
 
 
@@ -52,6 +54,7 @@ def inspection_intent_fingerprint(
 class OwnedInspectionAttempt:
     job_id: str
     attempt_id: str
+    resume_source: DiscoveryCheckpoint | None = None
 
 
 class InspectionJobOwner:
@@ -65,16 +68,22 @@ class InspectionJobOwner:
         self.store = InspectionCheckpointStore(self.path)
 
     @contextmanager
-    def claim(self, fingerprint: str, *, restart_job: str | None = None):
+    def claim(
+        self, fingerprint: str, *, restart_job: str | None = None, resume_job: str | None = None,
+        model_planned_resume: bool = False,
+    ):
+        if restart_job is not None and resume_job is not None:
+            raise InspectionCheckpointError("Choose restart or resume.")
+        existing_job = resume_job if resume_job is not None else restart_job
         try:
-            job_id = UUID(restart_job) if restart_job is not None else uuid4()
+            job_id = UUID(existing_job) if existing_job is not None else uuid4()
         except (TypeError, ValueError, AttributeError) as exc:
             raise InspectionCheckpointError("Invalid inspection job UUID.") from exc
         if self.path.exists():
             info = self.path.stat()
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 raise InspectionCheckpointError("A durable job requires a regular, unlinked checkpoint file.")
-        elif restart_job is not None:
+        elif existing_job is not None:
             raise InspectionCheckpointError("Restart requires the original checkpoint database.")
 
         # Reuse the OS lock implementation with a separate namespace. The
@@ -85,5 +94,8 @@ class InspectionJobOwner:
             target=("ServerStorage", f"Job_{job_id.hex}"),
         )
         with lock:
-            attempt_id = self.store.open_job_attempt(str(job_id), fingerprint, restart=restart_job is not None)
-            yield OwnedInspectionAttempt(str(job_id), attempt_id)
+            attempt_id, source = self.store.open_job_attempt(
+                str(job_id), fingerprint, restart=restart_job is not None, resume=resume_job is not None,
+                model_planned_resume=model_planned_resume,
+            )
+            yield OwnedInspectionAttempt(str(job_id), attempt_id, source)
