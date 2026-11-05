@@ -1,6 +1,7 @@
 
 # -----------------============================-----------------
 # File: ollama_provider.py
+# version: 0.2v
 # Description: Communicates with Ollama's local HTTP API to check
 #              availability and generate model responses.
 # -----------------============================-----------------
@@ -9,6 +10,7 @@ from __future__ import annotations
 # Postpones evaluation of type annotations.
 # This supports annotations such as str | None and forward references.
 
+from enum import Enum
 from typing import Any
 # Used for dictionaries whose values can have different data types.
 
@@ -20,12 +22,22 @@ import requests
 # Custom provider error
 # ============================================================
 
-class OllamaProviderError(RuntimeError):
-    """Raised when communication with Ollama fails."""
+class OllamaFailureCode(str, Enum):
+    TIMEOUT = "ollama_timeout"
+    TRANSPORT = "ollama_transport_error"
+    HTTP = "ollama_http_error"
+    INVALID_RESPONSE = "ollama_invalid_response"
+    API_ERROR = "ollama_api_error"
+    EMPTY_OUTPUT = "ollama_empty_output"
+    OUTPUT_LIMIT = "ollama_output_limit"
 
-    # Provides a specific error type for failures involving Ollama.
-    # Other parts of RobloxAI can catch this exception separately
-    # from unrelated Python errors.
+
+class OllamaProviderError(RuntimeError):
+    """Carry a stable category separately from the provider's error text."""
+
+    def __init__(self, message: str, *, code: OllamaFailureCode | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 # ============================================================
@@ -152,59 +164,49 @@ class OllamaProvider:
             # Raise an exception for unsuccessful HTTP status codes.
             response.raise_for_status()
 
-            # Parse the response body from JSON into Python objects.
-            data = response.json()
-
-        # Handle requests that exceed the configured timeout.
         except requests.Timeout as exc:
             raise OllamaProviderError(
-                f"Ollama timed out after "
-                f"{self.timeout_seconds} seconds."
+                f"Ollama timed out after {self.timeout_seconds} seconds.",
+                code=OllamaFailureCode.TIMEOUT,
             ) from exc
-
-        # Handle other HTTP communication failures, including
-        # connection failures and unsuccessful HTTP status codes.
+        except requests.HTTPError as exc:
+            raise OllamaProviderError(
+                f"Could not communicate with Ollama: {exc}", code=OllamaFailureCode.HTTP,
+            ) from exc
         except requests.RequestException as exc:
             raise OllamaProviderError(
-                f"Could not communicate with Ollama: {exc}"
+                f"Could not communicate with Ollama: {exc}", code=OllamaFailureCode.TRANSPORT,
             ) from exc
 
-        # Handle invalid JSON or other ValueError failures
-        # raised in the try block.
+        # requests also classifies its JSON decoder error as a transport
+        # exception. Keep envelope parsing outside the transport handler.
+        try:
+            data = response.json()
         except ValueError as exc:
             raise OllamaProviderError(
-                "Ollama returned invalid JSON."
+                "Ollama returned invalid JSON.", code=OllamaFailureCode.INVALID_RESPONSE,
             ) from exc
 
-        # Ensure that the parsed response is a dictionary.
         if not isinstance(data, dict):
             raise OllamaProviderError(
-                "Ollama returned an unexpected response format."
+                "Ollama returned an unexpected response format.", code=OllamaFailureCode.INVALID_RESPONSE,
             )
-
-        # Ollama can report a model or request error in its JSON body.
         if "error" in data:
-            raise OllamaProviderError(str(data["error"]))
+            raise OllamaProviderError(str(data["error"]), code=OllamaFailureCode.API_ERROR)
 
-        # Extract the generated text from the response.
-        result = data.get("response")
-
-        # Ensure that the response is a non-empty string.
-        if not isinstance(result, str) or not result.strip():
-            raise OllamaProviderError(
-                "Ollama returned an empty or invalid response."
-            )
-
-        # Read the reason Ollama reports for ending generation.
-        done_reason = data.get("done_reason")
-
-        # Detect responses that stopped because the generation
-        # token limit was reached.
-        if done_reason == "length":
+        # A model can exhaust the cap before producing visible text. Check
+        # the stop reason before interpreting a blank response.
+        if data.get("done_reason") == "length":
             raise OllamaProviderError(
                 "The response reached the generation-token limit "
                 "and may be incomplete. Try a larger num_predict "
-                "value or a shorter request."
+                "value or a shorter request.",
+                code=OllamaFailureCode.OUTPUT_LIMIT,
+            )
+        result = data.get("response")
+        if not isinstance(result, str) or not result.strip():
+            raise OllamaProviderError(
+                "Ollama returned an empty or invalid response.", code=OllamaFailureCode.EMPTY_OUTPUT,
             )
 
         # Return the generated text to the calling application.

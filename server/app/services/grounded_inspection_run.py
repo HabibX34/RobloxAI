@@ -12,7 +12,8 @@ from threading import Lock
 from typing import Callable, Protocol
 
 from app.assistant.orchestrator import OrchestrationError, Orchestrator, PlanProposal
-from app.assistant.planner import DevelopmentPlan, Planner, PlanStep
+from app.assistant.planner import DevelopmentPlan, Planner, PlannerValidationError, PlanStep
+from app.llm.ollama_provider import OllamaFailureCode, OllamaProviderError
 from app.services.action_service import ActionService
 from app.services.autonomy_policy import (
     AutonomyBudgetError, AutonomyPolicy, AutonomyRunBudget, ModelOutputBudgetError,
@@ -21,7 +22,9 @@ from app.services.grounded_action_service import GroundedActionService, Grounded
 from app.services.read_only_executor import (
     InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
 )
-from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+from app.storage.inspection_checkpoint_store import (
+    InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+)
 from app.tools import studio_contract as contract
 from app.tools.studio_inspection import StudioInspector
 
@@ -32,7 +35,12 @@ class ModelSession(Protocol):
 
 
 class RunModelError(RuntimeError):
-    """The configured model provider could not return a usable response."""
+    """Report a stable failure code without returning provider text."""
+
+    def __init__(self, cause: Exception) -> None:
+        super().__init__("Local model generation failed.")
+        code = cause.code if isinstance(cause, OllamaProviderError) else None
+        self.failure = code.value if isinstance(code, OllamaFailureCode) else "model_generation_error"
 
 
 class _BudgetedModel:
@@ -47,16 +55,24 @@ class _BudgetedModel:
         self.output_tokens_per_call = output_tokens_per_call
         self.calls = 0
         self.reserved = 0
+        self.on_reserve: Callable[[ModelBudgetCheckpoint], None] | None = None
+
+    def snapshot(self) -> ModelBudgetCheckpoint:
+        return ModelBudgetCheckpoint(self.calls, self.reserved, self.total_output_tokens)
 
     def generate(self, prompt: str, system: str | None = None) -> str:
-        remaining = self.budget.remaining_seconds()
+        self.budget.remaining_seconds()
         limit = self.output_tokens_per_call
         if self.reserved + limit > self.total_output_tokens:
             raise ModelOutputBudgetError("Model output token allocation exhausted.")
         # Reserve before dispatch. A timeout or failed response does not
         # refund tokens because the provider may already have generated them.
-        self.reserved += limit
-        self.calls += 1
+        allocation = ModelBudgetCheckpoint(self.calls + 1, self.reserved + limit, self.total_output_tokens)
+        if self.on_reserve is not None:
+            self.on_reserve(allocation)
+        self.calls = allocation.calls
+        self.reserved = allocation.output_tokens_reserved
+        remaining = self.budget.remaining_seconds()
         try:
             model = self.make_model(limit, remaining)
             try:
@@ -65,7 +81,7 @@ class _BudgetedModel:
                 model.close()
         except Exception as exc:
             self.budget.remaining_seconds()
-            raise RunModelError("Local model generation failed.") from exc
+            raise RunModelError(exc) from exc
         # Cancellation or expiry invalidates even a well-formed late reply.
         self.budget.remaining_seconds()
         return result
@@ -79,6 +95,7 @@ class GroundedRunResult:
     inspection: InspectionRunResult | None
     model_calls: int
     model_output_tokens_reserved: int
+    planning_failure: str | None = None
 
 
 class _ModuleDiscoveryPlanner:
@@ -142,9 +159,10 @@ class GroundedInspectionRun:
             self._started = True
         proposal = None
 
-        def result(status, reason=None, inspection=None):
+        def result(status, reason=None, inspection=None, *, planning_failure=None):
             return GroundedRunResult(
                 status, reason, proposal, inspection, self._model.calls, self._model.reserved,
+                planning_failure,
             )
 
         try:
@@ -164,8 +182,12 @@ class GroundedInspectionRun:
             return result("budget_exhausted", "model_output_budget_exhausted")
         except AutonomyBudgetError:
             return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
-        except (OrchestrationError, RunModelError, ValueError):
-            return result("blocked", "planning_failed")
+        except RunModelError as exc:
+            return result("blocked", "planning_failed", planning_failure=exc.failure)
+        except PlannerValidationError:
+            return result("blocked", "planning_failed", planning_failure="invalid_plan")
+        except (OrchestrationError, ValueError):
+            return result("blocked", "planning_failed", planning_failure="planning_rejected")
 
         def register_read(step_id: str, kind: str, target: tuple[str, ...], parameters: dict) -> None:
             assert proposal is not None
@@ -200,12 +222,23 @@ class GroundedInspectionRun:
                 # The drafting service wraps model errors. Preserve budget
                 # and cancellation outcomes at the outer run boundary.
                 cause = exc.__cause__
-                if isinstance(cause, AutonomyBudgetError):
+                if isinstance(cause, (AutonomyBudgetError, InspectionCheckpointError)):
                     raise cause
                 raise InspectionDraftError("Grounded draft refused.") from exc
 
-        inspection = self._executor.run_inspection_plan(
-            proposal.proposal_id, checkpoint_store=checkpoint_store,
-            prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
-        )
+        def bind_model_checkpoint(run_id: str) -> None:
+            # The initial planning allocation was saved with the validated
+            # plan. Persist later allocations before contacting the provider.
+            assert checkpoint_store is not None
+            self._model.on_reserve = lambda budget: checkpoint_store.reserve_model_output(run_id, budget)
+
+        try:
+            inspection = self._executor.run_inspection_plan(
+                proposal.proposal_id, checkpoint_store=checkpoint_store,
+                prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
+                model_budget=self._model.snapshot(),
+                checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
+            )
+        finally:
+            self._model.on_reserve = None
         return result(inspection.status, inspection.reason, inspection)

@@ -47,7 +47,9 @@ from app.services.autonomy_policy import (
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
-from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
+from app.storage.inspection_checkpoint_store import (
+    InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+)
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
 
@@ -322,6 +324,8 @@ class TrustedReadOnlyExecutor:
         prepare_step: Callable[[str], None] | None = None,
         read_scope: tuple[str, ...] | None = None,
         require_module_script: bool = False,
+        model_budget: ModelBudgetCheckpoint | None = None,
+        checkpoint_started: Callable[[str], None] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -362,7 +366,12 @@ class TrustedReadOnlyExecutor:
                 self._budget._check_live()
                 proposal = self._orchestrator.get_proposal(proposal_id)
                 if checkpoint_store is not None:
-                    run_id = checkpoint_store.begin(proposal_id, proposal_fingerprint(proposal))
+                    run_id = checkpoint_store.begin(
+                        proposal_id, proposal_fingerprint(proposal),
+                        open_questions=proposal.plan.open_questions, model_budget=model_budget,
+                    )
+                    if checkpoint_started is not None:
+                        checkpoint_started(run_id)
                 if proposal.plan.open_questions:
                     return result("blocked", "open_questions")
 
@@ -389,7 +398,11 @@ class TrustedReadOnlyExecutor:
                         record = self._records.get((batch_id, action.id))
                         if record is None:
                             remaining = self._budget.settings.max_run_seconds - elapsed
-                            record = self.execute(batch_id, action.id, timeout=min(timeout, remaining))
+                            record = self.execute(
+                                batch_id, action.id, timeout=min(timeout, remaining),
+                                checkpoint=(checkpoint_store, run_id)
+                                if checkpoint_store is not None and run_id is not None else None,
+                            )
                             self._budget._check_live()
                         if not record.success:
                             # Report only the validated protocol code or the
@@ -466,7 +479,10 @@ class TrustedReadOnlyExecutor:
             raise ReadExecutionError("Trusted clock must return a timezone-aware datetime")
         return now
 
-    def execute(self, batch_id: str, action_id: str, *, timeout: float = 15.0) -> ReadExecutionRecord:
+    def execute(
+        self, batch_id: str, action_id: str, *, timeout: float = 15.0,
+        checkpoint: tuple[InspectionCheckpointStore, str] | None = None,
+    ) -> ReadExecutionRecord:
         """Dispatch one exact draft READ to StudioInspector after all guards.
 
         Requests are serialized here. The bridge itself can deliver only
@@ -497,9 +513,15 @@ class TrustedReadOnlyExecutor:
                 operation=action.kind, project_name=proposal.project_name,
                 target=action.target, actions_in_batch=len(batch.actions),
             ))
+            checked_at = self._checked_clock()
+            if checkpoint is not None:
+                # This is a policy observation, not a dispatch receipt.
+                # Commit it even for a denial, and stop if the journal fails.
+                store, run_id = checkpoint
+                store.record_read_decision(run_id, batch, action_id, decision, checked_at)
+                timeout = min(timeout, self._budget.remaining_seconds())
             if decision.outcome != "unattended" or decision.policy_fingerprint != self._policy_fingerprint:
                 raise ReadExecutionError("Current trusted policy does not allow an unattended read")
-            self._checked_clock()
             self._budget.reserve_actions(1)
 
             # No outbound request can be sent until every guard above passes.

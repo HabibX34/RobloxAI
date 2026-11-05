@@ -20,6 +20,7 @@ import requests
 from app.llm.ollama_provider import (
     OllamaProvider,
     OllamaProviderError,
+    OllamaFailureCode,
 )
 
 
@@ -154,8 +155,9 @@ def test_connection_error_is_handled(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="Could not communicate with Ollama",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.TRANSPORT
 
 
 # Test that a request timeout is handled and reported clearly.
@@ -168,8 +170,9 @@ def test_timeout_is_handled(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="timed out after 30 seconds",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.TIMEOUT
 
 
 # Test handling of a response whose JSON cannot be decoded.
@@ -177,7 +180,7 @@ def test_invalid_json_is_handled(provider, monkeypatch):
     response = mock_response({})
 
     # Make response.json() raise an exception when called.
-    response.json.side_effect = ValueError("Invalid JSON")
+    response.json.side_effect = requests.exceptions.JSONDecodeError("Invalid JSON", "<html>", 0)
 
     mock_post = Mock(return_value=response)
     monkeypatch.setattr(provider.session, "post", mock_post)
@@ -185,8 +188,9 @@ def test_invalid_json_is_handled(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="Ollama returned invalid JSON",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.INVALID_RESPONSE
 
 
 # Test rejection of a response with the wrong overall data type.
@@ -203,8 +207,9 @@ def test_unexpected_response_format_is_rejected(
     with pytest.raises(
         OllamaProviderError,
         match="unexpected response format",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.INVALID_RESPONSE
 
 
 # Test that a blank generated response is not accepted as a valid
@@ -221,8 +226,9 @@ def test_empty_response_is_rejected(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="empty or invalid response",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.EMPTY_OUTPUT
 
 
 # Test that generation stopped because of the token limit is treated
@@ -239,8 +245,9 @@ def test_truncated_response_is_rejected(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="generation-token limit",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.OUTPUT_LIMIT
 
 
 # Test handling of an Ollama API error returned inside valid JSON.
@@ -256,5 +263,25 @@ def test_ollama_api_error_is_handled(provider, monkeypatch):
     with pytest.raises(
         OllamaProviderError,
         match="Model not found",
-    ):
+    ) as error:
         provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.API_ERROR
+
+
+
+def test_output_limit_takes_priority_over_empty_text(provider, monkeypatch):
+    response = mock_response({"response": "", "done_reason": "length"})
+    monkeypatch.setattr(provider.session, "post", Mock(return_value=response))
+    with pytest.raises(OllamaProviderError) as error:
+        provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.OUTPUT_LIMIT
+
+
+def test_http_rejection_has_distinct_failure_code(provider, monkeypatch):
+    response = mock_response({})
+    response.raise_for_status.side_effect = requests.HTTPError("private endpoint error")
+    monkeypatch.setattr(provider.session, "post", Mock(return_value=response))
+    with pytest.raises(OllamaProviderError) as error:
+        provider.generate("Hello")
+    assert error.value.code is OllamaFailureCode.HTTP
+    response.json.assert_not_called()

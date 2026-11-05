@@ -100,3 +100,54 @@ rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root Server
 Pair the existing Studio Bridge and press Enter. The preset runs two bounded Studio reads. It inspects the hierarchy, then reads the first observed ModuleScript in lexical path order. This preset uses a fixed plan and makes zero model calls. If no eligible module is visible at the selected depth, it reports `no_module_observed` and saves S1. If the reply reports a different script class after discovery, it reports `observed_module_changed` and leaves S2 incomplete.
 
 Use `--goal` in place of `--discover-module` to test the Ollama-planned path. Its planning context now explains what the hierarchy read can resolve. A model plan with unresolved questions still stops before dispatch. For a goal that delegates the choice, say that any ModuleScript found within the selected subtree is acceptable.
+
+### Step 20 job metadata and schema migration
+
+The checkpoint reader supports schema versions 1 and 2. It opens history read-only. The first new checkpoint write upgrades an existing v1 database in one SQLite transaction and preserves previous runs and step records. Older records show `job_state: null` and an empty `read_decisions` list.
+
+New grounded runs save reserved model output tokens, the output limit, the reservation count, and bounded open questions. The initial planning allocation is recorded when the validated plan receives a run ID. Later reservations commit before a model request. A planning failure before validation remains outside checkpoint history. The reservation counts describe budget held, which can include a failed or interrupted request.
+
+Policy decision records identify the checked operation, outcome, risk, and policy and action fingerprints. They are saved before Studio dispatch. A stored decision can precede an interrupted or refused read, so use `historical_steps` for completed evidence. Question text is retained in the local checkpoint database. It remains untrusted historical text. The checkpoint contains no prompt body, script source, pairing token, or target path field. Restoring active decisions and resuming jobs remain open.
+
+To validate an upgrade, use a copy of the existing v1 database while the demo is closed. Run from `server` with `$db` set to the original checkpoint path.
+
+```powershell
+$validationDb = Join-Path (Split-Path -Parent $db) ("checkpoints-validation-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath "$db" -Destination "$validationDb"
+rpy .\try_read_only_executor.py --checkpoint-db "$validationDb" --checkpoint-schema 2
+rpy .\try_read_only_executor.py --checkpoint-db "$validationDb" --list-runs
+```
+
+Then repeat the known Ollama-planned test against the copy.
+
+```powershell
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --goal "Plan exactly two read-only inspection steps. First inspect ServerScriptService. Then read any ModuleScript found by the first step through the Studio Bridge. Any observed ModuleScript is acceptable." --checkpoint-db "$validationDb"
+$runId = Read-Host "Paste the UUID printed by the new run"
+rpy .\try_read_only_executor.py --checkpoint-db "$validationDb" --show-run "$runId"
+```
+
+A successful two-read run should show both historical steps, two model reservations under `job_state`, and two read decisions. At the default cap, two model calls reserve 4,096 output tokens. Existing history should still be visible. An explicit downgrade to schema 1 is available for databases whose v2 tables are empty. The command refuses a downgrade when it would discard job metadata or decision records.
+
+### Diagnose a native planning failure
+
+A Windows v2 migration test preserved the copied database's earlier history. Two live Ollama attempts then stopped with `planning_failed` before a plan or run ID existed. Those attempts did not reach Studio reads or create new checkpoint rows. The prior CLI output was insufficient to identify the planning cause.
+
+The follow-up adds a `planning_failure` code alongside the existing stop reason. It distinguishes provider transport, timeout, HTTP, API, invalid envelope, empty output, output cap, and invalid plan. The grounded demo prints the code without printing raw provider errors, prompts, or generated plans.
+
+From `server`, repeat the original run on the migrated copy:
+
+```powershell
+rpy -m pytest -q tests/test_ollama_provider.py tests/test_planner.py tests/test_read_only_executor_http.py tests/test_inspection_checkpoint_store.py
+rpy -m pytest -q
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --goal "Plan exactly two read-only inspection steps. First inspect ServerScriptService. Then read any ModuleScript found by the first step through the Studio Bridge. Any observed ModuleScript is acceptable." --checkpoint-db "$validationDb"
+```
+
+If it reports `ollama_output_limit`, try the same command with `--tokens-per-call 4096 --output-tokens 8192`. If it reports `invalid_plan`, the provider returned text that the planner rejected. Connection, HTTP, and timeout codes point to the configured local Ollama endpoint or model service. Keep the code from the failing run when reporting it.
+
+Use the preset to validate Studio dispatch and v2 policy records independently of model planning:
+
+```powershell
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --discover-module --checkpoint-db "$validationDb"
+```
+
+A successful preset run should have two completed steps and two persisted read decisions. It should have zero model reservations. A successful Ollama run exercises both the decision records and model budget persistence.

@@ -73,6 +73,7 @@ def main() -> int:
         print(json.dumps({
             "inspection_status": result.status,
             "reason": result.reason,
+            "planning_failure": result.planning_failure,
             "model_calls": result.model_calls,
             "model_output_tokens_reserved": result.model_output_tokens_reserved,
             "planned_steps": [

@@ -253,18 +253,24 @@ def test_inspection_run_dispatches_both_steps_through_existing_loopback(local_br
 
 @pytest.mark.parametrize("mode", [
     "complete", "scope", "budget", "cancel", "question", "implement",
-    "discover", "no_module", "module_class_changed",
+    "discover", "no_module", "module_class_changed", "model_checkpoint_failure", "decision_checkpoint_failure",
 ])
-def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode):
+def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, monkeypatch, mode):
     from concurrent.futures import ThreadPoolExecutor
     from app.services.grounded_inspection_run import GroundedInspectionRun
-    from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
 
     core, server = local_bridge
     code, paired = pair(server)
     assert code == 200
     session = paired["session_id"]
     store = InspectionCheckpointStore(tmp_path / "run.sqlite3")
+    if mode in {"model_checkpoint_failure", "decision_checkpoint_failure"}:
+        def refuse(*_):
+            raise InspectionCheckpointError("Simulated checkpoint commit failure.")
+        method = "reserve_model_output" if mode == "model_checkpoint_failure" else "record_read_decision"
+        monkeypatch.setattr(store, method, refuse)
+
     model_calls = []
     closed = []
     discover = mode in {"discover", "no_module", "module_class_changed"}
@@ -287,6 +293,11 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
                          "kind": "implement" if mode == "implement" else "inspect", "depends_on": ["S1"]},
                     ],
                 })
+            # The second allocation must already be durable at the provider boundary.
+            live = store.get(store.recent()[0]["run_id"])
+            assert live["status"] == "unfinished"
+            assert live["job_state"]["model_calls"] == 2
+            assert live["job_state"]["model_output_tokens_reserved"] == 1024
             if mode == "cancel":
                 controller.cancel()
             data = json.loads(prompt.split("\n", 1)[1])
@@ -336,6 +347,9 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
                 continue
             assert packet["type"] == "request"
             operations.append(packet["operation"])
+            live = store.get(store.recent()[0]["run_id"])
+            assert live["read_decisions"][-1]["operation"] == packet["operation"]
+            assert live["read_decisions"][-1]["outcome"] == "unattended"
             reply = answer(packet)
             if packet["operation"] == "studio.inspect_hierarchy":
                 assert packet["target"] == ["ServerScriptService"]
@@ -372,6 +386,8 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
         "discover": ("completed", None, ["S1", "S2"], 0),
         "no_module": ("blocked", "no_module_observed", ["S1"], 0),
         "module_class_changed": ("blocked", "observed_module_changed", ["S1"], 0),
+        "model_checkpoint_failure": ("blocked", "checkpoint_unavailable", ["S1"], 1),
+        "decision_checkpoint_failure": ("blocked", "checkpoint_unavailable", [], 1),
     }[mode]
     status, reason, steps, calls = expected
     assert (result.status, result.reason, result.model_calls) == (status, reason, calls)
@@ -382,8 +398,53 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, mode)
         "discover": ["studio.inspect_hierarchy", "studio.read_script"],
         "module_class_changed": ["studio.inspect_hierarchy", "studio.read_script"],
         "question": [],
+        "decision_checkpoint_failure": [],
     }.get(mode, ["studio.inspect_hierarchy"])
     saved = InspectionCheckpointStore(tmp_path / "run.sqlite3").get(result.inspection.run_id)
-    assert (saved["status"], saved["reason"]) == (status, reason)
+    stored_outcome = ("unfinished", None) if mode.endswith("checkpoint_failure") else (status, reason)
+    assert (saved["status"], saved["reason"]) == stored_outcome
     assert [row["step_id"] for row in saved["historical_steps"]] == steps
+    assert saved["job_state"]["model_calls"] == calls
+    assert saved["job_state"]["model_output_tokens_reserved"] == calls * 512
+    assert saved["job_state"]["open_questions"] == (["Which target?"] if mode == "question" else [])
+    assert [entry["operation"] for entry in saved["read_decisions"]] == operations
     assert "CheckpointTest" not in repr(saved)
+
+
+
+@pytest.mark.parametrize("mode,code", [
+    ("provider", "ollama_output_limit"), ("malformed_plan", "invalid_plan"),
+    ("uncategorized", "model_generation_error"),
+])
+def test_planning_diagnostics_do_not_create_checkpoint_or_leak_text(tmp_path, mode, code):
+    from app.llm.ollama_provider import OllamaFailureCode, OllamaProviderError
+    from app.services.grounded_inspection_run import GroundedInspectionRun
+    from app.storage.inspection_checkpoint_store import InspectionCheckpointStore
+
+    closed = []
+
+    class Model:
+        def generate(self, prompt, system=None):
+            if mode == "provider":
+                raise OllamaProviderError("private model output", code=OllamaFailureCode.OUTPUT_LIMIT)
+            if mode == "uncategorized":
+                raise RuntimeError("private model output")
+            return "private model output"
+
+        def close(self):
+            closed.append(True)
+
+    bridge = StudioBridge()
+    db = tmp_path / "new.sqlite3"
+    run = GroundedInspectionRun(
+        AutonomyPolicy(policy_from_config({})), StudioInspector(bridge), lambda *_: Model(),
+    )
+    result = run.run(
+        "Inspect hierarchy", project_name="Local", root=("ServerScriptService",),
+        checkpoint_store=InspectionCheckpointStore(db),
+    )
+    assert (result.status, result.reason, result.planning_failure) == ("blocked", "planning_failed", code)
+    assert result.inspection is None and result.model_calls == 1
+    assert closed == [True]
+    assert not db.exists()
+    assert "private model output" not in repr(result)
