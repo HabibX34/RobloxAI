@@ -151,3 +151,18 @@ rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root Server
 ```
 
 A successful preset run should have two completed steps and two persisted read decisions. It should have zero model reservations. A successful Ollama run exercises both the decision records and model budget persistence.
+
+### Windows acceptance of planning diagnostics
+
+On 2026-11-06, the developer validated [89568a3](https://github.com/HabibX34/RobloxAI/commit/89568a314943386e129d051555740ca7d92dd9d2) on Windows. The focused suite passed **76 tests** in 5.11 seconds. The full suite passed **4,280 tests** with 20 skips in 133.68 seconds.
+
+The Ollama-planned run completed S1 and S2 against the live Studio Bridge using the migrated database copy. It reported two model calls, 4,096 reserved model output tokens, three reserved Studio actions, and no planning or read failure. The CLI returned a run ID.
+
+To complete the v2 acceptance, reopen that run from a separate process:
+
+```powershell
+$runId = Read-Host "Paste the UUID printed by the completed run"
+rpy .\try_read_only_executor.py --checkpoint-db "$validationDb" --show-run "$runId"
+```
+
+Verify the completed status, both historical steps, the model counters in `job_state`, and the saved `read_decisions`. A live completion verifies execution. The separate readback verifies what persisted.
