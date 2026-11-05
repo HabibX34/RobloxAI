@@ -196,7 +196,9 @@ $jobArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", 
 rpy .\try_grounded_inspection_run.py @jobArgs --durable-job
 ```
 
-For the interruption test, use a newly created job. Copy its printed UUID and press Ctrl+C at the first pairing prompt, before pairing or pressing Enter. Run the restart command with that new job ID, pair with the new token, and press Enter.
+Use the same PowerShell window for the interruption and restart test. Create a new job, copy its printed UUID, then press Ctrl+C at the pairing prompt before pairing or pressing Enter. Wait for the PowerShell prompt to return. Run the restart command with the new job ID, pair with the new token, and press Enter.
+
+When using two windows, print `$jobDb` in the first window. Assign that exact database path in the second window and rebuild `$jobArgs` using the same project, root, and mode. Use `--show-job` in the second window to confirm it can find the same job before attempting restart. `Unknown inspection job` means the selected database lacks the ID. Once both windows can see the same job, a completed attempt should still be refused for restart.
 
 ```powershell
 $jobId = Read-Host "Paste the Inspection job ID"
