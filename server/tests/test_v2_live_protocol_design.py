@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5 NEXT V2 PROTOCOL DESIGN TESTS
 # File: server/tests/test_v2_live_protocol_design.py
-# Version: 0.1.1
+# Version: 0.1.2
 # Purpose: Reject confused frames, stale bindings, time extension and false closure.
 # Notes: Bounded parameter IDs keep large payloads out of Windows test env vars.
 # ============================================================================
@@ -215,8 +215,8 @@ def test_design_tools_have_no_network_process_or_file_effect(monkeypatch):
 
 
 def test_machine_contract_and_examples_match_reference():
-    contract = json.loads((ROOT/'docs/step18_5/v2_live_design/protocol_contract.json').read_text())
-    vectors = json.loads((ROOT/'docs/step18_5/v2_live_design/golden_frames.json').read_text())
+    contract = json.loads((ROOT/'docs/STEP18/18.5/v2_live_design/protocol_contract.json').read_text())
+    vectors = json.loads((ROOT/'docs/STEP18/18.5/v2_live_design/golden_frames.json').read_text())
     assert contract['frame_fields'] == {k:list(v) for k,v in design.FRAME_FIELDS.items()}
     assert contract['binding_fields'] == list(design.BINDING_FIELDS)
     assert contract['protocol'] == design.PROTOCOL
