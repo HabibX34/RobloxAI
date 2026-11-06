@@ -1,0 +1,49 @@
+# ROBLOXAI GitHub issue archive
+
+Captured on 6 November 2026 in Asia/Riyadh from [HabibX34/RobloxAI](https://github.com/HabibX34/RobloxAI).
+
+The archive includes **29 issues**, with **12 open**, **17 closed_issues** and **78 discussion comments**. Each issue has a detailed overview, source references, the original issue body and the captured discussion.
+
+Source and documentation links use the inspected [main commit `72141b4`](https://github.com/HabibX34/RobloxAI/commit/72141b4ddcc92c326d409b16c0b7e4808c253ef3). Issue status, bodies and comments reflect the GitHub issue snapshot. Validation results are attributed to their recorded runs.
+
+Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotted Step 18 milestones appear in the parent issue file. The `open/` and `closed_issues/` directories reflect the GitHub issue states.
+
+## Issue index
+
+| Step | Issue | GitHub state | Implementation status | Markdown file                                                                                                                              | Comments |
+| --- | --- | --- | --- |--------------------------------------------------------------------------------------------------------------------------------------------| ---: |
+| Roadmap | [#3](https://github.com/HabibX34/RobloxAI/issues/3) | Open | Roadmap | [RobloxAI implementation steps and autonomy policy](open_issues/Roadmap_issue-003.md)                                                      | 0 |
+| 1 | [#4](https://github.com/HabibX34/RobloxAI/issues/4) | Closed | Completed | [Context Manager v0.1](closed_issues/Step_01_issue-004_context-manager-v0-1.md)                                                            | 0 |
+| 2 | [#5](https://github.com/HabibX34/RobloxAI/issues/5) | Closed | Completed | [ChatService ↔ Context Manager integration](closed_issues/Step_02_issue-005_chatservice-context-manager-integration.md)                    | 0 |
+| 3 | [#6](https://github.com/HabibX34/RobloxAI/issues/6) | Closed | Completed | [Activate Context Manager in the CLI](closed_issues/Step_03_issue-006_activate-context-manager-in-the-cli.md)                              | 0 |
+| 4 | [#7](https://github.com/HabibX34/RobloxAI/issues/7) | Closed | Completed | [Planner v0.1 — validated JSON proposals](closed_issues/Step_04_issue-007_planner-v0-1-validated-json-proposals.md)                        | 0 |
+| 5 | [#8](https://github.com/HabibX34/RobloxAI/issues/8) | Closed | Completed | [Planner v0.2 — project-aware /plan CLI](closed_issues/Step_05_issue-008_planner-v0-2-project-aware-plan-cli.md)                           | 0 |
+| 6 | [#9](https://github.com/HabibX34/RobloxAI/issues/9) | Closed | Completed | [Orchestrator v0.1 — proposals and read-only reviews](closed_issues/Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md) | 0 |
+| 7 | [#10](https://github.com/HabibX34/RobloxAI/issues/10) | Closed | Completed | [Approval System v0.1 — explicit plan review](closed_issues/Step_07_issue-010_approval-system-v0-1-explicit-plan-review.md)                | 0 |
+| 8 | [#11](https://github.com/HabibX34/RobloxAI/issues/11) | Closed | Completed | [Orchestrator v0.2 — review lifecycle integration](closed_issues/Step_08_issue-011_orchestrator-v0-2-review-lifecycle-integration.md)      | 0 |
+| 9 | [#12](https://github.com/HabibX34/RobloxAI/issues/12) | Closed | Completed | [Trusted Action System v0.1 — validated drafts](closed_issues/Step_09_issue-012_trusted-action-system-v0-1-validated-drafts.md)            | 0 |
+| 10 | [#13](https://github.com/HabibX34/RobloxAI/issues/13) | Closed | Completed | [Action-Level Authorization v0.1](closed_issues/Step_10_issue-013_action-level-authorization-v0-1.md)                                      | 0 |
+| 11 | [#14](https://github.com/HabibX34/RobloxAI/issues/14) | Closed | Completed | [Trusted Studio tool interface and versioned contracts](closed_issues/Step_11_issue-014_trusted-studio-tool-interface-and-versioned-contracts.md) | 0 |
+| 12 | [#15](https://github.com/HabibX34/RobloxAI/issues/15) | Closed | Completed | [Autonomy and risk policy from settings.toml](closed_issues/Step_12_issue-015_autonomy-and-risk-policy-from-settings-toml.md)              | 0 |
+| 13 | [#16](https://github.com/HabibX34/RobloxAI/issues/16) | Closed | Completed | [Roblox Studio plugin ↔ local server bridge](closed_issues/Step_13_issue-016_roblox-studio-plugin-local-server-bridge.md)                  | 0 |
+| 14 | [#17](https://github.com/HabibX34/RobloxAI/issues/17) | Closed | Completed | [Live read-only hierarchy and script inspection](closed_issues/Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)        | 0 |
+| 15 | [#18](https://github.com/HabibX34/RobloxAI/issues/18) | Closed | Completed | [Read-only executor and step prerequisite verification](closed_issues/Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md) | 0 |
+| 16 | [#19](https://github.com/HabibX34/RobloxAI/issues/19) | Closed | Completed | [Grounded model-to-action drafting and iterative inspection](closed_issues/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md) | 0 |
+| 17 | [#20](https://github.com/HabibX34/RobloxAI/issues/20) | Closed | Completed | [Write previews, source hashes, backups, and rollback design](closed_issues/Step_17_issue-020_write-previews-source-hashes-backups-and-rollback-design.md) | 0 |
+| 18 | [#21](https://github.com/HabibX34/RobloxAI/issues/21) | Open | In progress | [Trusted write dispatcher with action-scope policy enforcement](open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md) | 33 |
+| 19 | [#22](https://github.com/HabibX34/RobloxAI/issues/22) | Open | In progress | [Autonomous orchestrator run loop with safe iteration](open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)     | 22 |
+| 20 | [#23](https://github.com/HabibX34/RobloxAI/issues/23) | Open | In progress | [Durable jobs, checkpoints, and restart recovery](open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)                 | 23 |
+| 21 | [#2](https://github.com/HabibX34/RobloxAI/issues/2) | Open | Planned | [Persistent conversation summarization with optional local model](open_issues/Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md) | 0 |
+| 22 | [#1](https://github.com/HabibX34/RobloxAI/issues/1) | Open | Planned | [Delete individual conversation messages safely](open_issues/Step_22_issue-001_delete-individual-conversation-messages-safely.md)                 | 0 |
+| 23 | [#24](https://github.com/HabibX34/RobloxAI/issues/24) | Open | Planned | [Source-aware project retrieval and memory grounding](open_issues/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)       | 0 |
+| 24 | [#25](https://github.com/HabibX34/RobloxAI/issues/25) | Open | Planned | [Automated Roblox testing, playtest diagnostics, and repair loop](open_issues/Step_24_issue-025_automated-roblox-testing-playtest-diagnostics-and-repair-loop.md) | 0 |
+| 25 | [#26](https://github.com/HabibX34/RobloxAI/issues/26) | Open | Planned | [Roblox Studio plugin UI and user decision controls](open_issues/Step_25_issue-026_roblox-studio-plugin-ui-and-user-decision-controls.md)         | 0 |
+| 26 | [#27](https://github.com/HabibX34/RobloxAI/issues/27) | Open | Planned | [Observability, audit trail, cost/resource limits, and privacy](open_issues/Step_26_issue-027_observability-audit-trail-cost-resource-limits-and-privacy.md) | 0 |
+| 27 | [#28](https://github.com/HabibX34/RobloxAI/issues/28) | Open | Planned | [Security, fault injection, concurrency, and recovery hardening](open_issues/Step_27_issue-028_security-fault-injection-concurrency-and-recovery-hardening.md) | 0 |
+| 28 | [#29](https://github.com/HabibX34/RobloxAI/issues/29) | Open | Planned | [End-to-end acceptance suite and first integrated RobloxAI release](open_issues/Step_28_issue-029_end-to-end-acceptance-suite-and-first-integrated-robloxai-release.md) | 0 |
+
+## Active work
+
+- Step 18 has accepted offline Windows evidence for the connection-only v2 peer. Supervised native peer validation and general write dispatch remain open.
+- Step 19 has accepted native read-only inspection, deterministic ModuleScript discovery and Ollama-planned reads. The integrated edit, test and repair loop remains open.
+- Step 20 has accepted durable read-only restart and deterministic intermediate resume. Native model-planned resume revalidated S1 and stopped at S2 draft validation before dispatch.

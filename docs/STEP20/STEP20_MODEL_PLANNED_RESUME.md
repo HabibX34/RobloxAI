@@ -89,3 +89,27 @@ rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
 ```
 
 Pair with the new token, then enter `inspect`, `draft`, and `exit`. Capture the `Reason:` line if the demo refuses the draft. The demo has its own plan, goal, and provider settings, so a successful draft there does not establish the cause of the earlier refusal.
+
+## Grounded draft JSON v0.5.1
+
+The native Step 16 diagnostic reproduced a strict action JSON rejection after a successful hierarchy inspection found a ModuleScript. The raw response was unavailable, so the exact invalid field or syntax is unknown.
+
+v0.5.1 requests Ollama JSON mode in both grounded demos. The draft prompt supplies an example using the current proposal and step IDs and distinguishes the action response from instructions for planning. The existing ActionService, evidence, scope, and policy checks continue to govern dispatch. The inspection CLI reports a safe `draft_failure` code alongside `grounded_draft_refused`, such as `invalid_action_json` or `invalid_action_schema`.
+
+Install v0.5.1 over v0.5. Run these tests from `server` before the live retry:
+
+```powershell
+rpy -m pytest -q tests/test_grounded_action_service.py tests/test_ollama_provider.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
+```
+
+Pair the Bridge and enter `inspect`, `draft`, and `exit`. A successful diagnostic lists a validated `studio.read_script` draft for the observed module. Then start a new durable job using the existing `$modelArgs` and the same working profile. Interrupt at `S1 checkpoint saved`, resume with the new job ID, and check both lineage and plan digest as shown above.
+
+```powershell
+rpy .\try_grounded_inspection_run.py @modelArgs --durable-job --pause-after-s1
+$jobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @modelArgs --resume-job "$jobId"
+```
+
+Native Windows completion through S2 remains pending. Local validation passed 132 focused tests and 4,311 full-suite tests with two skips. A simulated Ollama and Studio CLI run confirmed JSON mode on both model calls and completed S1/S2. An invalid JSON draft was refused before S2 dispatch.
