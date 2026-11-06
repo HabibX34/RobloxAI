@@ -127,4 +127,42 @@ The subsequent Step 20 command stopped during argument parsing with missing `--p
 
 On 2026-11-06, the operator stopped a new durable job after S1 saved, then paired Studio again and resumed the same job. The resumed CLI reported `completed` with S1 and S2, two cumulative model calls, 8,192 reserved model output tokens, and two reserved Studio actions. Planning, drafting, and read failure fields were all null.
 
-The completed run ID was `1fe98af3-a3c2-4a67-a680-9087ca64bda0`. Separate-process readback for this completed run is pending. Use the same database file that was passed to both attempts and the readback commands in [Retry on Windows](#retry-on-windows). Verify the interrupted and completed attempts, both saved step records, the predecessor link, and the matching model-plan digest.
+Separate-process Windows readback confirmed that the first attempt was interrupted and its run remained unfinished. The second attempt and its run were completed. The completed run’s history contained S1 and S2 with one action each. Both checkpoint checks returned `True`: the refreshed checkpoint linked to the interrupted run, and its saved model-plan digest matched. This completes native Windows acceptance for the v0.5.1 model-planned resume through S2.
+
+## Resume after S2 in v0.6
+
+Schema 6 adds recovery after S2 for durable model-planned jobs with at least three read-only inspection steps. S2 must complete exactly one read with verifiable evidence. The checkpoint stores the validated request and an evidence digest. A script checkpoint records a digest of the path, class, and validated source hash. The database does not store the returned source text. A hierarchy checkpoint requires a complete snapshot.
+
+Resume re-pairs Studio, checks fresh S1 evidence, and revalidates the saved S2 request against current observations, scope, and policy. It performs the S2 read again and compares the new evidence before drafting S3. The S2 model draft is not regenerated. The model budget carries over. Resume refuses a prior attempt with a read decision beyond its saved checkpoint. Earlier database schemas remain readable. Downgrade from schema 6 is refused while S2 checkpoints exist.
+
+Local verification covered 11 loopback scenarios, reversible migration of an empty schema-6 checkpoint table, and a simulated CLI pause after S2 followed by completion through S3. Changed S2 source blocked S3. A prior S3 read decision prevented resume. The local full pytest suite and native Windows validation are pending.
+
+### Windows S2 recovery check
+
+Install v0.6 over v0.5.1. In Studio, use a test place with two ModuleScripts named Checkpoint and CheckpointTwo under ServerScriptService. Keep both scripts and the hierarchy stable during the test. From server, run the regression and start the job on a copy of the checkpoint database:
+
+```powershell
+rpy -m pytest -q tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_grounded_action_service.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+$s2Db = Join-Path (Split-Path -Parent $modelDb) ("s2-resume-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath "$modelDb" -Destination "$s2Db"
+$s2Goal = "Plan exactly three read-only inspect steps. S1 inspects ServerScriptService. S2 depends on S1 and makes exactly one script read of the observed Checkpoint ModuleScript. S3 depends on S2 and makes exactly one script read of the observed CheckpointTwo ModuleScript. Both exist and the Bridge is paired. No operator decision is needed before inspection, so return an empty open_questions array."
+$s2Args = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $s2Goal, "--checkpoint-db", $s2Db, "--tokens-per-call", "4096", "--output-tokens", "12288")
+rpy .\try_grounded_inspection_run.py @s2Args --durable-job --pause-after-s2
+```
+
+Copy the new job ID, pair Studio, and press Enter. Press Ctrl+C when `S2 checkpoint saved` appears. Resume using the same database, profile, and arguments. Pair again before pressing Enter.
+
+```powershell
+$s2JobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @s2Args --resume-job "$s2JobId"
+$job = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-job "$s2JobId" | ConvertFrom-Json
+$job.attempts | Format-Table ordinal, status, run_id, run_status
+$oldRun = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-run ($job.attempts[0].run_id) | ConvertFrom-Json
+$newRun = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-run ($job.attempts[-1].run_id) | ConvertFrom-Json
+$newRun.historical_steps | Format-Table step_id, action_count
+$newRun.discovery_checkpoint.refreshed_from_run_id -eq $oldRun.run_id
+$newRun.s2_checkpoint_sha256 -and ($newRun.s2_checkpoint_sha256 -eq $oldRun.s2_checkpoint_sha256)
+```
+
+Expect S1 through S3 to complete, three cumulative model calls, and both comparisons to return True.
