@@ -211,3 +211,15 @@ rpy .\try_grounded_inspection_run.py @s2Args --s3-select-module --resume-job "$s
 ```
 
 Expect S1 through S3 to complete with three cumulative model calls. Then verify the saved S2 digest and predecessor link using the readback commands in [Windows S2 recovery check](#windows-s2-recovery-check).
+
+### Windows v0.6.2 empty-candidate result
+
+On 2026-11-06, Windows v0.6.2 passed 172 focused tests in 9.26 seconds and 4,300 full-suite tests in 114.86 seconds, with 20 skips. The live run interrupted after S2, resumed, and revalidated S1 and S2. S3 returned `no_unread_module` before its model call or Studio dispatch. The run reported two cumulative model calls and two Studio actions. This verifies the empty-candidate guard in native Studio. Completion through S3 and readback remain pending.
+
+Before creating another job, verify the fixture using the same Studio place and the existing read-only hierarchy demo:
+
+```powershell
+rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
+```
+
+Pair the Bridge and enter `inspect`, then `exit`. Confirm that the untruncated output lists two distinct direct children, `ServerScriptService/Checkpoint` and `ServerScriptService/CheckpointTwo`, both with class `ModuleScript`. If either is missing or has the wrong class, correct the test fixture in Studio and inspect again. Once both are visible, create a new v0.6.2 job with `--s3-select-module --durable-job --pause-after-s2`. Keep the hierarchy and both scripts stable between attempts.
