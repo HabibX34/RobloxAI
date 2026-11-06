@@ -89,7 +89,7 @@ The connection-only peer and v2 session prototype have idle-only capability. Hos
 
 ## Related issues
 
-- [#20 Step 17 Write previews, source hashes, backups, and rollback design](../closed/Step_17_issue-020_write-previews-source-hashes-backups-and-rollback-design.md)
+- [#20 Step 17 Write previews, source hashes, backups, and rollback design](../closed_issues/Step_17_issue-020_write-previews-source-hashes-backups-and-rollback-design.md)
 - [#22 Step 19 Autonomous orchestrator run loop with safe iteration](Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
 - [#23 Step 20 Durable jobs, checkpoints, and restart recovery](Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 - [#28 Step 27 Security, fault injection, concurrency, and recovery hardening](Step_27_issue-028_security-fault-injection-concurrency-and-recovery-hardening.md)

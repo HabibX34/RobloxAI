@@ -34,9 +34,9 @@ The issue records 116 new tests and 529 total, plus a two-stage review demonstra
 
 - [#10 Step 7 Approval System v0.1 — explicit plan review](Step_07_issue-010_approval-system-v0-1-explicit-plan-review.md)
 - [#12 Step 9 Trusted Action System v0.1 — validated drafts](Step_09_issue-012_trusted-action-system-v0-1-validated-drafts.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
-- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
-- [#27 Step 26 Observability, audit trail, cost/resource limits, and privacy](../open/Step_26_issue-027_observability-audit-trail-cost-resource-limits-and-privacy.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
+- [#27 Step 26 Observability, audit trail, cost/resource limits, and privacy](../open_issues/Step_26_issue-027_observability-audit-trail-cost-resource-limits-and-privacy.md)
 
 ## GitHub issue body
 

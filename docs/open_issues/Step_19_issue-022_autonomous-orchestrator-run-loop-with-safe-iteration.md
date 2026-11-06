@@ -1,6 +1,6 @@
 # [Step 19] Autonomous orchestrator run loop with safe iteration
 
-[Issue archive index](../README.md)
+[Issue archive index](../README.md) · [Current Step 19 inspection guide](../STEP19/STEP19_INSPECTION_RUN.md)
 
 | Field | Value |
 | --- | --- |

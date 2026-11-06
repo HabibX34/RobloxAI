@@ -1,5 +1,7 @@
 # Step 20 model-planned inspection resume
 
+[Documentation index](../README.md) · [Step 19 inspection guide](../STEP19/STEP19_INSPECTION_RUN.md) · [Step 20 issue archive](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
+
 Model-Planned Resume v0.5 restores a saved read-only plan and its model-token reservations after an interruption at S1. The resumed attempt pairs a fresh Studio Bridge and checks a fresh hierarchy against the stored checkpoint before drafting later reads. Eligible plans have at least two inspection steps and no open questions. Schema 5 records a plan digest alongside the hierarchy digest and checkpoint lineage.
 
 ## Windows validation, 2026-11-06
@@ -10,9 +12,10 @@ The first live attempt stopped with `open_questions`, one model call, and zero S
 
 ## Retry on Windows
 
-Open a place with a known ModuleScript under ServerScriptService. Use the existing checkpoint database copy and create a new job with this goal. Pair the Bridge before pressing Enter. This retry reserves up to 4,096 output tokens per model call and 8,192 total for the plan and subsequent draft. Use the same token settings on resume because they are part of the job intent.
+Open a place with a known ModuleScript under ServerScriptService. Use the existing checkpoint database copy and create a new job with this goal. Pair the Bridge before pressing Enter. PowerShell variables are session-local. In a new window or after restarting Windows, paste the full setup block again and enter the existing validation database path. This retry reserves up to 4,096 output tokens per model call and 8,192 total for the plan and subsequent draft. Use the same token settings on resume because they are part of the job intent.
 
 ```powershell
+$modelDb = (Resolve-Path -LiteralPath (Read-Host "Full path to the existing model-resume SQLite database") -ErrorAction Stop).Path
 $goal = "Create exactly two read-only inspect steps. S1 inspects ServerScriptService to discover ModuleScripts. S2 depends on S1 and reads any observed ModuleScript through the paired read-only Studio Bridge. I confirm the Bridge is paired and a ModuleScript exists under this root. S1 discovers its path. If no module is observed at runtime, stop. No operator decision is needed before S1, so return open_questions as an empty array."
 $modelArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $goal, "--checkpoint-db", $modelDb, "--tokens-per-call", "4096", "--output-tokens", "8192")
 rpy .\try_grounded_inspection_run.py @modelArgs --durable-job --pause-after-s1
@@ -113,3 +116,9 @@ rpy .\try_grounded_inspection_run.py @modelArgs --resume-job "$jobId"
 ```
 
 Native Windows completion through S2 remains pending. Local validation passed 132 focused tests and 4,311 full-suite tests with two skips. A simulated Ollama and Studio CLI run confirmed JSON mode on both model calls and completed S1/S2. An invalid JSON draft was refused before S2 dispatch.
+
+### Windows v0.5.1 drafting check
+
+On 2026-11-06, the Windows focused suite passed 132 tests in 6.06 seconds. The full suite passed 4,293 tests with 20 skips in 108.83 seconds. In the live Step 16 demo, the paired Bridge returned a complete hierarchy and `ministral-3:14b` generated a validated `studio.read_script` draft for the observed ModuleScript. The operator exited after drafting.
+
+The subsequent Step 20 command stopped during argument parsing with missing `--project` and `--root`, consistent with the PowerShell argument array being lost after restart. Rebuild `$modelDb`, `$goal`, and `$modelArgs` using [Retry on Windows](#retry-on-windows), then start a new durable job. End-to-end resume through S2 remains pending.

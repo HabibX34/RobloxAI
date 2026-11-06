@@ -36,7 +36,7 @@ The issue records 58 focused tests and 1,070 full-suite passes. The developer's 
 
 - [#16 Step 13 Roblox Studio plugin ↔ local server bridge](Step_13_issue-016_roblox-studio-plugin-local-server-bridge.md)
 - [#18 Step 15 Read-only executor and step prerequisite verification](Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md)
-- [#24 Step 23 Source-aware project retrieval and memory grounding](../open/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
+- [#24 Step 23 Source-aware project retrieval and memory grounding](../open_issues/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
 
 ## GitHub issue body
 

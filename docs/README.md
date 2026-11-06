@@ -2,11 +2,17 @@
 
 Captured on 6 November 2026 in Asia/Riyadh from [HabibX34/RobloxAI](https://github.com/HabibX34/RobloxAI).
 
-The archive includes **29 issues**, with **12 open**, **17 closed_issues** and **78 discussion comments**. Each issue has a detailed overview, source references, the original issue body and the captured discussion.
+The archive includes **29 issues**, with **12 open**, **17 closed** and **78 discussion comments**. Each issue has a detailed overview, source references, the original issue body and the captured discussion.
 
 Source and documentation links use the inspected [main commit `72141b4`](https://github.com/HabibX34/RobloxAI/commit/72141b4ddcc92c326d409b16c0b7e4808c253ef3). Issue status, bodies and comments reflect the GitHub issue snapshot. Validation results are attributed to their recorded runs.
 
-Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotted Step 18 milestones appear in the parent issue file. The `open/` and `closed_issues/` directories reflect the GitHub issue states.
+Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotted Step 18 milestones appear in the parent issue file. The `open_issues/` and `closed_issues/` directories reflect the GitHub issue states.
+
+## Workflow guides
+
+- [Step 18.5 protocol and validation history](STEP18/18.5/README.md)
+- [Step 19 read-only inspection and durable restart](STEP19/STEP19_INSPECTION_RUN.md)
+- [Step 20 model-planned resume and Windows validation](STEP20/STEP20_MODEL_PLANNED_RESUME.md)
 
 ## Issue index
 

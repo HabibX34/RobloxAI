@@ -36,7 +36,7 @@ The issue records 36 new tests, 97 full-suite tests and a developer-reported Oll
 
 - [#8 Step 5 Planner v0.2 — project-aware /plan CLI](Step_05_issue-008_planner-v0-2-project-aware-plan-cli.md)
 - [#9 Step 6 Orchestrator v0.1 — proposals and read-only reviews](Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md)
-- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
 
 ## GitHub issue body
 

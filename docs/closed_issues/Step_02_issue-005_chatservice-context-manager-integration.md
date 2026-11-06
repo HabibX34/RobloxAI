@@ -38,8 +38,8 @@ The issue records five integration tests and a historical full suite of 56. Step
 
 - [#4 Step 1 Context Manager v0.1](Step_01_issue-004_context-manager-v0-1.md)
 - [#6 Step 3 Activate Context Manager in the CLI](Step_03_issue-006_activate-context-manager-in-the-cli.md)
-- [#2 Step 21 Persistent conversation summarization with optional local model](../open/Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
-- [#24 Step 23 Source-aware project retrieval and memory grounding](../open/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
+- [#2 Step 21 Persistent conversation summarization with optional local model](../open_issues/Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
+- [#24 Step 23 Source-aware project retrieval and memory grounding](../open_issues/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
 
 ## GitHub issue body
 

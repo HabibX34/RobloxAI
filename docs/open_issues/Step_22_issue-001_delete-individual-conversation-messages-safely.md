@@ -42,7 +42,7 @@ Verify exact deletion, restart persistence, cancellation, cross-conversation ref
 ## Related issues
 
 - [#2 Step 21 Persistent conversation summarization with optional local model](Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
-- [#5 Step 2 ChatService ↔ Context Manager integration](../closed/Step_02_issue-005_chatservice-context-manager-integration.md)
+- [#5 Step 2 ChatService ↔ Context Manager integration](../closed_issues/Step_02_issue-005_chatservice-context-manager-integration.md)
 - [#24 Step 23 Source-aware project retrieval and memory grounding](Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
 
 ## GitHub issue body

@@ -41,8 +41,8 @@ Test restart persistence, incremental coverage, failed regeneration, context ove
 
 ## Related issues
 
-- [#4 Step 1 Context Manager v0.1](../closed/Step_01_issue-004_context-manager-v0-1.md)
-- [#5 Step 2 ChatService ↔ Context Manager integration](../closed/Step_02_issue-005_chatservice-context-manager-integration.md)
+- [#4 Step 1 Context Manager v0.1](../closed_issues/Step_01_issue-004_context-manager-v0-1.md)
+- [#5 Step 2 ChatService ↔ Context Manager integration](../closed_issues/Step_02_issue-005_chatservice-context-manager-integration.md)
 - [#23 Step 20 Durable jobs, checkpoints, and restart recovery](Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 - [#1 Step 22 Delete individual conversation messages safely](Step_22_issue-001_delete-individual-conversation-messages-safely.md)
 - [#24 Step 23 Source-aware project retrieval and memory grounding](Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)

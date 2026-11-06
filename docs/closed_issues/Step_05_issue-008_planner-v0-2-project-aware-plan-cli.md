@@ -39,7 +39,7 @@ The issue records 16 new tests and 113 total, with a verified `/plan` demonstrat
 
 - [#7 Step 4 Planner v0.1 — validated JSON proposals](Step_04_issue-007_planner-v0-1-validated-json-proposals.md)
 - [#9 Step 6 Orchestrator v0.1 — proposals and read-only reviews](Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md)
-- [#24 Step 23 Source-aware project retrieval and memory grounding](../open/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
+- [#24 Step 23 Source-aware project retrieval and memory grounding](../open_issues/Step_23_issue-024_source-aware-project-retrieval-and-memory-grounding.md)
 
 ## GitHub issue body
 

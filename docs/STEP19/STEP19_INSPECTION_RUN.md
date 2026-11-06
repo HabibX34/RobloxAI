@@ -1,5 +1,7 @@
 # Step 19 inspection run
 
+[Documentation index](../README.md) · [Step 19 issue archive](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+
 The read-only run executes registered inspection actions in the proposal's dependency order. It uses the existing trusted executor for each operation and the same manifest checks for step completion. The result contains step evidence references, the stop reason and budget usage. Source and plugin response bodies stay in the executor's in-memory receipts.
 
 A run stops at an open question, an unsupported step, a refused draft or review, a failed read, cancellation or budget exhaustion. A dependent step needs current evidence for its prerequisites. Reads with matching successful receipts can count in the same executor session. Failed actions remain failed for that session. The runner caps each read wait by the remaining run time and checks cancellation after the read returns. Ctrl+C in the demo ends the session and closes the Bridge. The runner uses registered drafts and makes zero model calls. Step 19's model budgeting, grounded replanning, trusted write and test integration, and live acceptance remain open. Step 20 adds optional durable inspection checkpoints. Automatic resumption and revalidation of restored work remain open.
@@ -271,4 +273,4 @@ On 2026-11-06, the developer reported **112 focused tests passed, 2 skipped** in
 
 The Windows `--show-run` readback confirmed the completed attempt persisted S1 and S2, one hierarchy inspection decision and one script read decision, two reserved actions, and zero model calls. Its `discovery_checkpoint.refreshed_from_run_id` matched the interrupted attempt’s run ID. This completes the Windows acceptance for intermediate ModuleScript discovery resume.
 
-See the [model-planned resume Windows guide](STEP20_MODEL_PLANNED_RESUME.md) for the v0.5 workflow and validation results.
+See the [model-planned resume Windows guide](../STEP20/STEP20_MODEL_PLANNED_RESUME.md) for the v0.5 workflow and validation results.

@@ -36,9 +36,9 @@ The issue records 163 unit tests and 12 integration tests, with 870 passing in t
 ## Related issues
 
 - [#18 Step 15 Read-only executor and step prerequisite verification](Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
-- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
-- [#27 Step 26 Observability, audit trail, cost/resource limits, and privacy](../open/Step_26_issue-027_observability-audit-trail-cost-resource-limits-and-privacy.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+- [#27 Step 26 Observability, audit trail, cost/resource limits, and privacy](../open_issues/Step_26_issue-027_observability-audit-trail-cost-resource-limits-and-privacy.md)
 
 ## GitHub issue body
 

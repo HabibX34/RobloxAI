@@ -36,7 +36,7 @@ The issue records 142 focused tests and 1,012 full-suite tests after fixing a Wi
 
 - [#14 Step 11 Trusted Studio tool interface and versioned contracts](Step_11_issue-014_trusted-studio-tool-interface-and-versioned-contracts.md)
 - [#17 Step 14 Live read-only hierarchy and script inspection](Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 
 ## GitHub issue body
 

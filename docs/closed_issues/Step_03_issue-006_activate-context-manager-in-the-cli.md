@@ -35,7 +35,7 @@ The issue records five new CLI tests and 61 full-suite tests. The current entry 
 
 - [#5 Step 2 ChatService ↔ Context Manager integration](Step_02_issue-005_chatservice-context-manager-integration.md)
 - [#8 Step 5 Planner v0.2 — project-aware /plan CLI](Step_05_issue-008_planner-v0-2-project-aware-plan-cli.md)
-- [#26 Step 25 Roblox Studio plugin UI and user decision controls](../open/Step_25_issue-026_roblox-studio-plugin-ui-and-user-decision-controls.md)
+- [#26 Step 25 Roblox Studio plugin UI and user decision controls](../open_issues/Step_25_issue-026_roblox-studio-plugin-ui-and-user-decision-controls.md)
 
 ## GitHub issue body
 

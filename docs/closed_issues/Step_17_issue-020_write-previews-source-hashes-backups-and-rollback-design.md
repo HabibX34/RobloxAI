@@ -36,7 +36,7 @@ The issue records 81 preview tests, 42 vault passes with two symlink skips and s
 ## Related issues
 
 - [#19 Step 16 Grounded model-to-action drafting and iterative inspection](Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 
 ## GitHub issue body
 

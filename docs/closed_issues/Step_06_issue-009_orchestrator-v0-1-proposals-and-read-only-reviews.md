@@ -35,8 +35,8 @@ The issue records 50 new tests and 163 total, plus a proposal-preview demonstrat
 - [#7 Step 4 Planner v0.1 — validated JSON proposals](Step_04_issue-007_planner-v0-1-validated-json-proposals.md)
 - [#11 Step 8 Orchestrator v0.2 — review lifecycle integration](Step_08_issue-011_orchestrator-v0-2-review-lifecycle-integration.md)
 - [#18 Step 15 Read-only executor and step prerequisite verification](Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md)
-- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
-- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
+- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 
 ## GitHub issue body
 

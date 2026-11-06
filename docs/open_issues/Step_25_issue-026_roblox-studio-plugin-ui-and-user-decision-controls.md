@@ -43,7 +43,7 @@ Demonstrate chat through reviewed action and verified outcome, plus refused acti
 
 ## Related issues
 
-- [#15 Step 12 Autonomy and risk policy from settings.toml](../closed/Step_12_issue-015_autonomy-and-risk-policy-from-settings-toml.md)
+- [#15 Step 12 Autonomy and risk policy from settings.toml](../closed_issues/Step_12_issue-015_autonomy-and-risk-policy-from-settings-toml.md)
 - [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 - [#23 Step 20 Durable jobs, checkpoints, and restart recovery](Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 - [#25 Step 24 Automated Roblox testing, playtest diagnostics, and repair loop](Step_24_issue-025_automated-roblox-testing-playtest-diagnostics-and-repair-loop.md)

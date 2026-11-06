@@ -1,6 +1,6 @@
 # [Step 20] Durable jobs, checkpoints, and restart recovery
 
-[Issue archive index](../README.md)
+[Issue archive index](../README.md) · [Current Step 20 resume guide](../STEP20/STEP20_MODEL_PLANNED_RESUME.md)
 
 | Field | Value |
 | --- | --- |
@@ -63,7 +63,7 @@ The store keeps checkpoints separate from conversation and project memory. `--sh
 
 ## Related issues
 
-- [#19 Step 16 Grounded model-to-action drafting and iterative inspection](../closed/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
+- [#19 Step 16 Grounded model-to-action drafting and iterative inspection](../closed_issues/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
 - [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 - [#22 Step 19 Autonomous orchestrator run loop with safe iteration](Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
 - [#2 Step 21 Persistent conversation summarization with optional local model](Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)

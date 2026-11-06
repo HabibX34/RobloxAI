@@ -36,7 +36,7 @@ The issue records 38 new tests, 279 total and an explicit approval demonstration
 - [#9 Step 6 Orchestrator v0.1 — proposals and read-only reviews](Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md)
 - [#10 Step 7 Approval System v0.1 — explicit plan review](Step_07_issue-010_approval-system-v0-1-explicit-plan-review.md)
 - [#13 Step 10 Action-Level Authorization v0.1](Step_10_issue-013_action-level-authorization-v0-1.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 
 ## GitHub issue body
 

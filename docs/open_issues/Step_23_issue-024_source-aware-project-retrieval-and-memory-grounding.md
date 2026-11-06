@@ -42,8 +42,8 @@ Test cross-project isolation, missing and deleted targets, stale or conflicting 
 
 ## Related issues
 
-- [#17 Step 14 Live read-only hierarchy and script inspection](../closed/Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)
-- [#19 Step 16 Grounded model-to-action drafting and iterative inspection](../closed/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
+- [#17 Step 14 Live read-only hierarchy and script inspection](../closed_issues/Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)
+- [#19 Step 16 Grounded model-to-action drafting and iterative inspection](../closed_issues/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
 - [#2 Step 21 Persistent conversation summarization with optional local model](Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
 - [#1 Step 22 Delete individual conversation messages safely](Step_22_issue-001_delete-individual-conversation-messages-safely.md)
 

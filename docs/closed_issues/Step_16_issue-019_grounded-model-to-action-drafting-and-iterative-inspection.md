@@ -36,8 +36,8 @@ The issue records 88 service tests, six HTTP tests and 1,224 full-suite tests. T
 
 - [#18 Step 15 Read-only executor and step prerequisite verification](Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md)
 - [#20 Step 17 Write previews, source hashes, backups, and rollback design](Step_17_issue-020_write-previews-source-hashes-backups-and-rollback-design.md)
-- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
-- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
+- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 
 ## GitHub issue body
 

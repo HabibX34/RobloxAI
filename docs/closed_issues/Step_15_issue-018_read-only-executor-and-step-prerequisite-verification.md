@@ -35,8 +35,8 @@ The issue records 54 unit tests and six HTTP integration tests, with 1,130 full-
 
 - [#17 Step 14 Live read-only hierarchy and script inspection](Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)
 - [#19 Step 16 Grounded model-to-action drafting and iterative inspection](Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md)
-- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
-- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
+- [#22 Step 19 Autonomous orchestrator run loop with safe iteration](../open_issues/Step_19_issue-022_autonomous-orchestrator-run-loop-with-safe-iteration.md)
+- [#23 Step 20 Durable jobs, checkpoints, and restart recovery](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 
 ## GitHub issue body
 

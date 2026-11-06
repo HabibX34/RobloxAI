@@ -37,7 +37,7 @@ The issue records nine dedicated tests. Steps 2 and 3 connect the manager to cha
 
 - [#5 Step 2 ChatService ↔ Context Manager integration](Step_02_issue-005_chatservice-context-manager-integration.md)
 - [#6 Step 3 Activate Context Manager in the CLI](Step_03_issue-006_activate-context-manager-in-the-cli.md)
-- [#2 Step 21 Persistent conversation summarization with optional local model](../open/Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
+- [#2 Step 21 Persistent conversation summarization with optional local model](../open_issues/Step_21_issue-002_persistent-conversation-summarization-with-optional-local-model.md)
 
 ## GitHub issue body
 

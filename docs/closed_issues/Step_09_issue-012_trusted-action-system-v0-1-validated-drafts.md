@@ -37,7 +37,7 @@ The issue records 134 new tests, 413 total and a dry-run demonstration. Step 10 
 - [#13 Step 10 Action-Level Authorization v0.1](Step_10_issue-013_action-level-authorization-v0-1.md)
 - [#14 Step 11 Trusted Studio tool interface and versioned contracts](Step_11_issue-014_trusted-studio-tool-interface-and-versioned-contracts.md)
 - [#18 Step 15 Read-only executor and step prerequisite verification](Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md)
-- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
+- [#21 Step 18 Trusted write dispatcher with action-scope policy enforcement](../open_issues/Step_18_issue-021_trusted-write-dispatcher-with-action-scope-policy-enforcement.md)
 
 ## GitHub issue body
 
