@@ -64,3 +64,13 @@ num_predict = 1200    # Maximum number of tokens to generate.
 temperature = 0.2     # Controls generation randomness.
 top_p = 0.9           # Nucleus-sampling threshold.
 seed = -1             # Commonly indicates no fixed seed.
+
+# ------------------------------------------------------------
+# Profile: ?
+# ?
+# ------------------------------------------------------------
+
+[profiles.step20-validation]
+provider = "ollama"
+model = "ministral-3:14b"
+num_ctx = 8192

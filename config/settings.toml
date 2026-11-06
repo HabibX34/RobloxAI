@@ -19,7 +19,7 @@ log_level = "INFO"      # Minimum severity of messages to log.
 
 [llm]
 provider = "ollama"                      # Backend used to run the language model.
-active_profile = "gpt-oss-20b"           # Profile selected by default in models.toml.
+active_profile = "step20-validation"           # Profile selected by default in models.toml.
 timeout_seconds = 300                    # Maximum allowed wait, in seconds, if enforced by the application.
 base_url = "http://127.0.0.1:11434"      # Base URL
 
