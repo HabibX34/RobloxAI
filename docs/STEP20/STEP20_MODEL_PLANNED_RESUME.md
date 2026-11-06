@@ -223,3 +223,5 @@ rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
 ```
 
 Pair the Bridge and enter `inspect`, then `exit`. Confirm that the untruncated output lists two distinct direct children, `ServerScriptService/Checkpoint` and `ServerScriptService/CheckpointTwo`, both with class `ModuleScript`. If either is missing or has the wrong class, correct the test fixture in Studio and inspect again. Once both are visible, create a new v0.6.2 job with `--s3-select-module --durable-job --pause-after-s2`. Keep the hierarchy and both scripts stable between attempts.
+
+The native preflight reported an untruncated hierarchy with two nodes: the service root and one ModuleScript, `Checkpoint`. It did not report `CheckpointTwo`. Use a disposable fixture containing both ModuleScripts and repeat the preflight before the positive S3 test.
