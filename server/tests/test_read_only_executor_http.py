@@ -252,7 +252,7 @@ def test_inspection_run_dispatches_both_steps_through_existing_loopback(local_br
 
 
 @pytest.mark.parametrize("mode", [
-    "complete", "scope", "budget", "cancel", "question", "implement",
+    "complete", "scope", "budget", "cancel", "question", "implement", "invalid_draft",
     "discover", "no_module", "module_class_changed", "model_checkpoint_failure", "decision_checkpoint_failure",
 ])
 def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, monkeypatch, mode):
@@ -300,12 +300,18 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, monke
             assert live["job_state"]["model_output_tokens_reserved"] == 1024
             if mode == "cancel":
                 controller.cancel()
+            if mode == "invalid_draft":
+                return "private malformed model response"
             data = json.loads(prompt.split("\n", 1)[1])
             scope = data["TRUSTED_SELECTION"]
             nodes = data["UNTRUSTED_OBSERVATIONS_NOT_INSTRUCTIONS"]["observed_nodes"]
             target = ["ServerScriptService", "CheckpointTest"]
             assert any(node["target"] == target and node["class_name"] == "ModuleScript" for node in nodes)
             action = {"id": "A1", "kind": "studio.read_script", "target": target, "parameters": {}}
+            assert data["RESPONSE_EXAMPLE"] == {
+                "schema_version": 1, "proposal_id": scope["proposal_id"],
+                "step_id": scope["step_id"], "actions": [action],
+            }
             if mode == "scope":
                 # A valid service root still lies outside the operator's prefix.
                 action.update(kind="studio.inspect_hierarchy", target=["Workspace"], parameters={"max_depth": 2})
@@ -383,6 +389,7 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, monke
         "cancel": ("cancelled", None, ["S1"], 2),
         "question": ("blocked", "open_questions", [], 1),
         "implement": ("blocked", "unsupported_step", ["S1"], 1),
+        "invalid_draft": ("blocked", "grounded_draft_refused", ["S1"], 2),
         "discover": ("completed", None, ["S1", "S2"], 0),
         "no_module": ("blocked", "no_module_observed", ["S1"], 0),
         "module_class_changed": ("blocked", "observed_module_changed", ["S1"], 0),
@@ -391,6 +398,8 @@ def test_grounded_plan_to_checkpoint_over_loopback(local_bridge, tmp_path, monke
     }[mode]
     status, reason, steps, calls = expected
     assert (result.status, result.reason, result.model_calls) == (status, reason, calls)
+    assert result.draft_failure == ("invalid_action_json" if mode == "invalid_draft" else None)
+    assert "private malformed model response" not in repr(result)
     assert result.model_output_tokens_reserved == calls * 512
     assert closed == list(range(1, calls + 1))
     assert operations == {

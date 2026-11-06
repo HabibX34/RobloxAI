@@ -57,6 +57,7 @@ class OllamaProvider:
         model: str,
         timeout_seconds: int = 300,
         generation: dict[str, Any] | None = None,
+        *, json_mode: bool = False,
     ) -> None:
 
         # Store the Ollama server URL without trailing slashes.
@@ -72,6 +73,7 @@ class OllamaProvider:
         # Store generation settings or use an empty dictionary
         # when no settings were supplied.
         self.generation = generation or {}
+        self.json_mode = json_mode
 
         # Create a reusable HTTP session.
         # Reusing the session allows requests to share connections.
@@ -147,6 +149,9 @@ class OllamaProvider:
                                   # of streaming partial response chunks.
             "options": options,   # Model generation parameters.
         }
+
+        if self.json_mode:
+            payload["format"] = "json"
 
         # Include the system instructions only when a non-empty
         # system string was supplied.

@@ -62,6 +62,7 @@ def main() -> int:
             base_url=llm["base_url"], model=llm["model"],
             timeout_seconds=min(llm["timeout_seconds"], seconds),
             generation={**config["generation"], "num_predict": limit},
+            json_mode=True,
         )
 
     goal = args.goal if not args.discover_module else "Inspect the hierarchy and read one observed ModuleScript."
@@ -129,6 +130,7 @@ def main() -> int:
             "inspection_status": result.status,
             "reason": result.reason,
             "planning_failure": result.planning_failure,
+            "draft_failure": result.draft_failure,
             "model_calls": result.model_calls,
             "model_output_tokens_reserved": result.model_output_tokens_reserved,
             "planned_steps": [

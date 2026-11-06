@@ -84,7 +84,9 @@ def test_generate_returns_response(provider, monkeypatch):
 
 # Test that generate() sends the correct model, prompt,
 # streaming setting, and generation options to Ollama.
-def test_generate_sends_model_and_options(provider, monkeypatch):
+@pytest.mark.parametrize("json_mode", [False, True])
+def test_generate_sends_model_and_options(provider, monkeypatch, json_mode):
+    provider.json_mode = json_mode
     mock_post = Mock(
         return_value=mock_response({
             "response": "Hello",
@@ -102,6 +104,7 @@ def test_generate_sends_model_and_options(provider, monkeypatch):
     assert payload["model"] == "gpt-oss:20b"
     assert payload["prompt"] == "Hello"
     assert payload["stream"] is False
+    assert payload.get("format") == ("json" if json_mode else None)
     assert payload["options"]["num_ctx"] == 4096
     assert payload["options"]["num_predict"] == 1800
     assert payload["options"]["temperature"] == 0.2

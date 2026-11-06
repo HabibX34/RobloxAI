@@ -96,6 +96,7 @@ class GroundedRunResult:
     model_calls: int
     model_output_tokens_reserved: int
     planning_failure: str | None = None
+    draft_failure: str | None = None
 
 
 class _ModuleDiscoveryPlanner:
@@ -164,11 +165,12 @@ class GroundedInspectionRun:
                 raise ValueError("Start a new controller for a new run.")
             self._started = True
         proposal = None
+        draft_failure = None
 
         def result(status, reason=None, inspection=None, *, planning_failure=None):
             return GroundedRunResult(
                 status, reason, proposal, inspection, self._model.calls, self._model.reserved,
-                planning_failure,
+                planning_failure, draft_failure,
             )
 
         try:
@@ -221,6 +223,7 @@ class GroundedInspectionRun:
             self._actions.propose_actions(json.dumps(packet), proposal_id=proposal.proposal_id, step_id=step_id)
 
         def prepare(step_id: str) -> None:
+            nonlocal draft_failure
             assert proposal is not None
             if step_id == proposal.plan.steps[0].id:
                 # Bootstrap from trusted operator input. Planning text cannot
@@ -247,6 +250,7 @@ class GroundedInspectionRun:
                 cause = exc.__cause__
                 if isinstance(cause, (AutonomyBudgetError, InspectionCheckpointError)):
                     raise cause
+                draft_failure = cause.failure if isinstance(cause, RunModelError) else exc.code
                 raise InspectionDraftError("Grounded draft refused.") from exc
 
         def bind_model_checkpoint(run_id: str) -> None:

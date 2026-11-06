@@ -139,7 +139,7 @@ def main():
         from app.llm.ollama_provider import OllamaProvider
         llm=config["llm"]
         model=OllamaProvider(base_url=llm["base_url"],model=llm["model"],
-            timeout_seconds=llm["timeout_seconds"],generation=config["generation"])
+            timeout_seconds=llm["timeout_seconds"],generation=config["generation"],json_mode=True)
         provider=model
 
     o=Orchestrator(StaticInspectionPlanner())
