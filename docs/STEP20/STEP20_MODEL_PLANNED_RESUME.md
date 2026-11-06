@@ -166,3 +166,23 @@ $newRun.s2_checkpoint_sha256 -and ($newRun.s2_checkpoint_sha256 -eq $oldRun.s2_c
 ```
 
 Expect S1 through S3 to complete, three cumulative model calls, and both comparisons to return True.
+
+### Windows v0.6 result and v0.6.1 retry
+
+On 2026-11-06, Windows v0.6 passed 130 focused tests. The full suite reported 4,295 passes, 20 skips, and one `WinError 10053` failure in the localhost CAS forbidden-route test. That test sent a request body to a handler that rejects unknown routes before reading the body. v0.6.1 tests the same forbidden POST routes with an empty body, preserving the 404 assertion.
+
+In live Studio, the operator interrupted at the saved S2 checkpoint and resumed the same job. S1 and S2 completed again. The third cumulative model call reached S3 drafting, which stopped at `grounded_draft_refused` with `draft_guard_refused`. The run reserved two Studio actions and did not dispatch S3. The generic code does not identify which guard refused the draft.
+
+v0.6.1 includes the current step description in the grounded prompt, uses an unread observed script for the response example when one is available, and assigns distinct codes to grounding refusals. Current target, policy, scope, and evidence checks still govern dispatch.
+
+Local checks passed 14 loopback scenarios, schema migration, and 10 repetitions of the forbidden-route test on Linux. The full pytest suite and native Windows v0.6.1 acceptance remain pending.
+
+Install v0.6.1 over v0.6. Run the focused tests and full suite from `server`, then start a new job using the same `$s2Args`. The previous attempt has a terminal blocked outcome.
+
+```powershell
+rpy -m pytest -q tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_grounded_action_service.py tests/test_read_only_executor_http.py tests/test_scoped_cas_transport.py
+rpy -m pytest -q
+rpy .\try_grounded_inspection_run.py @s2Args --durable-job --pause-after-s2
+```
+
+Pair Studio, interrupt at the saved S2 checkpoint, and use the new job ID with the resume and readback commands in [Windows S2 recovery check](#windows-s2-recovery-check). If S3 is refused, capture the `draft_failure` code.
