@@ -152,7 +152,7 @@ def test_real_localhost_pair_poll_and_report():
         c=server.coordinator
         port=server.port
         def post(path,body,headers=None):
-            raw=json.dumps(body).encode()
+            raw=b'' if body is None else json.dumps(body).encode()
             h={'Content-Type':'application/json','Host':f'127.0.0.1:{port}'}
             if headers:h.update(headers)
             req=Request(f'http://127.0.0.1:{port}{path}',data=raw,headers=h,method='POST')
@@ -166,9 +166,11 @@ def test_real_localhost_pair_poll_and_report():
         assert data['proposed_source']==NEW
         ack=post('/result',{'seq':2,'request_id':tx,'outcome':'succeeded','code':'written','observed_sha256':i.proposed_sha256},headers)
         assert ack=={'type':'acknowledged','result':'finished'}
+        # These routes reject at the headers. An unread body can turn the
+        # server's close into a Windows TCP reset before the 404 is observed.
         for endpoint in ('/queue','/write','/execute','/restore'):
             with pytest.raises(HTTPError) as error:
-                post(endpoint,{'something':'x'})
+                post(endpoint,None)
             assert error.value.code==404
 
 
