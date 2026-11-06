@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 5
+_SCHEMA_VERSION = 6
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -37,11 +37,18 @@ class ModelBudgetCheckpoint:
 
 
 @dataclass(frozen=True)
+class SavedS2Read:
+    action_json: str
+    evidence_sha256: str
+
+
+@dataclass(frozen=True)
 class DiscoveryCheckpoint:
     run_id: str
     hierarchy_sha256: str
     model_plan_json: str | None = None
     model_budget: ModelBudgetCheckpoint | None = None
+    s2: SavedS2Read | None = None
 
 
 class InspectionCheckpointError(RuntimeError):
@@ -90,8 +97,14 @@ class InspectionCheckpointStore:
                         if version == 3 and target >= 4:
                             self._upgrade_discovery(db)
                             version = 4
-                        if version == 4 and target == 5:
+                        if version == 4 and target >= 5:
                             self._upgrade_resume_plans(db)
+                            version = 5
+                        if version == 5 and target == 6:
+                            self._upgrade_s2(db)
+                        if version == 6 and target < 6:
+                            self._downgrade_s2(db)
+                            version = 5
                         if version == 5 and target < 5:
                             self._downgrade_resume_plans(db)
                             version = 4
@@ -260,8 +273,32 @@ class InspectionCheckpointStore:
         db.execute("PRAGMA user_version = 4")
 
     @staticmethod
-    def _resume_source(db: sqlite3.Connection, run_id: str, hierarchy_sha256: str) -> DiscoveryCheckpoint:
-        if db.execute("PRAGMA user_version").fetchone()[0] == 5:
+    def _upgrade_s2(db: sqlite3.Connection) -> None:
+        db.execute("""
+            CREATE TABLE inspection_s2_checkpoints (
+                run_id TEXT PRIMARY KEY REFERENCES inspection_resume_plans(run_id),
+                action_json TEXT NOT NULL,
+                evidence_sha256 TEXT NOT NULL,
+                checkpoint_sha256 TEXT NOT NULL
+            )
+        """)
+        db.execute("PRAGMA user_version = 6")
+
+    @staticmethod
+    def _downgrade_s2(db: sqlite3.Connection) -> None:
+        if db.execute("SELECT 1 FROM inspection_s2_checkpoints LIMIT 1").fetchone():
+            raise InspectionCheckpointError("Cannot downgrade a database with S2 checkpoints.")
+        db.execute("DROP TABLE inspection_s2_checkpoints")
+        db.execute("PRAGMA user_version = 5")
+
+    @staticmethod
+    def _s2_digest(s2: SavedS2Read) -> str:
+        payload = json.dumps([s2.action_json, s2.evidence_sha256], ensure_ascii=True, separators=(",", ":"))
+        return sha256(payload.encode("ascii")).hexdigest()
+
+    def _resume_source(self, db: sqlite3.Connection, run_id: str, hierarchy_sha256: str) -> DiscoveryCheckpoint:
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version >= 5:
             model = db.execute("""
                 SELECT p.plan_json, p.plan_sha256, s.model_calls,
                        s.model_output_tokens_reserved, s.model_output_token_limit
@@ -277,7 +314,17 @@ class InspectionCheckpointStore:
                 budget = ModelBudgetCheckpoint(
                     model["model_calls"], model["model_output_tokens_reserved"], model["model_output_token_limit"],
                 )
-                return DiscoveryCheckpoint(run_id, hierarchy_sha256, plan_json, budget)
+                s2 = None
+                if version >= 6:
+                    saved = db.execute(
+                        "SELECT * FROM inspection_s2_checkpoints WHERE run_id = ?", (run_id,),
+                    ).fetchone()
+                    if saved is not None:
+                        s2 = SavedS2Read(saved["action_json"], saved["evidence_sha256"])
+                        if (type(s2.action_json) is not str or len(s2.action_json) > 32768
+                                or self._s2_digest(s2) != saved["checkpoint_sha256"]):
+                            raise InspectionCheckpointError("Saved S2 checkpoint failed its integrity check.")
+                return DiscoveryCheckpoint(run_id, hierarchy_sha256, plan_json, budget, s2)
         return DiscoveryCheckpoint(run_id, hierarchy_sha256)
 
     def open_job_attempt(
@@ -313,17 +360,22 @@ class InspectionCheckpointStore:
                         SELECT d.run_id, d.hierarchy_sha256 FROM inspection_discovery_checkpoints d
                         JOIN inspection_steps s ON s.run_id = d.run_id AND s.step_id = 'S1'
                         WHERE d.run_id = ? AND s.action_count = 1
-                          AND NOT EXISTS (
-                              SELECT 1 FROM inspection_steps WHERE run_id = d.run_id AND step_id != 'S1'
-                          )
-                          AND NOT EXISTS (
-                              SELECT 1 FROM inspection_read_decisions
-                              WHERE run_id = d.run_id AND step_id != 'S1'
-                          )
                     """, (last["run_id"],)).fetchone()
                     if evidence is None:
                         raise InspectionCheckpointError("Resume requires a saved S1 and no later read decisions.")
                     source = self._resume_source(db, evidence["run_id"], evidence["hierarchy_sha256"])
+                    completed = db.execute(
+                        "SELECT step_id, action_count FROM inspection_steps WHERE run_id = ? ORDER BY step_id",
+                        (source.run_id,),
+                    ).fetchall()
+                    expected = [("S1", 1), ("S2", 1)] if source.s2 else [("S1", 1)]
+                    decisions = db.execute(
+                        "SELECT step_id FROM inspection_read_decisions WHERE run_id = ? ORDER BY step_id",
+                        (source.run_id,),
+                    ).fetchall()
+                    if ([tuple(row) for row in completed] != expected
+                            or [row["step_id"] for row in decisions] != [step for step, _ in expected]):
+                        raise InspectionCheckpointError("Resume requires a saved S1 and no later read decisions beyond the checkpoint.")
                     if (source.model_plan_json is not None) != model_planned_resume:
                         raise InspectionCheckpointError("Resume requires a saved checkpoint for the original plan mode.")
                 # The kernel lock proves that the previous cooperating process
@@ -460,6 +512,7 @@ class InspectionCheckpointStore:
         self, run_id: str, step: ReadStepCompletion, *, discovery_sha256: str | None = None,
         resume_source: DiscoveryCheckpoint | None = None,
         model_plan_json: str | None = None,
+        s2: SavedS2Read | None = None,
     ) -> None:
         # Bind the evidence to the original run and its exact plan. Commit each
         # step before the executor proceeds to the next Studio action.
@@ -472,6 +525,10 @@ class InspectionCheckpointStore:
         ):
             raise InspectionCheckpointError("Saved inspection plan exceeds checkpoint limits.")
         minimum_schema = 5 if model_plan_json is not None else 4 if discovery_sha256 is not None else 2
+        if s2 is not None:
+            if step.step_id != "S2" or step.action_count != 1 or len(s2.action_json) > 32768:
+                raise InspectionCheckpointError("S2 checkpoint requires one bounded read.")
+            minimum_schema = 6
         with self._transaction(write=True, minimum_schema=minimum_schema) as db:
             self._assert_active_run_owner(db, run_id)
             inserted = db.execute("""
@@ -504,6 +561,11 @@ class InspectionCheckpointStore:
                     db.execute("INSERT INTO inspection_resume_plans VALUES (?, ?, ?)", (
                         run_id, model_plan_json, sha256(model_plan_json.encode("ascii")).hexdigest(),
                     ))
+
+            if s2 is not None:
+                db.execute("INSERT INTO inspection_s2_checkpoints VALUES (?, ?, ?, ?)", (
+                    run_id, s2.action_json, s2.evidence_sha256, self._s2_digest(s2),
+                ))
 
     def finish(self, run_id: str, result: InspectionRunResult) -> None:
         with self._transaction(write=True) as db:
@@ -545,6 +607,12 @@ class InspectionCheckpointStore:
                         """, (run_id,)).fetchone()
                         if plan is not None:
                             result["discovery_checkpoint"]["model_plan_sha256"] = plan["plan_sha256"]
+            if version >= 6:
+                s2 = db.execute(
+                    "SELECT checkpoint_sha256 FROM inspection_s2_checkpoints WHERE run_id = ?", (run_id,),
+                ).fetchone()
+                if s2 is not None:
+                    result["s2_checkpoint_sha256"] = s2["checkpoint_sha256"]
             if version >= 2:
                 state = db.execute("""
                     SELECT open_questions_json, model_calls, model_output_tokens_reserved, model_output_token_limit

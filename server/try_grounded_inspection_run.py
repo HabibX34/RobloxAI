@@ -36,9 +36,12 @@ def main() -> int:
     jobs = parser.add_mutually_exclusive_group()
     jobs.add_argument("--durable-job", action="store_true", help="Create an exclusively owned read-only job")
     jobs.add_argument("--restart-job", metavar="JOB_ID", help="Restart an interrupted job from fresh evidence")
-    jobs.add_argument("--resume-job", metavar="JOB_ID", help="Resume after revalidating a saved S1 checkpoint")
-    parser.add_argument("--pause-after-s1", "--pause-after-discovery", action="store_true",
+    jobs.add_argument("--resume-job", metavar="JOB_ID", help="Resume after revalidating saved read checkpoints")
+    pause = parser.add_mutually_exclusive_group()
+    pause.add_argument("--pause-after-s1", "--pause-after-discovery", action="store_true",
                         help="Wait for operator input after saving S1 of a new durable read-only job")
+    pause.add_argument("--pause-after-s2", action="store_true",
+                       help="Wait after S2 of a new model-planned job with at least three inspection steps")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
@@ -47,6 +50,8 @@ def main() -> int:
         parser.error("durable jobs require --checkpoint-db")
     if args.pause_after_s1 and not args.durable_job:
         parser.error("--pause-after-s1 requires --durable-job")
+    if args.pause_after_s2 and (not args.durable_job or args.discover_module):
+        parser.error("--pause-after-s2 requires --durable-job and --goal")
     if not 1 <= args.tokens_per_call <= args.output_tokens <= 65536:
         parser.error("expected positive model token limits, per call <= total <= 65536")
 
@@ -81,6 +86,9 @@ def main() -> int:
 
     def pause_after_s1() -> None:
         input("S1 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
+
+    def pause_after_s2() -> None:
+        input("S2 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
     try:
         if durable:
@@ -121,6 +129,7 @@ def main() -> int:
             checkpoint_store=store, job_attempt_id=attempt.attempt_id if attempt else None,
             resume_source=attempt.resume_source if attempt else None,
             discovery_saved=pause_after_s1 if args.pause_after_s1 else None,
+            s2_saved=pause_after_s2 if args.pause_after_s2 else None,
         )
         inspection = result.inspection
         if attempt is not None and store is not None:

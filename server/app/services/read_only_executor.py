@@ -48,7 +48,7 @@ from app.services.autonomy_policy import (
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
 from app.storage.inspection_checkpoint_store import (
-    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedS2Read,
 )
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
@@ -318,6 +318,24 @@ class TrustedReadOnlyExecutor:
         with self._lock:
             return self._completion_current(proposal_id, step_id)
 
+    @staticmethod
+    def _checkpoint_digest(receipt: InspectionReceipt | None) -> str | None:
+        if receipt is None:
+            return None
+        hierarchy = receipt.hierarchy
+        script = receipt.script
+        if hierarchy is not None and not hierarchy.truncated:
+            snapshot = {
+                "version": 1, "root": hierarchy.root, "depth": receipt.request.max_depth,
+                "nodes": sorted((node.path, node.class_name, node.child_count) for node in hierarchy.nodes),
+            }
+        elif script is not None and receipt.source_sha256_validated:
+            snapshot = {"version": 1, "target": script.target, "class": script.class_name, "sha256": script.sha256}
+        else:
+            return None
+        canonical = dumps(snapshot, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+        return sha256(canonical.encode("ascii")).hexdigest()
+
     def run_inspection_plan(
         self, proposal_id: str, *, timeout: float = 15.0,
         checkpoint_store: InspectionCheckpointStore | None = None,
@@ -329,6 +347,7 @@ class TrustedReadOnlyExecutor:
         job_attempt_id: str | None = None,
         resume_source: DiscoveryCheckpoint | None = None,
         discovery_saved: Callable[[], None] | None = None,
+        s2_saved: Callable[[], None] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -344,7 +363,7 @@ class TrustedReadOnlyExecutor:
 
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
-        if (resume_source is not None or discovery_saved is not None) and job_attempt_id is None:
+        if (resume_source is not None or discovery_saved is not None or s2_saved is not None) and job_attempt_id is None:
             raise ValueError("Resume checkpoints require a durable inspection run.")
         with self._lock:
             completed: list[ReadStepCompletion] = []
@@ -393,6 +412,11 @@ class TrustedReadOnlyExecutor:
                         or resume_source is not None and model_plan_json != resume_source.model_plan_json):
                     return result("blocked", "resume_plan_unavailable")
 
+                track_s2 = model_plan_json is not None and len(proposal.plan.steps) >= 3
+                if (s2_saved is not None or resume_source is not None and resume_source.s2 is not None) and not track_s2:
+                    return result("blocked", "resume_plan_unavailable")
+                saved_s1 = False
+
                 # Orchestrator validates that every prerequisite appears earlier.
                 for step in proposal.plan.steps:
                     step_id = step.id
@@ -437,33 +461,42 @@ class TrustedReadOnlyExecutor:
                     if self._manifest(proposal_id, step_id)[0] != manifest:
                         return result("blocked", "drafts_changed")
                     discovery_sha256 = None
+                    s2 = None
                     if track_discovery and step_id == "S1":
                         if len(rows) == 1:
                             batch_id, action, _, _ = rows[0]
                             receipt = self._records[(batch_id, action.id)].receipt
-                            if receipt and receipt.hierarchy and not receipt.hierarchy.truncated:
-                                hierarchy = receipt.hierarchy
-                                snapshot = {
-                                    "version": 1,
-                                    "root": hierarchy.root,
-                                    "depth": receipt.request.max_depth,
-                                    "nodes": sorted(
-                                        (node.path, node.class_name, node.child_count)
-                                        for node in hierarchy.nodes
-                                    ),
-                                }
-                                canonical = dumps(snapshot, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-                                discovery_sha256 = sha256(canonical.encode("ascii")).hexdigest()
-                        if discovery_sha256 is None and (resume_source is not None or discovery_saved is not None):
+                            if action.kind == "studio.inspect_hierarchy":
+                                discovery_sha256 = self._checkpoint_digest(receipt)
+                        if discovery_sha256 is None and (resume_source is not None or discovery_saved is not None
+                                                         or s2_saved is not None):
                             return result("blocked", "resume_evidence_unavailable")
                         if resume_source is not None and discovery_sha256 != resume_source.hierarchy_sha256:
+                            return result("blocked", "resume_evidence_changed")
+
+                    if track_s2 and saved_s1 and step_id == "S2":
+                        expected = resume_source.s2 if resume_source else None
+                        if len(rows) == 1:
+                            batch_id, action, _, _ = rows[0]
+                            digest = self._checkpoint_digest(self._records[(batch_id, action.id)].receipt)
+                            if digest is not None:
+                                action_json = dumps({
+                                    "id": action.id, "kind": action.kind, "target": action.target,
+                                    "parameters": {"max_depth": action.max_depth} if action.max_depth is not None else {},
+                                }, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+                                s2 = SavedS2Read(action_json, digest)
+                        if s2 is None and (s2_saved is not None or expected is not None):
+                            return result("blocked", "resume_evidence_unavailable")
+                        if expected is not None and s2 != expected:
                             return result("blocked", "resume_evidence_changed")
 
                     completion = self.complete_inspect_step(proposal_id, step_id)
                     if completion.manifest_fingerprint != manifest:
                         return result("blocked", "drafts_changed")
                     if checkpoint_store is not None and run_id is not None:
-                        if discovery_sha256 is None:
+                        if s2 is not None:
+                            checkpoint_store.save_step(run_id, completion, s2=s2)
+                        elif discovery_sha256 is None:
                             checkpoint_store.save_step(run_id, completion)
                         else:
                             checkpoint_store.save_step(
@@ -471,8 +504,12 @@ class TrustedReadOnlyExecutor:
                                 model_plan_json=model_plan_json,
                             )
                     completed.append(completion)
-                    if discovery_sha256 is not None and discovery_saved is not None:
-                        discovery_saved()
+                    if discovery_sha256 is not None:
+                        saved_s1 = True
+                        if discovery_saved is not None:
+                            discovery_saved()
+                    if s2 is not None and s2_saved is not None:
+                        s2_saved()
                 self._budget._check_live()
                 step_id = None
                 return result("completed")

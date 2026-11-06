@@ -83,7 +83,7 @@ def test_v1_history_is_readable_and_survives_reversible_migration(tmp_path):
     assert old["historical_steps"][0]["step_id"] == "S1"
     assert old["job_state"] is None and old["read_decisions"] == []
     command = [sys.executable, "try_read_only_executor.py", "--checkpoint-db", str(path), "--checkpoint-schema"]
-    for target in (5, 4, 3, 2, 1):
+    for target in (6, 5, 4, 3, 2, 1):
         assert json.loads(subprocess.check_output(
             command + [str(target)], cwd=SERVER, timeout=10,
         )) == {"checkpoint_schema": target}

@@ -462,8 +462,9 @@ def test_planning_diagnostics_do_not_create_checkpoint_or_leak_text(tmp_path, mo
 @pytest.mark.parametrize(("mode", "model_planned"), [
     ("match", False), ("changed", False), ("truncated", False), ("later_decision", False),
     ("match", True), ("changed", True), ("budget", True), ("corrupt_plan", True),
+    ("s2_match", True), ("s2_changed", True), ("s2_later_decision", True),
 ])
-def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_planned):
+def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_planned):
     from concurrent.futures import ThreadPoolExecutor
 
     from app.services.grounded_inspection_run import GroundedInspectionRun
@@ -473,9 +474,12 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
     owner = InspectionJobOwner(tmp_path / "resume.sqlite3")
     policy = AutonomyPolicy(policy_from_config({}))
     root = ("ServerScriptService",)
+    s2_mode = mode.startswith("s2_")
+    later_decision = mode.endswith("later_decision")
+    token_limit = 1536 if s2_mode else 1024
     intent = inspection_intent_fingerprint(
         policy, goal="Find a module", project_name="Local", root=root, depth=2,
-        discover_module=not model_planned, model_settings={"output_budget": 1024} if model_planned else None,
+        discover_module=not model_planned, model_settings={"output_budget": token_limit} if model_planned else None,
     )
 
     model_requests = []
@@ -494,8 +498,7 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
             code, paired = pair(server)
             assert code == 200
             def generate(prompt, system=None):
-                if first:
-                    assert not model_requests
+                if first and not model_requests:
                     model_requests.append("plan")
                     return json.dumps({
                         "schema_version": 1, "goal": "Find a module", "assumptions": [], "open_questions": [],
@@ -504,20 +507,25 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
                              "kind": "inspect", "depends_on": []},
                             {"id": "S2", "title": "Read observed module", "description": "Inspect a module",
                              "kind": "inspect", "depends_on": ["S1"]},
-                        ],
+                        ] + ([{"id": "S3", "title": "Read another module", "description": "Inspect another module",
+                               "kind": "inspect", "depends_on": ["S2"]}] if s2_mode else []),
                     })
                 payload = json.loads(prompt.split("\n", 1)[1])
                 selection = payload["TRUSTED_SELECTION"]
-                assert selection["step_title"] == "Read observed module"
+                step_id = "S3" if s2_mode and (not first or len(model_requests) == 2) else "S2"
+                assert selection["step_id"] == step_id
                 current = owner.store.get(owner.store.recent()[0]["run_id"])
-                assert current["discovery_checkpoint"]["refreshed_from_run_id"] == attempt.resume_source.run_id
-                assert current["job_state"]["model_calls"] == 2
-                assert current["job_state"]["model_output_tokens_reserved"] == 1024
+                if not first:
+                    assert current["discovery_checkpoint"]["refreshed_from_run_id"] == attempt.resume_source.run_id
+                calls = 3 if step_id == "S3" else 2
+                assert current["job_state"]["model_calls"] == calls
+                assert current["job_state"]["model_output_tokens_reserved"] == calls * 512
                 model_requests.append("draft")
                 return json.dumps({
                     "schema_version": 1, "proposal_id": selection["proposal_id"], "step_id": selection["step_id"],
                     "actions": [{"id": "A1", "kind": "studio.read_script",
-                                 "target": [*root, "ExampleModule"], "parameters": {}}],
+                                 "target": [*root, "OtherModule" if step_id == "S3" else "ExampleModule"],
+                                 "parameters": {}}],
                 })
 
             make_model = Mock(side_effect=AssertionError("Unexpected model call"))
@@ -525,14 +533,15 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
                 make_model = Mock(return_value=Mock(generate=generate))
             controller = GroundedInspectionRun(
                 policy, StudioInspector(bridge), make_model,
-                discover_module=not model_planned, total_output_tokens=1024, output_tokens_per_call=512,
+                discover_module=not model_planned, total_output_tokens=token_limit, output_tokens_per_call=512,
             )
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(
                     controller.run, "Find a module", project_name="Local", root=root,
                     checkpoint_store=owner.store, job_attempt_id=attempt.attempt_id,
                     resume_source=attempt.resume_source,
-                    discovery_saved=stop if first and mode != "later_decision" else None,
+                    discovery_saved=stop if first and not s2_mode and not later_decision else None,
+                    s2_saved=stop if first and s2_mode and not later_decision else None,
                 )
                 ops = []
                 sequence = 0
@@ -561,26 +570,33 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
                             "path": [*root, name], "class_name": "ModuleScript", "child_count": 0,
                         } for name in names)
                     else:
-                        assert request["target"] == [*root, "ExampleModule"]
-                        if first:
+                        target = "OtherModule" if len(ops) == 3 else "ExampleModule"
+                        assert request["target"] == [*root, target]
+                        if first and later_decision and (not s2_mode or len(ops) == 3):
                             # S2 was delivered but did not complete successfully.
                             reply = answer(request, error="target_not_found")
+                        if not first and mode == "s2_changed":
+                            source = "return 'updated'"
+                            reply["result"].update(source=source, sha256=hashlib.sha256(source.encode()).hexdigest())
                     sequence += 1
                     assert post(server, "/v1/result", {
                         "type": "result", "session_id": paired["session_id"],
                         "sequence": sequence, "response": reply,
                     })[0] == 200
-                if first and mode != "later_decision":
+                if first and not later_decision:
                     with pytest.raises(Interrupted):
                         future.result(timeout=3)
-                    assert ops == ["studio.inspect_hierarchy"]
+                    expected_ops = ["studio.inspect_hierarchy"]
+                    if s2_mode:
+                        expected_ops.append("studio.read_script")
+                    assert ops == expected_ops
                     return None, ops
                 return future.result(timeout=3), ops
         finally:
             server.close()
 
     with owner.claim(intent) as initial:
-        if mode == "later_decision":
+        if later_decision:
             # Leave the linked run unfinished, as a host crash after dispatch would.
             with pytest.MonkeyPatch.context() as patch:
                 def refuse_finish(*_):
@@ -588,7 +604,7 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
 
                 patch.setattr(owner.store, "finish", refuse_finish)
                 _, ops = run_attempt(initial, first=True)
-                assert ops == ["studio.inspect_hierarchy", "studio.read_script"]
+                assert ops == ["studio.inspect_hierarchy"] + ["studio.read_script"] * (2 if s2_mode else 1)
         else:
             run_attempt(initial, first=True)
         old_run = owner.store.get_job(initial.job_id)["attempts"][0]["run_id"]
@@ -598,13 +614,17 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
         owner.store.finish_job_attempt(initial.attempt_id, "interrupted")
     old = owner.store.get(old_run)
     assert old["status"] == "unfinished"
-    assert [step["step_id"] for step in old["historical_steps"]] == ["S1"]
+    assert [step["step_id"] for step in old["historical_steps"]] == (["S1", "S2"] if s2_mode else ["S1"])
     assert old["discovery_checkpoint"]["refreshed_from_run_id"] is None
     if model_planned:
         assert "model_plan_sha256" in old["discovery_checkpoint"]
         assert "Read observed module" not in repr(old)
-        with pytest.raises(InspectionCheckpointError, match="database with saved resume plans"):
-            owner.store.migrate(4)
+        if s2_mode:
+            with pytest.raises(InspectionCheckpointError, match="database with S2 checkpoints"):
+                owner.store.migrate(5)
+        else:
+            with pytest.raises(InspectionCheckpointError, match="database with saved resume plans"):
+                owner.store.migrate(4)
     else:
         with pytest.raises(InspectionCheckpointError, match="database with discovery checkpoints"):
             owner.store.migrate(3)
@@ -621,11 +641,11 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
         assert len(owner.store.get_job(initial.job_id)["attempts"]) == 1
         return
 
-    if mode == "later_decision":
-        assert old["read_decisions"][-1]["step_id"] == "S2"
+    if later_decision:
+        assert old["read_decisions"][-1]["step_id"] == ("S3" if s2_mode else "S2")
         with pytest.raises(InspectionCheckpointError, match="no later read decisions"):
-            with owner.claim(intent, resume_job=initial.job_id):
-                pytest.fail("S2 may already have been dispatched")
+            with owner.claim(intent, resume_job=initial.job_id, model_planned_resume=model_planned):
+                pytest.fail("A read after the saved checkpoint may already have been dispatched")
         assert len(owner.store.get_job(initial.job_id)["attempts"]) == 1
         return
 
@@ -635,6 +655,23 @@ def test_durable_s1_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_p
         owner.store.finish_job_attempt(resumed.attempt_id, result.status, reason=result.reason)
     new = owner.store.get(result.inspection.run_id)
     assert owner.store.get(old_run) == old
+    if s2_mode:
+        expected_ops = ["studio.inspect_hierarchy", "studio.read_script"]
+        if mode == "s2_match":
+            assert (result.status, result.model_calls) == ("completed", 3)
+            assert model_requests == ["plan", "draft", "draft"]
+            assert ops == expected_ops + ["studio.read_script"]
+            assert [step["step_id"] for step in new["historical_steps"]] == ["S1", "S2", "S3"]
+            assert new["s2_checkpoint_sha256"] == old["s2_checkpoint_sha256"]
+        else:
+            assert (result.status, result.reason, result.model_calls) == ("blocked", "resume_evidence_changed", 2)
+            assert model_requests == ["plan", "draft"]
+            assert ops == expected_ops
+            assert "s2_checkpoint_sha256" not in new
+            assert [step["step_id"] for step in new["historical_steps"]] == ["S1"]
+        assert new["discovery_checkpoint"] == {**old["discovery_checkpoint"], "refreshed_from_run_id": old_run}
+        assert "return 'updated'" not in repr(new)
+        return
     if model_planned:
         expected = ["plan", "draft"] if mode == "match" else ["plan"]
         assert model_requests == expected

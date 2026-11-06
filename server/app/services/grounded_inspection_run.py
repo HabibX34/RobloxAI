@@ -150,6 +150,7 @@ class GroundedInspectionRun:
         job_attempt_id: str | None = None,
         resume_source: DiscoveryCheckpoint | None = None,
         discovery_saved: Callable[[], None] | None = None,
+        s2_saved: Callable[[], None] | None = None,
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
@@ -231,7 +232,9 @@ class GroundedInspectionRun:
                 register_read(step_id, "studio.inspect_hierarchy", root, {"max_depth": depth})
                 return
             try:
-                if self._discover_module:
+                if step_id == "S2" and resume_source is not None and resume_source.s2 is not None:
+                    self._drafter.restore_read(proposal.proposal_id, step_id, resume_source.s2.action_json)
+                elif self._discover_module:
                     evidence = self._drafter.evidence(proposal.proposal_id)
                     # Choose deterministically among authenticated hierarchy
                     # observations in scope, regardless of reply ordering.
@@ -266,6 +269,7 @@ class GroundedInspectionRun:
                 model_budget=self._model.snapshot(),
                 checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
                 job_attempt_id=job_attempt_id, resume_source=resume_source, discovery_saved=discovery_saved,
+                s2_saved=s2_saved,
             )
         finally:
             self._model.on_reserve = None

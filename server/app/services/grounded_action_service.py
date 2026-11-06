@@ -416,6 +416,25 @@ class GroundedActionService:
                 raise GroundedGenerationError("Trusted autonomy policy does not allow unattended read drafting")
             contract.draft_request_from_action(action)
 
+    def restore_read(self, proposal_id: str, step_id: str, action_json: str) -> None:
+        """Register one saved read as a new draft against current observations."""
+        with self._lock:
+            self._selected_step(proposal_id, step_id)
+            evidence = self.evidence(proposal_id)
+            try:
+                packet = json.dumps({
+                    "schema_version": 1, "proposal_id": proposal_id, "step_id": step_id,
+                    "actions": [json.loads(action_json)],
+                })
+                batch = self._actions.propose_actions(packet, proposal_id=proposal_id, step_id=step_id)
+            except (ValueError, ActionStateError) as exc:
+                raise GroundedDraftError("Saved read failed strict validation.") from exc
+            try:
+                self._validate_grounding(batch, evidence)
+            except Exception:
+                self._actions.discard_batch(batch.batch_id)
+                raise
+
     def propose(self, proposal_id: str, step_id: str, *, goal: str) -> GroundedActionDraft:
         """Call model once and REGISTER only a fully grounded, inert batch.
 
