@@ -75,3 +75,17 @@ finally:
 ```
 
 If the probe succeeds, start a new job with the retry arguments above. Keep the same selected profile for both attempts. The model and effective generation settings are part of the job intent. Native model-planned resume remains pending.
+
+## Windows S1 resume verified, S2 draft blocked
+
+On 2026-11-06, the fallback profile passed the provider probe. The operator interrupted a new job at the saved S1 checkpoint. On resume, a fresh Studio session completed S1, and both checkpoint lineage and the saved model-plan digest matched the interrupted run. The resumed record carried two cumulative model calls and 8,192 reserved model output tokens.
+
+The run then stopped at S2 with `grounded_draft_refused`. Its history shows one reserved Studio action and one S1 hierarchy decision. No S2 read was dispatched. The native checkpoint and plan restoration checks passed. Completion through S2 remains pending.
+
+The existing Step 16 demo can isolate draft validation with the same configured model and live Studio hierarchy. Start it from `server`:
+
+```powershell
+rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
+```
+
+Pair with the new token, then enter `inspect`, `draft`, and `exit`. Capture the `Reason:` line if the demo refuses the draft. The demo has its own plan, goal, and provider settings, so a successful draft there does not establish the cause of the earlier refusal.
