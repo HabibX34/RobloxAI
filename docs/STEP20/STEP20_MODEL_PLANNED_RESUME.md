@@ -186,3 +186,28 @@ rpy .\try_grounded_inspection_run.py @s2Args --durable-job --pause-after-s2
 ```
 
 Pair Studio, interrupt at the saved S2 checkpoint, and use the new job ID with the resume and readback commands in [Windows S2 recovery check](#windows-s2-recovery-check). If S3 is refused, capture the `draft_failure` code.
+
+### Windows v0.6.1 result and v0.6.2 module selection
+
+On 2026-11-06, Windows v0.6.1 passed 169 focused tests in 8.54 seconds and 4,297 full-suite tests in 111.96 seconds, with 20 skips. The validation profile resumed through S2 and stopped at S3 with `draft_script_target_unobserved`. GPT-OSS first returned `ollama_http_error`. After the operator ran the model manually, a new job reached the S2 pause and resumed through S2 before S3 returned `invalid_action_schema`. Both S3 refusals occurred before dispatch. The logs do not establish the cause of the HTTP error.
+
+v0.6.2 adds `--s3-select-module` for a durable three-step model-planned inspection. S3 presents only fresh, in-scope ModuleScripts that have not been read and accepts one candidate number. Trusted code creates the read packet, validates it against current observations and policy, and checks the returned class. An empty candidate list or invalid response blocks S3. The flag is part of the job intent.
+
+Local verification passed 14 loopback scenarios, including invalid candidate and empty candidate cases, schema migration, and a simulated CLI resume through S3 with bounded module selection. Full pytest and native Windows v0.6.2 validation remain pending.
+
+Install over v0.6.1 and retain the `step20-validation` profile for both attempts. Use the existing `$s2Args` and a new job. The earlier attempts have terminal outcomes.
+
+```powershell
+rpy -m pytest -q tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_grounded_action_service.py tests/test_read_only_executor_http.py tests/test_scoped_cas_transport.py
+rpy -m pytest -q
+rpy .\try_grounded_inspection_run.py @s2Args --s3-select-module --durable-job --pause-after-s2
+```
+
+Pair Studio and press Enter. Interrupt at `S2 checkpoint saved`, then resume with the same profile and flag. Pair again before pressing Enter.
+
+```powershell
+$s2JobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @s2Args --s3-select-module --resume-job "$s2JobId"
+```
+
+Expect S1 through S3 to complete with three cumulative model calls. Then verify the saved S2 digest and predecessor link using the readback commands in [Windows S2 recovery check](#windows-s2-recovery-check).
