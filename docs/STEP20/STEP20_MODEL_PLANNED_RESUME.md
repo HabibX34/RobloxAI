@@ -115,10 +115,16 @@ $jobId = Read-Host "Paste the new interrupted job ID"
 rpy .\try_grounded_inspection_run.py @modelArgs --resume-job "$jobId"
 ```
 
-Native Windows completion through S2 remains pending. Local validation passed 132 focused tests and 4,311 full-suite tests with two skips. A simulated Ollama and Studio CLI run confirmed JSON mode on both model calls and completed S1/S2. An invalid JSON draft was refused before S2 dispatch.
+Before the live retry, local validation passed 132 focused tests and 4,311 full-suite tests with two skips. A simulated Ollama and Studio CLI run confirmed JSON mode on both model calls and completed S1/S2. An invalid JSON draft was refused before S2 dispatch.
 
 ### Windows v0.5.1 drafting check
 
 On 2026-11-06, the Windows focused suite passed 132 tests in 6.06 seconds. The full suite passed 4,293 tests with 20 skips in 108.83 seconds. In the live Step 16 demo, the paired Bridge returned a complete hierarchy and `ministral-3:14b` generated a validated `studio.read_script` draft for the observed ModuleScript. The operator exited after drafting.
 
-The subsequent Step 20 command stopped during argument parsing with missing `--project` and `--root`, consistent with the PowerShell argument array being lost after restart. Rebuild `$modelDb`, `$goal`, and `$modelArgs` using [Retry on Windows](#retry-on-windows), then start a new durable job. End-to-end resume through S2 remains pending.
+The subsequent Step 20 command stopped during argument parsing with missing `--project` and `--root`, consistent with the PowerShell argument array being lost after restart. The operator then rebuilt the session variables and started the successful run below.
+
+### Windows v0.5.1 resume completed through S2
+
+On 2026-11-06, the operator stopped a new durable job after S1 saved, then paired Studio again and resumed the same job. The resumed CLI reported `completed` with S1 and S2, two cumulative model calls, 8,192 reserved model output tokens, and two reserved Studio actions. Planning, drafting, and read failure fields were all null.
+
+The completed run ID was `1fe98af3-a3c2-4a67-a680-9087ca64bda0`. Separate-process readback for this completed run is pending. Use the same database file that was passed to both attempts and the readback commands in [Retry on Windows](#retry-on-windows). Verify the interrupted and completed attempts, both saved step records, the predecessor link, and the matching model-plan digest.
