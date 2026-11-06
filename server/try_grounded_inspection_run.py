@@ -42,6 +42,8 @@ def main() -> int:
                         help="Wait for operator input after saving S1 of a new durable read-only job")
     pause.add_argument("--pause-after-s2", action="store_true",
                        help="Wait after S2 of a new model-planned job with at least three inspection steps")
+    parser.add_argument("--s3-select-module", action="store_true",
+                        help="Use a model-selected observed unread ModuleScript for S3 of a three-step job")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
@@ -52,6 +54,8 @@ def main() -> int:
         parser.error("--pause-after-s1 requires --durable-job")
     if args.pause_after_s2 and (not args.durable_job or args.discover_module):
         parser.error("--pause-after-s2 requires --durable-job and --goal")
+    if args.s3_select_module and (not durable or args.discover_module):
+        parser.error("--s3-select-module requires a durable model-planned job")
     if not 1 <= args.tokens_per_call <= args.output_tokens <= 65536:
         parser.error("expected positive model token limits, per call <= total <= 65536")
 
@@ -101,6 +105,7 @@ def main() -> int:
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
                     "generation": {**config["generation"], "num_predict": args.tokens_per_call},
                     "output_budget": args.output_tokens,
+                    **({"s3_select_module": True} if args.s3_select_module else {}),
                 },
             )
             attempt = cleanup.enter_context(owner.claim(
@@ -130,6 +135,7 @@ def main() -> int:
             resume_source=attempt.resume_source if attempt else None,
             discovery_saved=pause_after_s1 if args.pause_after_s1 else None,
             s2_saved=pause_after_s2 if args.pause_after_s2 else None,
+            select_s3_module=args.s3_select_module,
         )
         inspection = result.inspection
         if attempt is not None and store is not None:

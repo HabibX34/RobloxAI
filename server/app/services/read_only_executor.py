@@ -348,6 +348,7 @@ class TrustedReadOnlyExecutor:
         resume_source: DiscoveryCheckpoint | None = None,
         discovery_saved: Callable[[], None] | None = None,
         s2_saved: Callable[[], None] | None = None,
+        require_s3_module_script: bool = False,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -450,7 +451,9 @@ class TrustedReadOnlyExecutor:
                             # Report only the validated protocol code or the
                             # executor's exception class, never plugin text.
                             return result("failed", "read_failed", record.reason)
-                        if require_module_script and action.kind == "studio.read_script":
+                        if action.kind == "studio.read_script" and (
+                            require_module_script or (require_s3_module_script and step_id == "S3")
+                        ):
                             # The class may have changed between discovery and
                             # the editor read. Preserve S1, but do not certify S2.
                             script = record.receipt.script if record.receipt else None

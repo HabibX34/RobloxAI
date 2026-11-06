@@ -468,6 +468,7 @@ def test_planning_diagnostics_do_not_create_checkpoint_or_leak_text(tmp_path, mo
     ("match", False), ("changed", False), ("truncated", False), ("later_decision", False),
     ("match", True), ("changed", True), ("budget", True), ("corrupt_plan", True),
     ("s2_match", True), ("s2_changed", True), ("s2_later_decision", True),
+    ("s2_select", True), ("s2_select_invalid", True), ("s2_select_empty", True),
 ])
 def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_planned):
     from concurrent.futures import ThreadPoolExecutor
@@ -480,6 +481,7 @@ def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_plan
     policy = AutonomyPolicy(policy_from_config({}))
     root = ("ServerScriptService",)
     s2_mode = mode.startswith("s2_")
+    select_s3 = mode.startswith("s2_select")
     later_decision = mode.endswith("later_decision")
     token_limit = 1536 if s2_mode else 1024
     intent = inspection_intent_fingerprint(
@@ -515,6 +517,15 @@ def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_plan
                         ] + ([{"id": "S3", "title": "Read another module", "description": "Inspect another module",
                                "kind": "inspect", "depends_on": ["S2"]}] if s2_mode else []),
                     })
+                if select_s3 and not first:
+                    payload = json.loads(prompt)
+                    assert payload["untrusted_observed_candidates"] == [
+                        {"candidate": 1, "path": [*root, "OtherModule"]},
+                    ]
+                    model_requests.append("select")
+                    if mode == "s2_select_invalid":
+                        return '{"candidate":999}'
+                    return '{"candidate":1}'
                 payload = json.loads(prompt.split("\n", 1)[1])
                 selection = payload["TRUSTED_SELECTION"]
                 step_id = "S3" if s2_mode and (not first or len(model_requests) == 2) else "S2"
@@ -550,6 +561,7 @@ def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_plan
                     resume_source=attempt.resume_source,
                     discovery_saved=stop if first and not s2_mode and not later_decision else None,
                     s2_saved=stop if first and s2_mode and not later_decision else None,
+                    select_s3_module=select_s3,
                 )
                 ops = []
                 sequence = 0
@@ -575,7 +587,9 @@ def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_plan
                                 names[0] = "RenamedModule"
                             reply["result"]["truncated"] = mode == "truncated"
                         nodes.extend({
-                            "path": [*root, name], "class_name": "ModuleScript", "child_count": 0,
+                            "path": [*root, name],
+                            "class_name": "Folder" if mode == "s2_select_empty" and name == "OtherModule" else "ModuleScript",
+                            "child_count": 0,
                         } for name in names)
                     else:
                         target = "OtherModule" if len(ops) == 3 else "ExampleModule"
@@ -665,12 +679,19 @@ def test_durable_resume_revalidates_over_fresh_bridge(tmp_path, mode, model_plan
     assert owner.store.get(old_run) == old
     if s2_mode:
         expected_ops = ["studio.inspect_hierarchy", "studio.read_script"]
-        if mode == "s2_match":
+        if mode in {"s2_match", "s2_select"}:
             assert (result.status, result.model_calls) == ("completed", 3)
-            assert model_requests == ["plan", "draft", "draft"]
+            assert model_requests == ["plan", "draft", "select" if select_s3 else "draft"]
             assert ops == expected_ops + ["studio.read_script"]
             assert [step["step_id"] for step in new["historical_steps"]] == ["S1", "S2", "S3"]
             assert new["s2_checkpoint_sha256"] == old["s2_checkpoint_sha256"]
+        elif select_s3:
+            assert (result.status, result.reason) == ("blocked", "grounded_draft_refused")
+            expected_failure = "invalid_module_selection" if mode == "s2_select_invalid" else "no_unread_module"
+            assert result.draft_failure == expected_failure
+            assert model_requests == (["plan", "draft", "select"] if mode == "s2_select_invalid" else ["plan", "draft"])
+            assert ops == expected_ops
+            assert [step["step_id"] for step in new["historical_steps"]] == ["S1", "S2"]
         else:
             assert (result.status, result.reason, result.model_calls) == ("blocked", "resume_evidence_changed", 2)
             assert model_requests == ["plan", "draft"]
