@@ -14,11 +14,11 @@ The generic `--pause-after-step S3` command pauses at an intermediate checkpoint
 
 Local direct execution passed six later-checkpoint scenarios and sixteen existing loopback scenarios, plus schema migration and historical readback. Recovery succeeded after S3 in a four-step plan and after S7 in an eight-step plan. Changed evidence, corrupt checkpoints, missing checkpoints, and an earlier S4 decision were refused. A separate CLI simulation paused after S3, paired again, revalidated S1 through S3 without model redrafting, and completed S4. A generic S1 pause in a two-step plan also passed.
 
-The full pytest suite is unavailable in this workspace. Windows v0.7 regression and native acceptance are pending. The preceding Windows v0.6.3 regression passed 174 focused tests and 4,302 full-suite tests, with 20 skips.
+Windows regression for the corrected v0.7.2 source passed: 119 focused tests in 10.73 seconds, all six recovery cases collected in 0.22 seconds, and 4,308 full-suite passes with 20 skips in 114.73 seconds. These are developer-reported native Windows results. The local workspace still lacks pytest. Live Studio recovery after S3 and separate-process checkpoint readback remain pending.
 
 ## Windows acceptance
 
-Install the v0.7 package over v0.6.3 using its README_INSTALL.md. Use the same working model profile. In a disposable Studio place, put three ModuleScripts named Checkpoint, CheckpointTwo, and CheckpointThree directly under ServerScriptService. Keep the hierarchy and their source stable between attempts.
+Install the v0.7 package over v0.6.3 using its README_INSTALL.md and apply both test collection corrections described below. Use the same working model profile. In a disposable Studio place, put three ModuleScripts named Checkpoint, CheckpointTwo, and CheckpointThree directly under ServerScriptService. Keep the hierarchy and their source stable between attempts.
 
 From server, run the focused and full regression:
 
@@ -70,3 +70,13 @@ The Windows v0.7.1 focused command exposed a second collection error: pytest for
 
 An AST check confirmed that all six cases have no parameter/default conflict. Earlier direct invocation bypassed pytest collection and missed this defect. Real pytest is unavailable in the local environment and installation failed, so no pytest pass is claimed. Next run the focused command with `--collect-only`, then the focused suite and full suite before native recovery validation. This change affects the test signature only.
 
+
+## Windows v0.7.2 regression accepted
+
+The developer reported GitHub up to date and successful Windows validation after both test collection corrections:
+
+- Focused checkpoint, job, executor, HTTP, and recovery suite: **119 passed in 10.73 seconds**.
+- Recovery test collection: **6 tests collected in 0.22 seconds**, covering matching four/eight-step recovery, changed evidence, tampering, a checkpoint gap, and a later decision.
+- Full regression: **4,308 passed, 20 skipped in 114.73 seconds**.
+
+This resolves the import and parametrization collection failures. It does not yet establish live Studio recovery after S3. Next use the copied-database four-step validation above, interrupt at the S3 checkpoint, resume with fresh pairing, and reopen both attempts to compare the predecessor, plan, S2, and S3 digests. No application source changes are needed for this validation.
