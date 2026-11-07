@@ -10,6 +10,8 @@ Schema 7 adds checkpoints for S3 through S8 and preserves schemas 1 through 6. E
 
 The generic `--pause-after-step S3` command pauses at an intermediate checkpoint. The earlier S1 and S2 pause commands remain available. `--select-observed-modules` supports the later steps of bounded inspection plans. The selection mode and model configuration must remain the same across attempts.
 
+The next candidate, [operator question review v0.8](OPERATOR_QUESTION_REVIEW.md), adds explicit answers for jobs blocked on pre-inspection questions. Its Windows acceptance is pending.
+
 ## Validation
 
 Local direct execution passed six later-checkpoint scenarios and sixteen existing loopback scenarios, plus schema migration and historical readback. Recovery succeeded after S3 in a four-step plan and after S7 in an eight-step plan. Changed evidence, corrupt checkpoints, missing checkpoints, and an earlier S4 decision were refused. A separate CLI simulation paused after S3, paired again, revalidated S1 through S3 without model redrafting, and completed S4. A generic S1 pause in a two-step plan also passed.
