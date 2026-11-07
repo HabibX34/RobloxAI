@@ -142,3 +142,9 @@ Code inspection found that operator answers were appended only to project refere
 All 14 warning-strict unittest tests passed locally after this change, including assertions that answers are in the current request rather than project reference data. The synthetic subprocess CLI flow passed. Full pytest and native v0.8.2 validation remain pending.
 
 Do not retry the old job for completion acceptance: only 4,096 output tokens remain, while revised planning and module selection need two allocations. Changing its budget settings would also fail the intent check. Preserve it as history. Create a new job after v0.8.2 installation with a 16,384-token total limit, leaving the per-call limit at 4,096. Use exactly those settings throughout that job. Three successful planning/selection allocations still reserve 12,288 tokens; the extra capacity permits one additional clarification round within the existing three-attempt limit. Rerun the regression commands above before repeating the live scenario.
+
+## Fresh v0.8.2 native question checkpoint
+
+On 2026-11-07 the developer created job `be14faa3-02d4-46f5-b271-fe3608d39eb0` using a 16,384-token total budget and 4,096 tokens per call. Initial attempt `f5e3d5ec-1f59-4a9c-89e9-74baf7d0e94b`, run `30b2ea74-20b5-4f68-812b-afa8b17992cd`, stopped at blocked/open_questions with two questions, one model call, 4,096 reserved output tokens, no completed steps, and zero Studio actions. No planning, draft, or read failure was reported.
+
+This verifies the new job's initial question checkpoint only. Next retrieve the questions using this new job ID, provide explicit nonempty answers, and submit them using the same arguments. Reviewed execution and provenance readback are pending. No v0.8.2 Windows regression output has been supplied in this update.
