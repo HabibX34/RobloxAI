@@ -57,3 +57,9 @@ $newRun.discovery_checkpoint.model_plan_sha256 -and ($newRun.discovery_checkpoin
 Expect an interrupted first attempt and a completed second attempt. The resumed run should contain S1 through S4 with one action per step and four cumulative model calls. All four comparisons should return True.
 
 Human decision recovery and uncertain write reconciliation remain open in Step 20.
+
+## v0.7.1 test collection correction
+
+The first Windows v0.7 focused pytest command stopped during collection because the new recovery test used a bare sibling-module import. v0.7.1 changes it to `from tests.test_read_only_executor_http import TOKEN, answer, pair, post`, matching the repository's `tests` package. No application or schema change is involved.
+
+The earlier direct harness added `tests/` to the import path and masked this problem. The corrected check imports the package without that path addition and directly exercises all six recovery scenarios. Full pytest and native Windows acceptance remain pending. Install the v0.7.1 test-file hotfix over v0.7 and rerun the focused and full commands above before the live recovery validation.
