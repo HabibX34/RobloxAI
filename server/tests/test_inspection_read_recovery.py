@@ -26,7 +26,7 @@ from tests.test_read_only_executor_http import TOKEN, answer, pair, post
     ("match", 4, 3), ("match", 8, 7), ("changed", 4, 3),
     ("tampered", 4, 3), ("gap", 4, 3), ("later_decision", 4, 3),
 ])
-def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count=4, pause_at=3):
+def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count, pause_at):
     path = tmp_path / "recovery.sqlite3"
     owner = InspectionJobOwner(path)
     policy = AutonomyPolicy(policy_from_config({}))
