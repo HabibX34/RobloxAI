@@ -1,5 +1,7 @@
 # Step 20 model-planned inspection resume
 
+The next recovery milestone is documented in [Read checkpoint recovery v0.7](READ_CHECKPOINT_RECOVERY.md). Native Windows acceptance for v0.7 is pending.
+
 [Documentation index](../README.md) · [Step 19 inspection guide](../STEP19/STEP19_INSPECTION_RUN.md) · [Step 20 issue archive](../open_issues/Step_20_issue-023_durable-jobs-checkpoints-and-restart-recovery.md)
 
 Model-Planned Resume v0.5 restores a saved read-only plan and its model-token reservations after an interruption at S1. The resumed attempt pairs a fresh Studio Bridge and checks a fresh hierarchy against the stored checkpoint before drafting later reads. Eligible plans have at least two inspection steps and no open questions. Schema 5 records a plan digest alongside the hierarchy digest and checkpoint lineage.
