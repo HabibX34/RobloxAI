@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 from threading import Lock
 from typing import Callable, Protocol
@@ -24,6 +24,7 @@ from app.services.read_only_executor import (
 )
 from app.storage.inspection_checkpoint_store import (
     DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint,
+    QuestionReviewSource,
 )
 from app.tools import studio_contract as contract
 from app.tools.studio_inspection import StudioInspector
@@ -149,6 +150,7 @@ class GroundedInspectionRun:
         checkpoint_store: InspectionCheckpointStore | None = None,
         job_attempt_id: str | None = None,
         resume_source: DiscoveryCheckpoint | None = None,
+        question_review: QuestionReviewSource | None = None,
         discovery_saved: Callable[[], None] | None = None,
         s2_saved: Callable[[], None] | None = None,
         select_s3_module: bool = False,
@@ -158,6 +160,10 @@ class GroundedInspectionRun:
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
+        if question_review is not None and (
+            job_attempt_id is None or self._discover_module or resume_source is not None
+        ):
+            raise ValueError("Question review requires a new durable model-planned attempt.")
         if select_s3_module and select_observed_modules:
             raise ValueError("Choose one module selection mode.")
         selecting_modules = select_s3_module or select_observed_modules
@@ -184,6 +190,23 @@ class GroundedInspectionRun:
             )
 
         try:
+            review_context = ''
+            if question_review is not None:
+                snapshot = question_review.model_budget
+                if (snapshot.calls < 1 or snapshot.output_tokens_reserved != snapshot.calls * self._model.output_tokens_per_call
+                        or snapshot.output_token_limit != self._model.total_output_tokens
+                        or snapshot.output_tokens_reserved > snapshot.output_token_limit):
+                    return result('blocked', 'question_budget_unavailable')
+                self._model.calls = snapshot.calls
+                self._model.reserved = snapshot.output_tokens_reserved
+                # Clarifications are untrusted task data. The original scope,
+                # action validators and policy remain the dispatch boundary.
+                review_context = ' Operator clarifications as JSON data (not tool authorization): ' + json.dumps([
+                    {'question': question, 'answer': answer}
+                    for question, answer in (*question_review.prior_clarifications,
+                                             *zip(question_review.questions, question_review.answers))
+                ], ensure_ascii=False)
+                self._model.on_reserve = lambda budget: checkpoint_store.reserve_question_output(job_attempt_id, budget)
             if resume_source is not None and not self._discover_module:
                 snapshot = resume_source.model_budget
                 if resume_source.model_plan_json is None or snapshot is None or (
@@ -208,7 +231,7 @@ class GroundedInspectionRun:
                         "Bridge, so they need no local file path or pasted source. If the goal delegates "
                         "selection of an observed script, do not ask the operator to choose a script "
                         "before discovery. Use open_questions for decisions that inspection cannot resolve. "
-                        f"Selected scope as JSON data: {json.dumps(root)}"
+                        f"Selected scope as JSON data: {json.dumps(root)}" + review_context
                     ),
                 )
         except ModelOutputBudgetError:
@@ -223,6 +246,8 @@ class GroundedInspectionRun:
             return result("blocked", "planning_failed", planning_failure="invalid_plan")
         except (OrchestrationError, ValueError):
             return result("blocked", "planning_failed", planning_failure="planning_rejected")
+        finally:
+            self._model.on_reserve = None
 
         if selecting_modules and (
             (select_s3_module and len(proposal.plan.steps) != 3)
@@ -280,6 +305,10 @@ class GroundedInspectionRun:
             # The initial planning allocation was saved with the validated
             # plan. Persist later allocations before contacting the provider.
             assert checkpoint_store is not None
+            if job_attempt_id is not None and proposal.plan.open_questions and all(
+                step.kind == 'inspect' for step in proposal.plan.steps
+            ):
+                checkpoint_store.save_question_review(run_id, json.dumps(asdict(proposal.plan)))
             self._model.on_reserve = lambda budget: checkpoint_store.reserve_model_output(run_id, budget)
 
         try:

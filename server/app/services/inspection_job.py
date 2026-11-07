@@ -18,7 +18,7 @@ from uuid import UUID, uuid4
 from app.services.autonomy_policy import AutonomyPolicy, PolicyRequest
 from app.services.write_target_lock import StudioTargetLock
 from app.storage.inspection_checkpoint_store import (
-    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore,
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, QuestionReviewSource,
 )
 from app.tools import studio_contract as contract
 
@@ -55,6 +55,7 @@ class OwnedInspectionAttempt:
     job_id: str
     attempt_id: str
     resume_source: DiscoveryCheckpoint | None = None
+    question_review: QuestionReviewSource | None = None
 
 
 class InspectionJobOwner:
@@ -71,10 +72,15 @@ class InspectionJobOwner:
     def claim(
         self, fingerprint: str, *, restart_job: str | None = None, resume_job: str | None = None,
         model_planned_resume: bool = False,
+        answer_job: str | None = None, answers: dict[str, str] | None = None,
     ):
-        if restart_job is not None and resume_job is not None:
-            raise InspectionCheckpointError("Choose restart or resume.")
-        existing_job = resume_job if resume_job is not None else restart_job
+        if sum(value is not None for value in (restart_job, resume_job, answer_job)) > 1:
+            raise InspectionCheckpointError("Choose restart, resume, or question review.")
+        if (answer_job is None) != (answers is None):
+            raise InspectionCheckpointError("Question review requires a job and an answer mapping.")
+        if answer_job is not None and not model_planned_resume:
+            raise InspectionCheckpointError("Question review requires model-planned inspection.")
+        existing_job = answer_job or resume_job or restart_job
         try:
             job_id = UUID(existing_job) if existing_job is not None else uuid4()
         except (TypeError, ValueError, AttributeError) as exc:
@@ -97,5 +103,10 @@ class InspectionJobOwner:
             attempt_id, source = self.store.open_job_attempt(
                 str(job_id), fingerprint, restart=restart_job is not None, resume=resume_job is not None,
                 model_planned_resume=model_planned_resume,
+                answer_questions=answer_job is not None, answers=answers,
             )
-            yield OwnedInspectionAttempt(str(job_id), attempt_id, source)
+            yield OwnedInspectionAttempt(
+                str(job_id), attempt_id,
+                source if isinstance(source, DiscoveryCheckpoint) else None,
+                source if isinstance(source, QuestionReviewSource) else None,
+            )

@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 7
+_SCHEMA_VERSION = 8
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -34,6 +34,18 @@ class ModelBudgetCheckpoint:
     calls: int
     output_tokens_reserved: int
     output_token_limit: int
+
+
+@dataclass(frozen=True)
+class QuestionReviewSource:
+    """Operator clarification data, never an execution approval."""
+
+    run_id: str
+    plan_sha256: str
+    questions: tuple[str, ...]
+    answers: tuple[str, ...]
+    model_budget: ModelBudgetCheckpoint
+    prior_clarifications: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -111,8 +123,15 @@ class InspectionCheckpointStore:
                         if version == 5 and target >= 6:
                             self._upgrade_s2(db)
                             version = 6
-                        if version == 6 and target == 7:
+                        if version == 6 and target >= 7:
                             self._upgrade_read_checkpoints(db)
+                            version = 7
+                        if version == 7 and target >= 8:
+                            self._upgrade_questions(db)
+                            version = 8
+                        if version == 8 and target < 8:
+                            self._downgrade_questions(db)
+                            version = 7
                         if version == 7 and target < 7:
                             self._downgrade_read_checkpoints(db)
                             version = 6
@@ -328,6 +347,139 @@ class InspectionCheckpointStore:
         db.execute("PRAGMA user_version = 6")
 
     @staticmethod
+    def _upgrade_questions(db: sqlite3.Connection) -> None:
+        db.execute("""
+            CREATE TABLE inspection_question_reviews (
+                run_id TEXT PRIMARY KEY REFERENCES inspection_runs(run_id),
+                plan_json TEXT NOT NULL,
+                plan_sha256 TEXT NOT NULL
+            )
+        """)
+        db.execute("""
+            CREATE TABLE inspection_question_answers (
+                attempt_id TEXT PRIMARY KEY REFERENCES inspection_job_attempts(attempt_id),
+                source_run_id TEXT NOT NULL REFERENCES inspection_question_reviews(run_id),
+                answers_json TEXT NOT NULL,
+                context_sha256 TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                provenance TEXT NOT NULL CHECK (provenance = 'operator_answer_file'),
+                model_calls INTEGER NOT NULL,
+                output_tokens_reserved INTEGER NOT NULL,
+                output_token_limit INTEGER NOT NULL
+            )
+        """)
+        db.execute("PRAGMA user_version = 8")
+
+    @staticmethod
+    def _downgrade_questions(db: sqlite3.Connection) -> None:
+        if (db.execute("SELECT 1 FROM inspection_question_reviews LIMIT 1").fetchone()
+                or db.execute("SELECT 1 FROM inspection_question_answers LIMIT 1").fetchone()):
+            raise InspectionCheckpointError("Cannot downgrade a database with question review history.")
+        db.execute("DROP TABLE inspection_question_answers")
+        db.execute("DROP TABLE inspection_question_reviews")
+        db.execute("PRAGMA user_version = 7")
+
+    def save_question_review(self, run_id: str, plan_json: str) -> None:
+        from app.assistant.planner import Planner
+        plan = Planner(None).parse_plan(plan_json)
+        if not plan.open_questions or any(step.kind != 'inspect' for step in plan.steps):
+            raise InspectionCheckpointError("Question review requires an inspection plan with questions.")
+        with self._transaction(write=True, minimum_schema=8) as db:
+            self._assert_active_run_owner(db, run_id)
+            row = db.execute("""
+                SELECT s.open_questions_json FROM inspection_job_state s
+                JOIN inspection_runs r ON r.run_id = s.run_id
+                JOIN inspection_job_attempts a ON a.run_id = r.run_id
+                WHERE r.run_id = ? AND r.status = 'unfinished' AND a.status = 'active'
+            """, (run_id,)).fetchone()
+            if row is None or tuple(json.loads(row[0])) != plan.open_questions:
+                raise InspectionCheckpointError("Question checkpoint differs from the active plan.")
+            db.execute("INSERT INTO inspection_question_reviews VALUES (?, ?, ?)", (
+                run_id, plan_json, sha256(plan_json.encode('utf-8')).hexdigest(),
+            ))
+
+    @staticmethod
+    def _question_source(
+        db: sqlite3.Connection, run_id: str, answers: dict[str, str], *, seen: tuple[str, ...] = (),
+    ) -> QuestionReviewSource:
+        from app.assistant.planner import Planner, PlannerValidationError
+        if run_id in seen or len(seen) >= 3:
+            raise InspectionCheckpointError('Question review lineage is invalid.')
+        row = db.execute("""
+            SELECT q.plan_json, q.plan_sha256, s.*, r.status, r.reason, r.actions_reserved
+            FROM inspection_question_reviews q
+            JOIN inspection_job_state s ON s.run_id = q.run_id
+            JOIN inspection_runs r ON r.run_id = q.run_id WHERE q.run_id = ?
+        """, (run_id,)).fetchone()
+        if row is None or row['status'] != 'blocked' or row['reason'] != 'open_questions':
+            raise InspectionCheckpointError("Only a run blocked on saved planning questions can be reviewed.")
+        if (row['actions_reserved'] != 0
+                or db.execute("SELECT 1 FROM inspection_steps WHERE run_id = ?", (run_id,)).fetchone()
+                or db.execute("SELECT 1 FROM inspection_read_decisions WHERE run_id = ?", (run_id,)).fetchone()):
+            raise InspectionCheckpointError("Question review requires no prior Studio dispatch.")
+        raw = row['plan_json']
+        if (type(raw) is not str or len(raw) > _MAX_RESUME_PLAN_CHARS
+                or sha256(raw.encode('utf-8')).hexdigest() != row['plan_sha256']):
+            raise InspectionCheckpointError("Saved question plan is damaged.")
+        try:
+            plan = Planner(None).parse_plan(raw)
+        except PlannerValidationError as exc:
+            raise InspectionCheckpointError("Saved question plan is invalid.") from exc
+        if (not plan.open_questions or tuple(json.loads(row['open_questions_json'])) != plan.open_questions
+                or any(step.kind != 'inspect' for step in plan.steps)):
+            raise InspectionCheckpointError("Saved question context differs from its plan.")
+        ids = [f'Q{index}' for index in range(1, len(plan.open_questions) + 1)]
+        if (type(answers) is not dict or set(answers) != set(ids)
+                or any(type(answer) is not str or not 1 <= len(answer.strip()) <= 500 for answer in answers.values())):
+            raise InspectionCheckpointError("Provide exactly one bounded answer for every saved question ID.")
+        prior = ()
+        parent = db.execute("""
+            SELECT q.*, j.intent_fingerprint FROM inspection_question_answers q
+            JOIN inspection_job_attempts a ON a.attempt_id = q.attempt_id
+            JOIN inspection_jobs j ON j.job_id = a.job_id WHERE a.run_id = ?
+        """, (run_id,)).fetchone()
+        if parent is not None:
+            values = json.loads(parent['answers_json'])
+            parent_source = InspectionCheckpointStore._question_source(
+                db, parent['source_run_id'], {f'Q{i}': value for i, value in enumerate(values, 1)}, seen=(*seen, run_id),
+            )
+            if InspectionCheckpointStore._answer_digest(parent['intent_fingerprint'], parent_source) != parent['context_sha256']:
+                raise InspectionCheckpointError('Question answer lineage is damaged.')
+            prior = (*parent_source.prior_clarifications, *zip(parent_source.questions, parent_source.answers))
+        current = tuple(zip(plan.open_questions, (answers[key] for key in ids)))
+        # Include prior rounds so follow-up questions do not erase earlier
+        # operator input. Keep the complete context within the existing planner bound.
+        encoded_context = json.dumps([{'question': q, 'answer': a} for q, a in (*prior, *current)], ensure_ascii=False)
+        if len(encoded_context) > 4800:
+            raise InspectionCheckpointError("Question answers exceed the bounded replanning context.")
+        budget = ModelBudgetCheckpoint(row['model_calls'], row['model_output_tokens_reserved'], row['model_output_token_limit'])
+        if (any(type(value) is not int for value in (budget.calls, budget.output_tokens_reserved, budget.output_token_limit))
+                or budget.calls < 1 or not 0 < budget.output_tokens_reserved <= budget.output_token_limit):
+            raise InspectionCheckpointError("Saved question model budget is invalid.")
+        return QuestionReviewSource(run_id, row['plan_sha256'], plan.open_questions,
+                                    tuple(answers[key].strip() for key in ids), budget, prior)
+
+    @staticmethod
+    def _answer_digest(intent: str, source: QuestionReviewSource) -> str:
+        raw = json.dumps([intent, source.run_id, source.plan_sha256, source.questions, source.answers, source.prior_clarifications],
+                         ensure_ascii=True, separators=(',', ':'))
+        return sha256(raw.encode('ascii')).hexdigest()
+
+    def reserve_question_output(self, attempt_id: str, budget: ModelBudgetCheckpoint) -> None:
+        """Record review replanning reservations before contacting the provider."""
+        with self._transaction(write=True, minimum_schema=8) as db:
+            updated = db.execute("""
+                UPDATE inspection_question_answers SET model_calls = ?, output_tokens_reserved = ?
+                WHERE attempt_id = ? AND model_calls + 1 = ?
+                  AND output_tokens_reserved < ? AND output_token_limit = ? AND ? <= output_token_limit
+                  AND EXISTS (SELECT 1 FROM inspection_job_attempts a
+                              WHERE a.attempt_id = ? AND a.status = 'active' AND a.run_id IS NULL)
+            """, (budget.calls, budget.output_tokens_reserved, attempt_id, budget.calls,
+                  budget.output_tokens_reserved, budget.output_token_limit, budget.output_tokens_reserved, attempt_id))
+            if updated.rowcount != 1:
+                raise InspectionCheckpointError("Question review reservation is stale or unavailable.")
+
+    @staticmethod
     def _read_digest(step_id: str, checkpoint: SavedReadCheckpoint) -> str:
         payload = json.dumps(
             [step_id, checkpoint.action_json, checkpoint.evidence_sha256],
@@ -384,14 +536,17 @@ class InspectionCheckpointStore:
     def open_job_attempt(
         self, job_id: str, intent_fingerprint: str, *, restart: bool, resume: bool = False,
         model_planned_resume: bool = False,
-    ) -> tuple[str, DiscoveryCheckpoint | None]:
+        answer_questions: bool = False, answers: dict[str, str] | None = None,
+    ) -> tuple[str, DiscoveryCheckpoint | QuestionReviewSource | None]:
         """Claim an attempt while the caller holds the job's kernel lock."""
+        if sum(bool(value) for value in (restart, resume, answer_questions)) > 1:
+            raise InspectionCheckpointError('Choose one job recovery mode.')
         now = datetime.now(timezone.utc).isoformat()
         attempt_id = str(uuid4())
         source = None
-        with self._transaction(write=True, minimum_schema=4 if resume else 3) as db:
+        with self._transaction(write=True, minimum_schema=8 if answer_questions else 4 if resume else 3) as db:
             ordinal = 1
-            if restart or resume:
+            if restart or resume or answer_questions:
                 job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
                 if job is None:
                     raise InspectionCheckpointError("Unknown inspection job.")
@@ -402,10 +557,19 @@ class InspectionCheckpointStore:
                     FROM inspection_job_attempts a LEFT JOIN inspection_runs r ON r.run_id = a.run_id
                     WHERE a.job_id = ? ORDER BY a.ordinal DESC LIMIT 1
                 """, (job_id,)).fetchone()
-                if last is None or last["status"] not in {"active", "interrupted"}:
+                if answer_questions:
+                    if last is None or last['status'] not in {'blocked', 'active', 'interrupted'}:
+                        raise InspectionCheckpointError("Only a blocked question job can be reviewed.")
+                    source = self._question_source(db, last['run_id'], answers)
+                elif last is None or last["status"] not in {"active", "interrupted"}:
                     raise InspectionCheckpointError("Only an interrupted inspection job can be restarted.")
-                if last["run_status"] not in {None, "unfinished"}:
+                if not answer_questions and last["run_status"] not in {None, "unfinished"}:
                     raise InspectionCheckpointError("The linked inspection already has a terminal outcome.")
+                if (not answer_questions and last['run_id'] is None
+                        and db.execute('PRAGMA user_version').fetchone()[0] >= 8
+                        and db.execute('SELECT 1 FROM inspection_question_answers WHERE attempt_id = ?',
+                                       (last['attempt_id'],)).fetchone()):
+                    raise InspectionCheckpointError('Question replanning without a saved run cannot be replayed.')
                 ordinal = last["ordinal"] + 1
                 if ordinal > 3:
                     raise InspectionCheckpointError("Inspection job attempt limit reached.")
@@ -449,6 +613,13 @@ class InspectionCheckpointStore:
                     (attempt_id, job_id, ordinal, status, started_at)
                 VALUES (?, ?, ?, 'active', ?)
             """, (attempt_id, job_id, ordinal, now))
+            if answer_questions:
+                budget = source.model_budget
+                db.execute("INSERT INTO inspection_question_answers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                    attempt_id, source.run_id, json.dumps(source.answers),
+                    self._answer_digest(intent_fingerprint, source), now, 'operator_answer_file',
+                    budget.calls, budget.output_tokens_reserved, budget.output_token_limit,
+                ))
         return attempt_id, source
 
     def finish_job_attempt(self, attempt_id: str, status: str, *, reason: str | None = None) -> None:
@@ -477,7 +648,33 @@ class InspectionCheckpointStore:
                 FROM inspection_job_attempts a LEFT JOIN inspection_runs r ON r.run_id = a.run_id
                 WHERE a.job_id = ? ORDER BY a.ordinal
             """, (job_id,))
-            return {**dict(job), "attempts": [dict(row) for row in attempts]}
+            entries = [dict(row) for row in attempts]
+            if db.execute('PRAGMA user_version').fetchone()[0] >= 8:
+                for entry in entries:
+                    pending = db.execute("""
+                        SELECT s.open_questions_json FROM inspection_question_reviews q
+                        JOIN inspection_job_state s ON s.run_id = q.run_id WHERE q.run_id = ?
+                    """, (entry['run_id'],)).fetchone()
+                    if pending is not None:
+                        entry['planning_questions'] = {
+                            f'Q{index}': question for index, question in enumerate(json.loads(pending[0]), 1)
+                        }
+                    answer = db.execute("""
+                        SELECT source_run_id, answers_json, recorded_at, provenance, context_sha256,
+                               model_calls, output_tokens_reserved, output_token_limit
+                        FROM inspection_question_answers WHERE attempt_id = ?
+                    """, (entry['attempt_id'],)).fetchone()
+                    if answer is not None:
+                        record = dict(answer)
+                        raw_answers = json.loads(record.pop('answers_json'))
+                        source = self._question_source(db, answer['source_run_id'],
+                                                      {f'Q{i}': value for i, value in enumerate(raw_answers, 1)})
+                        if self._answer_digest(job['intent_fingerprint'], source) != record['context_sha256']:
+                            raise InspectionCheckpointError('Saved operator answer provenance is damaged.')
+                        record['answers'] = {f'Q{i}': value for i, value in enumerate(raw_answers, 1)}
+                        record['can_authorize_execution'] = False
+                        entry['question_review'] = record
+            return {**dict(job), "attempts": entries}
 
     @staticmethod
     def _assert_active_run_owner(db: sqlite3.Connection, run_id: str) -> None:

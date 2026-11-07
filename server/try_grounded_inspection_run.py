@@ -15,6 +15,7 @@ from app.llm.ollama_provider import OllamaProvider
 from app.services.autonomy_policy import AutonomyPolicy, policy_from_config
 from app.services.grounded_inspection_run import GroundedInspectionRun
 from app.services.inspection_job import InspectionJobOwner, inspection_intent_fingerprint
+from app.services.inspection_question_review import read_operator_answers
 from app.services.write_target_lock import TargetLockError
 from app.storage.inspection_checkpoint_store import InspectionCheckpointError, InspectionCheckpointStore
 from app.tools.studio_bridge import LocalStudioBridgeServer, StudioBridge
@@ -37,6 +38,8 @@ def main() -> int:
     jobs.add_argument("--durable-job", action="store_true", help="Create an exclusively owned read-only job")
     jobs.add_argument("--restart-job", metavar="JOB_ID", help="Restart an interrupted job from fresh evidence")
     jobs.add_argument("--resume-job", metavar="JOB_ID", help="Resume after revalidating saved read checkpoints")
+    jobs.add_argument("--answer-questions", metavar="JOB_ID", help="Replan a blocked question job using explicit operator answers")
+    parser.add_argument("--answers-file", help="UTF-8 JSON object mapping the saved Q1, Q2, ... IDs to answers")
     pause = parser.add_mutually_exclusive_group()
     pause.add_argument("--pause-after-s1", "--pause-after-discovery", action="store_true",
                         help="Wait for operator input after saving S1 of a new durable read-only job")
@@ -52,7 +55,11 @@ def main() -> int:
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
-    durable = args.durable_job or args.restart_job is not None or args.resume_job is not None
+    durable = args.durable_job or args.restart_job is not None or args.resume_job is not None or args.answer_questions is not None
+    if (args.answer_questions is None) != (args.answers_file is None):
+        parser.error('--answer-questions requires --answers-file, and vice versa')
+    if args.answer_questions is not None and args.discover_module:
+        parser.error('Question answers require --goal')
     if durable and not args.checkpoint_db:
         parser.error("durable jobs require --checkpoint-db")
     if args.pause_after_s1 and not args.durable_job:
@@ -105,6 +112,7 @@ def main() -> int:
         input(f"{args.pause_after_step} checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
     try:
+        answers = read_operator_answers(args.answers_file) if args.answers_file is not None else None
         if durable:
             owner = InspectionJobOwner(args.checkpoint_db)
             store = owner.store
@@ -122,6 +130,7 @@ def main() -> int:
             attempt = cleanup.enter_context(owner.claim(
                 fingerprint, restart_job=args.restart_job, resume_job=args.resume_job,
                 model_planned_resume=not args.discover_module,
+                answer_job=args.answer_questions, answers=answers,
             ))
             print("Inspection job ID:", attempt.job_id, flush=True)
             print("Inspection attempt ID:", attempt.attempt_id, flush=True)
@@ -144,6 +153,7 @@ def main() -> int:
             goal, project_name=args.project, root=root, depth=args.depth,
             checkpoint_store=store, job_attempt_id=attempt.attempt_id if attempt else None,
             resume_source=attempt.resume_source if attempt else None,
+            question_review=attempt.question_review if attempt else None,
             discovery_saved=pause_after_s1 if args.pause_after_s1 else None,
             s2_saved=pause_after_s2 if args.pause_after_s2 else None,
             select_s3_module=args.s3_select_module,
