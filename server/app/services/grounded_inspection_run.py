@@ -153,6 +153,8 @@ class GroundedInspectionRun:
         s2_saved: Callable[[], None] | None = None,
         select_s3_module: bool = False,
         select_observed_modules: bool = False,
+        pause_step: str | None = None,
+        pause_saved: Callable[[], None] | None = None,
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
@@ -223,9 +225,13 @@ class GroundedInspectionRun:
             return result("blocked", "planning_failed", planning_failure="planning_rejected")
 
         if selecting_modules and (
-            len(proposal.plan.steps) != 3 or any(step.kind != "inspect" for step in proposal.plan.steps)
+            (select_s3_module and len(proposal.plan.steps) != 3)
+            or not 2 <= len(proposal.plan.steps) <= 8
+            or any(step.kind != "inspect" for step in proposal.plan.steps)
         ):
             return result("blocked", "s3_selection_plan_unavailable")
+
+        saved_reads = resume_source.read_checkpoints() if resume_source else {}
 
         def register_read(step_id: str, kind: str, target: tuple[str, ...], parameters: dict) -> None:
             assert proposal is not None
@@ -244,8 +250,8 @@ class GroundedInspectionRun:
                 register_read(step_id, "studio.inspect_hierarchy", root, {"max_depth": depth})
                 return
             try:
-                if step_id == "S2" and resume_source is not None and resume_source.s2 is not None:
-                    self._drafter.restore_read(proposal.proposal_id, step_id, resume_source.s2.action_json)
+                if step_id in saved_reads:
+                    self._drafter.restore_read(proposal.proposal_id, step_id, saved_reads[step_id].action_json)
                 elif select_observed_modules or step_id == "S3" and select_s3_module:
                     self._drafter.select_unread_module(proposal.proposal_id, step_id, root=root, goal=goal)
                 elif self._discover_module:
@@ -284,7 +290,9 @@ class GroundedInspectionRun:
                 checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
                 job_attempt_id=job_attempt_id, resume_source=resume_source, discovery_saved=discovery_saved,
                 s2_saved=s2_saved, require_s3_module_script=select_s3_module,
-                require_module_script_steps=("S2", "S3") if select_observed_modules else (),
+                require_module_script_steps=tuple(step.id for step in proposal.plan.steps[1:])
+                if select_observed_modules else (),
+                pause_step=pause_step, pause_saved=pause_saved,
             )
         finally:
             self._model.on_reserve = None

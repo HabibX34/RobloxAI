@@ -42,11 +42,13 @@ def main() -> int:
                         help="Wait for operator input after saving S1 of a new durable read-only job")
     pause.add_argument("--pause-after-s2", action="store_true",
                        help="Wait after S2 of a new model-planned job with at least three inspection steps")
+    pause.add_argument("--pause-after-step", choices=[f"S{index}" for index in range(1, 8)],
+                       help="Wait after a saved intermediate read checkpoint")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--s3-select-module", action="store_true",
                         help="Use a model-selected observed unread ModuleScript for S3 of a three-step job")
     selection.add_argument("--select-observed-modules", action="store_true",
-                           help="Select observed unread ModuleScripts by number for S2 and S3")
+                           help="Select observed unread ModuleScripts by number for later inspection steps")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
     args = parser.parse_args()
@@ -57,6 +59,8 @@ def main() -> int:
         parser.error("--pause-after-s1 requires --durable-job")
     if args.pause_after_s2 and (not args.durable_job or args.discover_module):
         parser.error("--pause-after-s2 requires --durable-job and --goal")
+    if args.pause_after_step is not None and (not args.durable_job or args.discover_module):
+        parser.error("--pause-after-step requires --durable-job and --goal")
     if (args.s3_select_module or args.select_observed_modules) and (not durable or args.discover_module):
         parser.error("Module selection requires a durable model-planned job")
     if not 1 <= args.tokens_per_call <= args.output_tokens <= 65536:
@@ -96,6 +100,9 @@ def main() -> int:
 
     def pause_after_s2() -> None:
         input("S2 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
+
+    def pause_after_step() -> None:
+        input(f"{args.pause_after_step} checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
     try:
         if durable:
@@ -141,6 +148,8 @@ def main() -> int:
             s2_saved=pause_after_s2 if args.pause_after_s2 else None,
             select_s3_module=args.s3_select_module,
             select_observed_modules=args.select_observed_modules,
+            pause_step=args.pause_after_step,
+            pause_saved=pause_after_step if args.pause_after_step is not None else None,
         )
         inspection = result.inspection
         if attempt is not None and store is not None:

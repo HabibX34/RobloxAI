@@ -48,7 +48,7 @@ from app.services.autonomy_policy import (
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 
 from app.storage.inspection_checkpoint_store import (
-    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedS2Read,
+    DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedReadCheckpoint,
 )
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
@@ -350,6 +350,8 @@ class TrustedReadOnlyExecutor:
         s2_saved: Callable[[], None] | None = None,
         require_s3_module_script: bool = False,
         require_module_script_steps: tuple[str, ...] = (),
+        pause_step: str | None = None,
+        pause_saved: Callable[[], None] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -365,7 +367,8 @@ class TrustedReadOnlyExecutor:
 
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
-        if (resume_source is not None or discovery_saved is not None or s2_saved is not None) and job_attempt_id is None:
+        if (resume_source is not None or discovery_saved is not None or s2_saved is not None
+                or pause_step is not None) and job_attempt_id is None:
             raise ValueError("Resume checkpoints require a durable inspection run.")
         with self._lock:
             completed: list[ReadStepCompletion] = []
@@ -410,14 +413,18 @@ class TrustedReadOnlyExecutor:
                         and all(step.kind == "inspect" for step in proposal.plan.steps)):
                     model_plan_json = dumps(asdict(proposal.plan), ensure_ascii=True, sort_keys=True, separators=(",", ":"))
                 track_discovery = job_attempt_id is not None and (require_module_script or model_plan_json is not None)
-                if ((discovery_saved is not None or resume_source is not None) and not track_discovery
+                if ((discovery_saved is not None or resume_source is not None or pause_step is not None)
+                        and not track_discovery
                         or resume_source is not None and model_plan_json != resume_source.model_plan_json):
                     return result("blocked", "resume_plan_unavailable")
 
-                track_s2 = model_plan_json is not None and len(proposal.plan.steps) >= 3
-                if (s2_saved is not None or resume_source is not None and resume_source.s2 is not None) and not track_s2:
+                track_reads = model_plan_json is not None and len(proposal.plan.steps) >= 3
+                saved_reads = resume_source.read_checkpoints() if resume_source else {}
+                if (s2_saved is not None or saved_reads or pause_step not in (None, "S1")) and not track_reads:
                     return result("blocked", "resume_plan_unavailable")
-                saved_s1 = False
+                if pause_step is not None and pause_step not in {step.id for step in proposal.plan.steps[:-1]}:
+                    return result("blocked", "resume_plan_unavailable")
+                saved_prefix = False
 
                 # Orchestrator validates that every prerequisite appears earlier.
                 for step in proposal.plan.steps:
@@ -466,7 +473,7 @@ class TrustedReadOnlyExecutor:
                     if self._manifest(proposal_id, step_id)[0] != manifest:
                         return result("blocked", "drafts_changed")
                     discovery_sha256 = None
-                    s2 = None
+                    read_checkpoint = None
                     if track_discovery and step_id == "S1":
                         if len(rows) == 1:
                             batch_id, action, _, _ = rows[0]
@@ -474,13 +481,13 @@ class TrustedReadOnlyExecutor:
                             if action.kind == "studio.inspect_hierarchy":
                                 discovery_sha256 = self._checkpoint_digest(receipt)
                         if discovery_sha256 is None and (resume_source is not None or discovery_saved is not None
-                                                         or s2_saved is not None):
+                                                         or s2_saved is not None or pause_step is not None):
                             return result("blocked", "resume_evidence_unavailable")
                         if resume_source is not None and discovery_sha256 != resume_source.hierarchy_sha256:
                             return result("blocked", "resume_evidence_changed")
 
-                    if track_s2 and saved_s1 and step_id == "S2":
-                        expected = resume_source.s2 if resume_source else None
+                    if track_reads and saved_prefix and step_id != "S1":
+                        expected = saved_reads.get(step_id)
                         if len(rows) == 1:
                             batch_id, action, _, _ = rows[0]
                             digest = self._checkpoint_digest(self._records[(batch_id, action.id)].receipt)
@@ -489,18 +496,20 @@ class TrustedReadOnlyExecutor:
                                     "id": action.id, "kind": action.kind, "target": action.target,
                                     "parameters": {"max_depth": action.max_depth} if action.max_depth is not None else {},
                                 }, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-                                s2 = SavedS2Read(action_json, digest)
-                        if s2 is None and (s2_saved is not None or expected is not None):
+                                read_checkpoint = SavedReadCheckpoint(action_json, digest)
+                        if read_checkpoint is None and (
+                            step_id == pause_step or step_id == "S2" and s2_saved is not None or expected is not None
+                        ):
                             return result("blocked", "resume_evidence_unavailable")
-                        if expected is not None and s2 != expected:
+                        if expected is not None and read_checkpoint != expected:
                             return result("blocked", "resume_evidence_changed")
 
                     completion = self.complete_inspect_step(proposal_id, step_id)
                     if completion.manifest_fingerprint != manifest:
                         return result("blocked", "drafts_changed")
                     if checkpoint_store is not None and run_id is not None:
-                        if s2 is not None:
-                            checkpoint_store.save_step(run_id, completion, s2=s2)
+                        if read_checkpoint is not None:
+                            checkpoint_store.save_step(run_id, completion, read_checkpoint=read_checkpoint)
                         elif discovery_sha256 is None:
                             checkpoint_store.save_step(run_id, completion)
                         else:
@@ -510,11 +519,15 @@ class TrustedReadOnlyExecutor:
                             )
                     completed.append(completion)
                     if discovery_sha256 is not None:
-                        saved_s1 = True
+                        saved_prefix = True
                         if discovery_saved is not None:
                             discovery_saved()
-                    if s2 is not None and s2_saved is not None:
-                        s2_saved()
+                    if step_id != "S1":
+                        saved_prefix = saved_prefix and read_checkpoint is not None
+                        if read_checkpoint is not None and step_id == "S2" and s2_saved is not None:
+                            s2_saved()
+                    if saved_prefix and step_id == pause_step and pause_saved is not None:
+                        pause_saved()
                 self._budget._check_live()
                 step_id = None
                 return result("completed")
