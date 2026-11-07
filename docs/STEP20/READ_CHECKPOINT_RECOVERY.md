@@ -63,3 +63,10 @@ Human decision recovery and uncertain write reconciliation remain open in Step 2
 The first Windows v0.7 focused pytest command stopped during collection because the new recovery test used a bare sibling-module import. v0.7.1 changes it to `from tests.test_read_only_executor_http import TOKEN, answer, pair, post`, matching the repository's `tests` package. No application or schema change is involved.
 
 The earlier direct harness added `tests/` to the import path and masked this problem. The corrected check imports the package without that path addition and directly exercises all six recovery scenarios. Full pytest and native Windows acceptance remain pending. Install the v0.7.1 test-file hotfix over v0.7 and rerun the focused and full commands above before the live recovery validation.
+
+## v0.7.2 parametrization correction
+
+The Windows v0.7.1 focused command exposed a second collection error: pytest forbids default values on parametrized arguments. The corrected signature is `def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count, pause_at):`. Keep the v0.7.1 package-qualified helper import.
+
+An AST check confirmed that all six cases have no parameter/default conflict. Earlier direct invocation bypassed pytest collection and missed this defect. Real pytest is unavailable in the local environment and installation failed, so no pytest pass is claimed. Next run the focused command with `--collect-only`, then the focused suite and full suite before native recovery validation. This change affects the test signature only.
+
