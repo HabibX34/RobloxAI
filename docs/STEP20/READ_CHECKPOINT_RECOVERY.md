@@ -1,0 +1,59 @@
+# Step 20 read checkpoint recovery v0.7
+
+[Documentation index](../README.md) · [Earlier inspection recovery milestones](STEP20_MODEL_PLANNED_RESUME.md) · [Step 20 issue](https://github.com/HabibX34/RobloxAI/issues/23)
+
+v0.7 extends the accepted S1 and S2 recovery path to subsequent completed reads in a validated inspection plan of up to eight steps. Each recoverable step contains one successful read with a complete hierarchy or validated script evidence. The saved checkpoints must form a contiguous prefix. Resume restores the plan and model reservations, pairs a fresh Studio session, and repeats each saved read against current observations, scope, and policy. Every evidence digest must match before the run advances.
+
+The model drafts or selects only the remaining reads. Returned script source stays in memory. Checkpoints store the read request and evidence digest. A prior read decision beyond the saved prefix, changed source or hierarchy, a damaged checkpoint, or a gap in the prefix prevents recovery.
+
+Schema 7 adds checkpoints for S3 through S8 and preserves schemas 1 through 6. Empty schema-7 checkpoint tables can be downgraded transactionally. Downgrade is refused after later checkpoints have been recorded. Existing S2 checkpoint digests keep their representation.
+
+The generic `--pause-after-step S3` command pauses at an intermediate checkpoint. The earlier S1 and S2 pause commands remain available. `--select-observed-modules` supports the later steps of bounded inspection plans. The selection mode and model configuration must remain the same across attempts.
+
+## Validation
+
+Local direct execution passed six later-checkpoint scenarios and sixteen existing loopback scenarios, plus schema migration and historical readback. Recovery succeeded after S3 in a four-step plan and after S7 in an eight-step plan. Changed evidence, corrupt checkpoints, missing checkpoints, and an earlier S4 decision were refused. A separate CLI simulation paused after S3, paired again, revalidated S1 through S3 without model redrafting, and completed S4. A generic S1 pause in a two-step plan also passed.
+
+The full pytest suite is unavailable in this workspace. Windows v0.7 regression and native acceptance are pending. The preceding Windows v0.6.3 regression passed 174 focused tests and 4,302 full-suite tests, with 20 skips.
+
+## Windows acceptance
+
+Install the v0.7 package over v0.6.3 using its README_INSTALL.md. Use the same working model profile. In a disposable Studio place, put three ModuleScripts named Checkpoint, CheckpointTwo, and CheckpointThree directly under ServerScriptService. Keep the hierarchy and their source stable between attempts.
+
+From server, run the focused and full regression:
+
+```powershell
+rpy -m pytest -q tests/test_inspection_read_recovery.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+```
+
+Create a copy of the existing checkpoint database for a new four-step job:
+
+```powershell
+$sourceDb = Join-Path $env:LOCALAPPDATA "RobloxAI\Inspection\checkpoints.sqlite3"
+$recoveryDb = Join-Path (Split-Path -Parent $sourceDb) ("read-recovery-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath $sourceDb -Destination $recoveryDb
+$recoveryGoal = "Plan exactly four read-only inspect steps. S1 inspects ServerScriptService. S2 depends on S1 and reads Checkpoint. S3 depends on S2 and reads CheckpointTwo. S4 depends on S3 and reads CheckpointThree. These are observed ModuleScripts. Use exactly one read per step. The Bridge is paired and no operator decision is needed, so return an empty open_questions array."
+$recoveryArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $recoveryGoal, "--checkpoint-db", $recoveryDb, "--tokens-per-call", "4096", "--output-tokens", "16384", "--select-observed-modules")
+rpy .\try_grounded_inspection_run.py @recoveryArgs --durable-job --pause-after-step S3
+```
+
+Copy the new job ID, pair the Bridge, and press Enter. At `S3 checkpoint saved`, press Ctrl+C. Resume using the same profile and arguments, then pair with the new token:
+
+```powershell
+$recoveryJobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @recoveryArgs --resume-job "$recoveryJobId"
+$job = rpy .\try_read_only_executor.py --checkpoint-db "$recoveryDb" --show-job "$recoveryJobId" | ConvertFrom-Json
+$job.attempts | Format-Table ordinal, status, run_id, run_status
+$oldRun = rpy .\try_read_only_executor.py --checkpoint-db "$recoveryDb" --show-run ($job.attempts[0].run_id) | ConvertFrom-Json
+$newRun = rpy .\try_read_only_executor.py --checkpoint-db "$recoveryDb" --show-run ($job.attempts[-1].run_id) | ConvertFrom-Json
+$newRun.historical_steps | Format-Table step_id, action_count
+$newRun.discovery_checkpoint.refreshed_from_run_id -eq $oldRun.run_id
+$newRun.s2_checkpoint_sha256 -and ($newRun.s2_checkpoint_sha256 -eq $oldRun.s2_checkpoint_sha256)
+$newRun.read_checkpoint_sha256.S3 -and ($newRun.read_checkpoint_sha256.S3 -eq $oldRun.read_checkpoint_sha256.S3)
+$newRun.discovery_checkpoint.model_plan_sha256 -and ($newRun.discovery_checkpoint.model_plan_sha256 -eq $oldRun.discovery_checkpoint.model_plan_sha256)
+```
+
+Expect an interrupted first attempt and a completed second attempt. The resumed run should contain S1 through S4 with one action per step and four cumulative model calls. All four comparisons should return True.
+
+Human decision recovery and uncertain write reconciliation remain open in Step 20.
