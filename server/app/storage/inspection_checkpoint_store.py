@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 import sqlite3
 from typing import TYPE_CHECKING
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 if TYPE_CHECKING:
     from app.services.action_service import ActionBatch
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 9
+_SCHEMA_VERSION = 10
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -76,6 +76,10 @@ class DiscoveryCheckpoint:
 
 class InspectionCheckpointError(RuntimeError):
     """Checkpoint storage is unavailable, incompatible, or out of sequence."""
+
+
+class InspectionJobStopped(InspectionCheckpointError):
+    """A committed operator stop fences additional checkpoint work."""
 
 
 class InspectionCheckpointStore:
@@ -134,6 +138,12 @@ class InspectionCheckpointStore:
                             version = 8
                         if version == 8 and target >= 9:
                             self._upgrade_module_choices(db)
+                            version = 9
+                        if version == 9 and target >= 10:
+                            self._upgrade_cancellations(db)
+                            version = 10
+                        if version == 10 and target < 10:
+                            self._downgrade_cancellations(db)
                             version = 9
                         if version == 9 and target < 9:
                             self._downgrade_module_choices(db)
@@ -354,6 +364,104 @@ class InspectionCheckpointStore:
             raise InspectionCheckpointError("Cannot downgrade a database with later read checkpoints.")
         db.execute("DROP TABLE inspection_read_checkpoints")
         db.execute("PRAGMA user_version = 6")
+
+    @staticmethod
+    def _upgrade_cancellations(db: sqlite3.Connection) -> None:
+        db.execute('''
+            CREATE TABLE inspection_job_cancellations (
+                job_id TEXT PRIMARY KEY REFERENCES inspection_jobs(job_id),
+                requested_at TEXT NOT NULL,
+                reason TEXT NOT NULL CHECK (reason = 'operator_cancelled'),
+                provenance TEXT NOT NULL CHECK (provenance = 'operator_cli'),
+                context_sha256 TEXT NOT NULL
+            )
+        ''')
+        db.execute('PRAGMA user_version = 10')
+
+    @staticmethod
+    def _downgrade_cancellations(db: sqlite3.Connection) -> None:
+        if db.execute('SELECT 1 FROM inspection_job_cancellations LIMIT 1').fetchone():
+            raise InspectionCheckpointError('Cannot downgrade a database with durable stop history.')
+        db.execute('DROP TABLE inspection_job_cancellations')
+        db.execute('PRAGMA user_version = 9')
+
+    @staticmethod
+    def _cancel_digest(job_id: str, intent: str, requested_at: str) -> str:
+        raw = json.dumps([job_id, intent, requested_at, 'operator_cancelled', 'operator_cli'], separators=(',', ':'))
+        return sha256(raw.encode('utf-8')).hexdigest()
+
+    @staticmethod
+    def _cancellation(db: sqlite3.Connection, job_id: str) -> dict | None:
+        if db.execute('PRAGMA user_version').fetchone()[0] < 10:
+            return None
+        row = db.execute('''
+            SELECT c.*, j.intent_fingerprint FROM inspection_job_cancellations c
+            JOIN inspection_jobs j ON j.job_id = c.job_id WHERE c.job_id = ?
+        ''', (job_id,)).fetchone()
+        if row is None:
+            return None
+        if (row['reason'] != 'operator_cancelled' or row['provenance'] != 'operator_cli'
+                or InspectionCheckpointStore._cancel_digest(job_id, row['intent_fingerprint'], row['requested_at']) != row['context_sha256']):
+            raise InspectionCheckpointError('Durable stop history is damaged.')
+        return {key: row[key] for key in ('job_id', 'requested_at', 'reason', 'provenance', 'context_sha256')}
+
+    def request_job_cancel(self, job_id: str) -> dict:
+        """Request a durable stop; never claim an in-flight operation is quiescent."""
+        try:
+            job_id = str(UUID(job_id))
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise InspectionCheckpointError('Invalid inspection job UUID.') from exc
+        # schema_version selects rw rather than rwc: a typo never creates a DB.
+        with self._transaction(write=True, schema_version=10) as db:
+            job = db.execute('SELECT intent_fingerprint FROM inspection_jobs WHERE job_id = ?', (job_id,)).fetchone()
+            if job is None:
+                raise InspectionCheckpointError('Unknown inspection job.')
+            record = self._cancellation(db, job_id)
+            if record is None:
+                last = db.execute('''
+                    SELECT a.status, r.status AS run_status, r.reason FROM inspection_job_attempts a
+                    LEFT JOIN inspection_runs r ON r.run_id = a.run_id
+                    WHERE a.job_id = ? ORDER BY a.ordinal DESC LIMIT 1
+                ''', (job_id,)).fetchone()
+                active = last is not None and last['status'] in {'active', 'interrupted'} and last['run_status'] in {None, 'unfinished'}
+                pending = last is not None and last['run_status'] == 'blocked' and last['reason'] == 'open_questions'
+                if not active and not pending:
+                    raise InspectionCheckpointError('The inspection job already has a terminal outcome.')
+                now = datetime.now(timezone.utc).isoformat()
+                db.execute('INSERT INTO inspection_job_cancellations VALUES (?, ?, ?, ?, ?)', (
+                    job_id, now, 'operator_cancelled', 'operator_cli', self._cancel_digest(job_id, job[0], now),
+                ))
+                record = self._cancellation(db, job_id)
+        return {**record, 'cancel_requested': True, 'quiescence_confirmed': False, 'can_authorize_execution': False}
+
+    def job_cancel_requested(self, job_id: str) -> bool:
+        with self._transaction(write=False) as db:
+            if db.execute('PRAGMA user_version').fetchone()[0] < 3 or not db.execute(
+                'SELECT 1 FROM inspection_jobs WHERE job_id = ?', (job_id,),
+            ).fetchone():
+                raise InspectionCheckpointError('Unknown inspection job for stop check.')
+            return self._cancellation(db, job_id) is not None
+
+    def attempt_cancel_requested(self, attempt_id: str) -> bool:
+        with self._transaction(write=False) as db:
+            if db.execute('PRAGMA user_version').fetchone()[0] < 3:
+                raise InspectionCheckpointError('A durable stop check requires an inspection attempt.')
+            owner = db.execute('SELECT job_id FROM inspection_job_attempts WHERE attempt_id = ?', (attempt_id,)).fetchone()
+            if owner is None:
+                raise InspectionCheckpointError('Unknown inspection attempt for stop check.')
+            return self._cancellation(db, owner[0]) is not None
+
+    @staticmethod
+    def _run_cancelled(db: sqlite3.Connection, run_id: str) -> bool:
+        if db.execute('PRAGMA user_version').fetchone()[0] < 10:
+            return False
+        owner = db.execute('SELECT job_id FROM inspection_job_attempts WHERE run_id = ?', (run_id,)).fetchone()
+        return owner is not None and InspectionCheckpointStore._cancellation(db, owner[0]) is not None
+
+    @staticmethod
+    def _require_live_run(db: sqlite3.Connection, run_id: str) -> None:
+        if InspectionCheckpointStore._run_cancelled(db, run_id):
+            raise InspectionJobStopped('A durable operator stop prevents new checkpoint work.')
 
     @staticmethod
     def _upgrade_module_choices(db: sqlite3.Connection) -> None:
@@ -614,6 +722,8 @@ class InspectionCheckpointStore:
                 job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
                 if job is None:
                     raise InspectionCheckpointError("Unknown inspection job.")
+                if self._cancellation(db, job_id) is not None:
+                    raise InspectionCheckpointError('A durable operator stop prevents further job attempts.')
                 if job["intent_fingerprint"] != intent_fingerprint:
                     raise InspectionCheckpointError("Restart intent or configuration differs from the original job.")
                 last = db.execute("""
@@ -769,7 +879,12 @@ class InspectionCheckpointStore:
                         record['answers'] = {f'Q{i}': value for i, value in enumerate(raw_answers, 1)}
                         record['can_authorize_execution'] = False
                         entry['question_review'] = record
-            return {**dict(job), "attempts": entries}
+            result = {**dict(job), "attempts": entries}
+            cancellation = self._cancellation(db, job_id)
+            if cancellation is not None:
+                result['cancellation'] = {**cancellation, 'cancel_requested': True,
+                                          'quiescence_confirmed': False, 'can_authorize_execution': False}
+            return result
 
     @staticmethod
     def _assert_active_run_owner(db: sqlite3.Connection, run_id: str) -> None:
@@ -827,6 +942,7 @@ class InspectionCheckpointStore:
         """Commit each additional reservation before the next provider request."""
         with self._transaction(write=True) as db:
             self._assert_active_run_owner(db, run_id)
+            self._require_live_run(db, run_id)
             updated = db.execute("""
                 UPDATE inspection_job_state SET model_calls = ?, model_output_tokens_reserved = ?
                 WHERE run_id = ? AND model_calls + 1 = ?
@@ -846,6 +962,7 @@ class InspectionCheckpointStore:
         """Keep policy provenance separate from proof that a read completed."""
         with self._transaction(write=True) as db:
             self._assert_active_run_owner(db, run_id)
+            self._require_live_run(db, run_id)
             inserted = db.execute("""
                 INSERT INTO inspection_read_decisions
                     (run_id, step_id, batch_id, action_id, action_fingerprint, policy_fingerprint,
@@ -891,6 +1008,7 @@ class InspectionCheckpointStore:
             minimum_schema = 6
         with self._transaction(write=True, minimum_schema=minimum_schema) as db:
             self._assert_active_run_owner(db, run_id)
+            self._require_live_run(db, run_id)
             inserted = db.execute("""
                 INSERT INTO inspection_steps
                     (run_id, step_id, manifest_fingerprint, action_count, recorded_at)
@@ -942,9 +1060,15 @@ class InspectionCheckpointStore:
                     self._read_digest(step.step_id, read_checkpoint),
                 ))
 
-    def finish(self, run_id: str, result: InspectionRunResult) -> None:
+    def finish(self, run_id: str, result: InspectionRunResult) -> InspectionRunResult:
         with self._transaction(write=True) as db:
             self._assert_active_run_owner(db, run_id)
+            # Serialize terminal completion against operator stop requests.
+            # A request committed first wins; an already completed run makes
+            # a later stop command refuse rather than claim successful cancellation.
+            if self._run_cancelled(db, run_id):
+                result = replace(result, status='cancelled', reason='operator_cancelled',
+                                 budget=replace(result.budget, cancelled=True))
             updated = db.execute("""
                 UPDATE inspection_runs SET status = ?, finished_at = ?, reason = ?, stopped_at = ?,
                     read_failure = ?, actions_reserved = ?, elapsed_seconds = ?
@@ -954,6 +1078,7 @@ class InspectionCheckpointStore:
                   run_id, result.proposal_id))
             if updated.rowcount != 1:
                 raise InspectionCheckpointError("Run is already finalized or unavailable.")
+        return result
 
     def get(self, run_id: str) -> dict[str, object] | None:
         """Return historical metadata with a consistent read-only SQLite snapshot."""

@@ -49,6 +49,7 @@ from app.services.autonomy_policy import (
 
 from app.storage.inspection_checkpoint_store import (
     DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedReadCheckpoint,
+    InspectionJobStopped,
 )
 from app.tools import studio_contract as contract
 # Step 11 independently validates target, operation, and canonical parameters.
@@ -388,7 +389,9 @@ class TrustedReadOnlyExecutor:
                 )
                 if persist and checkpoint_store is not None and run_id is not None:
                     try:
-                        checkpoint_store.finish(run_id, outcome)
+                        persisted = checkpoint_store.finish(run_id, outcome)
+                        if persisted is not None:
+                            outcome = persisted
                     except InspectionCheckpointError:
                         return replace(outcome, status="blocked", reason="checkpoint_unavailable")
                 return outcome
@@ -531,6 +534,9 @@ class TrustedReadOnlyExecutor:
                 self._budget._check_live()
                 step_id = None
                 return result("completed")
+            except InspectionJobStopped:
+                self._budget.cancel()
+                return result('cancelled', 'operator_cancelled')
             except InspectionCheckpointError:
                 return result("blocked", "checkpoint_unavailable", persist=False)
             except NoObservedModuleError:

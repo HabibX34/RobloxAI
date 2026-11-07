@@ -19,6 +19,7 @@ from app.services.autonomy_policy import (
     AutonomyBudgetError, AutonomyPolicy, AutonomyRunBudget, ModelOutputBudgetError,
 )
 from app.services.grounded_action_service import GroundedActionService, GroundedDraftError
+from app.services.inspection_job_control import InspectionJobBudget
 from app.services.read_only_executor import (
     InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
 )
@@ -124,11 +125,12 @@ class GroundedInspectionRun:
         make_model: Callable[[int, float], ModelSession],
         *, total_output_tokens: int = 8192, output_tokens_per_call: int = 2048,
         discover_module: bool = False,
+        cancel_check: Callable[[], bool] | None = None,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
                 or not 1 <= output_tokens_per_call <= total_output_tokens <= 65536):
             raise ValueError("Expected positive model token limits, per call <= total <= 65536.")
-        self._budget = AutonomyRunBudget(policy.settings)
+        self._budget = InspectionJobBudget(policy.settings, cancel_check=cancel_check)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
         self._discover_module = discover_module
         self._planner = Planner(self._model)
@@ -160,6 +162,8 @@ class GroundedInspectionRun:
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
+        if job_attempt_id is not None:
+            self._budget.bind_durable_stop(lambda: checkpoint_store.attempt_cancel_requested(job_attempt_id))
         if question_review is not None and (
             job_attempt_id is None or self._discover_module or resume_source is not None
         ):
@@ -189,6 +193,8 @@ class GroundedInspectionRun:
         draft_failure = None
 
         def result(status, reason=None, inspection=None, *, planning_failure=None):
+            if status == 'cancelled' and self._budget.durable_stop_observed:
+                reason = 'operator_cancelled'
             return GroundedRunResult(
                 status, reason, proposal, inspection, self._model.calls, self._model.reserved,
                 planning_failure, draft_failure,
