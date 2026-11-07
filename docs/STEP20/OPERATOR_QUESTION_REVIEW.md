@@ -30,7 +30,7 @@ Local validation used pip's vendored requests as a temporary dependency adapter.
 
 ## Install and regression
 
-Install the v0.8 ZIP over accepted v0.7.2 using README_INSTALL.md and its compatibility checker, then apply the v0.8.1 test cleanup hotfix. From server:
+Install v0.8 and its v0.8.1 cleanup correction, then apply the v0.8.2 clarified-planning update before repeating native acceptance. From server:
 
 ```powershell
 rpy -m unittest -v tests.test_inspection_question_review
@@ -50,7 +50,7 @@ $questionDb = Join-Path (Split-Path -Parent $sourceDb) ("question-review-" + [gu
 Copy-Item -LiteralPath $sourceDb -Destination $questionDb
 
 $questionGoal = "Before choosing the script to read, ask me which ModuleScript should be selected. I have not chosen yet. Plan exactly two read-only inspect steps: S1 inspects ServerScriptService, and S2 depends on S1 and reads the selected observed ModuleScript. Preserve this unresolved operator choice in open_questions."
-$questionArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $questionGoal, "--checkpoint-db", $questionDb, "--tokens-per-call", "4096", "--output-tokens", "12288", "--select-observed-modules")
+$questionArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $questionGoal, "--checkpoint-db", $questionDb, "--tokens-per-call", "4096", "--output-tokens", "16384", "--select-observed-modules")
 
 rpy .\try_grounded_inspection_run.py @questionArgs --durable-job
 ```
@@ -132,3 +132,13 @@ On 2026-11-07, the developer's new Windows job `93cbebf1-f140-4973-92c0-aff73be9
 The developer reopened the job through `--show-job` and retrieved both stable IDs Q1 and Q2. The source attempt is `bd697c52-e0dd-4686-a0b2-390763ae1b85`; its blocked run is `5ace2909-7f27-4042-9a34-3d5fc14cc803`.
 
 This verifies native blocking and saved-question readback. Answer-file submission, the reviewed attempt, fresh read completion, and answer-provenance readback remain pending. Every saved question requires a nonempty answer. A blank Read-Host response must be corrected in the operator answer mapping before saving it. No private answer contents are recorded here.
+
+## Native reviewed attempt blocked again and v0.8.2 candidate
+
+The operator submitted nonempty answers for both saved questions of job `93cbebf1-f140-4973-92c0-aff73be9e7db`. Reviewed attempt `63086e3f-64a9-4512-90e6-f67cc0bec5d7`, run `deeba704-f72f-46bf-a7de-73da0cf77968`, remained blocked/open_questions because the model repeated the module-choice question. It preserved two cumulative model calls, 8,192 reserved tokens, and zero Studio actions. This is a native safe-stop result, not successful reviewed execution. No private answer contents are published here.
+
+Code inspection found that operator answers were appended only to project reference context, while the current request still instructed the model to ask the operator. This is a plausible contributor to the repeated question, not a proven model-internal cause. v0.8.2 places the complete recorded clarification lineage in the current follow-up request and frames the original objective as the prior request. It explicitly retains genuinely unresolved questions. It never clears questions automatically or grants action authority. Scope, policy, schema, token reservations, and attempt limits are unchanged.
+
+All 14 warning-strict unittest tests passed locally after this change, including assertions that answers are in the current request rather than project reference data. The synthetic subprocess CLI flow passed. Full pytest and native v0.8.2 validation remain pending.
+
+Do not retry the old job for completion acceptance: only 4,096 output tokens remain, while revised planning and module selection need two allocations. Changing its budget settings would also fail the intent check. Preserve it as history. Create a new job after v0.8.2 installation with a 16,384-token total limit, leaving the per-call limit at 4,096. Use exactly those settings throughout that job. Three successful planning/selection allocations still reserve 12,288 tokens; the extra capacity permits one additional clarification round within the existing three-attempt limit. Rerun the regression commands above before repeating the live scenario.
