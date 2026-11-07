@@ -32,7 +32,7 @@ The local warning-strict unittest suite passed **36 tests**: 12 new job-control 
 
 A real two-CLI subprocess simulation with a synthetic authenticated Studio peer saved S1, recorded a stop from the second process, continued from the first process's pause, and ended cancelled without dispatching S2. Separate-process run/job readback and restart refusal passed. The scenario used zero model calls. The existing explicit-module CLI simulation also passed.
 
-Local tests used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.10 regression and native acceptance remain pending. The accepted v0.9 Windows milestone remains unchanged.
+Local tests used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.10 regression is accepted from the developer's supplied output: 36 warning-strict unittest passes, 155 focused pytest passes with 23 passing subtests, and 4,344 full-suite passes with 20 skips and 23 passing subtests. Native two-PowerShell stop acceptance remains pending. The accepted v0.9 Windows milestone remains unchanged.
 
 ## Install and regression
 
@@ -110,3 +110,13 @@ rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root Server
 ```
 
 Expect refusal mentioning the durable operator stop before any listener or pairing token is created. Record Windows regression and native outputs before accepting this milestone. Human approval-grant recovery, general free-text resolution, uncertain-provider recovery and write reconciliation remain open.
+
+## Windows v0.10 regression accepted
+
+The developer reported GitHub up to date and supplied successful Windows output on 2026-11-07:
+
+- Warning-strict unittest: **36 tests passed in 4.229 seconds**.
+- Focused pytest: **155 passed, 23 subtests passed in 16.16 seconds**.
+- Full pytest: **4,344 passed, 20 skipped, 23 subtests passed in 120.36 seconds**.
+
+This accepts the Windows regression for the candidate. Native stop execution, cancelled history readback, and refusal to revive the stopped job remain pending. The next validation is the model-free two-PowerShell discovery scenario above. No implementation change or repeat full regression is needed before that check.
