@@ -255,7 +255,7 @@ Expect three completed steps and three cumulative model calls. Use the saved-ste
 
 On 2026-11-07, Windows v0.6.3 passed 174 focused tests in 10.75 seconds and 4,302 full-suite tests in 114.99 seconds, with 20 skips. The operator interrupted a new job after its S2 checkpoint saved, paired Studio again, and resumed the same job using `--select-observed-modules`.
 
-The resumed run completed S1, S2, and S3 with three cumulative model calls, 12,288 reserved model output tokens, and three reserved Studio actions. Planning, drafting, and read failure fields were null. Separate-process readback of this completed run remains pending.
+The resumed run completed S1, S2, and S3 with three cumulative model calls, 12,288 reserved model output tokens, and three reserved Studio actions. Planning, drafting, and read failure fields were null. Separate-process Windows readback confirmed an interrupted first attempt with an unfinished run and a completed second attempt with a completed run. S1, S2, and S3 each persisted one action. The predecessor link, S2 checkpoint digest, and model-plan digest comparisons all returned `True`. Native Windows acceptance for v0.6.3 recovery after S2 is complete.
 
 Use the same checkpoint database and reopen the interrupted and completed attempts:
 
