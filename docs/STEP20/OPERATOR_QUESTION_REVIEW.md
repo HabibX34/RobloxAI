@@ -124,3 +124,11 @@ On 2026-11-07 the developer supplied successful Windows results after the explic
 - Full pytest: **4,322 passed, 20 skipped, 15 subtests passed in 116.36 seconds**.
 
 The four Windows cleanup failures are resolved by this rerun. Native question-review acceptance is still pending: create a new question-blocked job, supply explicit answers, pair again, complete fresh reads, and reopen the source/answer provenance using the commands above. No application changes or repeat regression are required before this live validation.
+
+## Native pending questions persisted
+
+On 2026-11-07, the developer's new Windows job `93cbebf1-f140-4973-92c0-aff73be9e7db` stopped with `blocked` / `open_questions` before Studio dispatch. The run recorded two planning questions, one model call, 4,096 reserved output tokens, no completed steps, and zero reserved Studio actions. No planning, draft, or read failure was reported.
+
+The developer reopened the job through `--show-job` and retrieved both stable IDs Q1 and Q2. The source attempt is `bd697c52-e0dd-4686-a0b2-390763ae1b85`; its blocked run is `5ace2909-7f27-4042-9a34-3d5fc14cc803`.
+
+This verifies native blocking and saved-question readback. Answer-file submission, the reviewed attempt, fresh read completion, and answer-provenance readback remain pending. Every saved question requires a nonempty answer. A blank Read-Host response must be corrected in the operator answer mapping before saving it. No private answer contents are recorded here.
