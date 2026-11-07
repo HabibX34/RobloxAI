@@ -46,6 +46,7 @@ from app.services.autonomy_policy import (
     AutonomyPolicy, AutonomyRunBudget, AutonomyBudgetError, BudgetSnapshot, ModelOutputBudgetError, PolicyRequest,
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
+from app.services.job_runtime import JobRuntimeBudgetError
 
 from app.storage.inspection_checkpoint_store import (
     DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedReadCheckpoint,
@@ -545,6 +546,8 @@ class TrustedReadOnlyExecutor:
                 return result("blocked", "grounded_draft_refused")
             except ModelOutputBudgetError:
                 return result("budget_exhausted", "model_output_budget_exhausted")
+            except JobRuntimeBudgetError as exc:
+                return result('budget_exhausted', exc.code)
             except AutonomyBudgetError:
                 return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
             except (ReadExecutionError, ProposalNotFoundError, contract.StudioProtocolError):

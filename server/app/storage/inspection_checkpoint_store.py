@@ -16,6 +16,8 @@ import sqlite3
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
+from app.storage.inspection_runtime_store import InspectionRuntimeStoreMixin
+
 if TYPE_CHECKING:
     from app.services.action_service import ActionBatch
     from app.services.autonomy_policy import PolicyDecision
@@ -23,7 +25,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 10
+_SCHEMA_VERSION = 11
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -82,7 +84,7 @@ class InspectionJobStopped(InspectionCheckpointError):
     """A committed operator stop fences additional checkpoint work."""
 
 
-class InspectionCheckpointStore:
+class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
     """Store historical evidence references independently of chat and authority."""
 
     def __init__(self, path: str | Path) -> None:
@@ -91,10 +93,11 @@ class InspectionCheckpointStore:
     @contextmanager
     def _transaction(
         self, *, write: bool, schema_version: int | None = None, minimum_schema: int = 2,
+        existing_only: bool = False,
     ):
         # Use a fresh connection for each operation. BEGIN IMMEDIATE serializes
         # schema initialization and updates across multiple local processes.
-        mode = "ro" if not write else "rw" if schema_version is not None else "rwc"
+        mode = "ro" if not write else "rw" if schema_version is not None or existing_only else "rwc"
         uri = self._path.as_uri() + f"?mode={mode}"
         try:
             with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db:
@@ -141,6 +144,12 @@ class InspectionCheckpointStore:
                             version = 9
                         if version == 9 and target >= 10:
                             self._upgrade_cancellations(db)
+                            version = 10
+                        if version == 10 and target >= 11:
+                            self._upgrade_runtime(db)
+                            version = 11
+                        if version == 11 and target < 11:
+                            self._downgrade_runtime(db)
                             version = 10
                         if version == 10 and target < 10:
                             self._downgrade_cancellations(db)
@@ -411,8 +420,8 @@ class InspectionCheckpointStore:
             job_id = str(UUID(job_id))
         except (ValueError, TypeError, AttributeError) as exc:
             raise InspectionCheckpointError('Invalid inspection job UUID.') from exc
-        # schema_version selects rw rather than rwc: a typo never creates a DB.
-        with self._transaction(write=True, schema_version=10) as db:
+        # Open rw without forcing a downgrade: a typo never creates a DB.
+        with self._transaction(write=True, minimum_schema=10, existing_only=True) as db:
             job = db.execute('SELECT intent_fingerprint FROM inspection_jobs WHERE job_id = ?', (job_id,)).fetchone()
             if job is None:
                 raise InspectionCheckpointError('Unknown inspection job.')
@@ -880,6 +889,13 @@ class InspectionCheckpointStore:
                         record['can_authorize_execution'] = False
                         entry['question_review'] = record
             result = {**dict(job), "attempts": entries}
+            runtime = self._runtime_read(db, job_id)
+            if runtime is not None:
+                result['runtime'] = self._runtime_public(runtime, self._runtime_now())
+                # Last persisted phase is history, not proof of a live owner.
+                result['runtime']['attempt_status'] = next(
+                    entry['status'] for entry in entries if entry['attempt_id'] == runtime['attempt_id'])
+                result['runtime']['latest_attempt_status'] = entries[-1]['status']
             cancellation = self._cancellation(db, job_id)
             if cancellation is not None:
                 result['cancellation'] = {**cancellation, 'cancel_requested': True,

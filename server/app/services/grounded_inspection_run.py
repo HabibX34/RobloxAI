@@ -20,6 +20,7 @@ from app.services.autonomy_policy import (
 )
 from app.services.grounded_action_service import GroundedActionService, GroundedDraftError
 from app.services.inspection_job_control import InspectionJobBudget
+from app.services.job_runtime import DurableJobRuntime, JobRuntimeBudgetError
 from app.services.read_only_executor import (
     InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
 )
@@ -58,6 +59,7 @@ class _BudgetedModel:
         self.calls = 0
         self.reserved = 0
         self.on_reserve: Callable[[ModelBudgetCheckpoint], None] | None = None
+        self.runtime: DurableJobRuntime | None = None
 
     def snapshot(self) -> ModelBudgetCheckpoint:
         return ModelBudgetCheckpoint(self.calls, self.reserved, self.total_output_tokens)
@@ -70,6 +72,13 @@ class _BudgetedModel:
         # Reserve before dispatch. A timeout or failed response does not
         # refund tokens because the provider may already have generated them.
         allocation = ModelBudgetCheckpoint(self.calls + 1, self.reserved + limit, self.total_output_tokens)
+        if self.runtime is not None:
+            saved = self.runtime.reserve_model(prompt, system, limit)
+            if (saved['model_calls'], saved['output_tokens_reserved']) != (allocation.calls, allocation.output_tokens_reserved):
+                raise InspectionCheckpointError('Model and cumulative reservation history differ.')
+            # This reservation is already durable even if the older run
+            # checkpoint hook fails before a provider is constructed.
+            self.calls, self.reserved = allocation.calls, allocation.output_tokens_reserved
         if self.on_reserve is not None:
             self.on_reserve(allocation)
         self.calls = allocation.calls
@@ -126,12 +135,22 @@ class GroundedInspectionRun:
         *, total_output_tokens: int = 8192, output_tokens_per_call: int = 2048,
         discover_module: bool = False,
         cancel_check: Callable[[], bool] | None = None,
+        runtime: DurableJobRuntime | None = None,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
                 or not 1 <= output_tokens_per_call <= total_output_tokens <= 65536):
             raise ValueError("Expected positive model token limits, per call <= total <= 65536.")
         self._budget = InspectionJobBudget(policy.settings, cancel_check=cancel_check)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
+        self._runtime = runtime
+        if runtime is not None:
+            self._budget.bind_runtime(runtime)
+            usage = runtime.snapshot()
+            if usage['limits']['output_tokens'] != total_output_tokens:
+                raise ValueError('Runtime and controller output limits must match')
+            self._model.runtime = runtime
+            self._model.calls = usage['model_calls']
+            self._model.reserved = usage['output_tokens_reserved']
         self._discover_module = discover_module
         self._planner = Planner(self._model)
         planner = _ModuleDiscoveryPlanner() if discover_module else self._planner
@@ -162,6 +181,8 @@ class GroundedInspectionRun:
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
+        if self._runtime is not None and self._runtime.attempt_id != job_attempt_id:
+            raise ValueError('Runtime must belong to this durable attempt')
         if job_attempt_id is not None:
             self._budget.bind_durable_stop(lambda: checkpoint_store.attempt_cancel_requested(job_attempt_id))
         if question_review is not None and (
@@ -195,6 +216,15 @@ class GroundedInspectionRun:
         def result(status, reason=None, inspection=None, *, planning_failure=None):
             if status == 'cancelled' and self._budget.durable_stop_observed:
                 reason = 'operator_cancelled'
+            if self._runtime is not None:
+                phase = ('awaiting_decision' if reason == 'open_questions' else
+                         'interrupted' if reason == 'checkpoint_unavailable' else status)
+                try:
+                    saved = self._runtime.transition(phase)
+                    if saved['phase'] == 'cancelled':
+                        status, reason = 'cancelled', 'operator_cancelled'
+                except (InspectionCheckpointError, JobRuntimeBudgetError):
+                    status, reason = 'blocked', 'checkpoint_unavailable'
             return GroundedRunResult(
                 status, reason, proposal, inspection, self._model.calls, self._model.reserved,
                 planning_failure, draft_failure,
@@ -208,8 +238,11 @@ class GroundedInspectionRun:
                         or snapshot.output_token_limit != self._model.total_output_tokens
                         or snapshot.output_tokens_reserved > snapshot.output_token_limit):
                     return result('blocked', 'question_budget_unavailable')
-                self._model.calls = snapshot.calls
-                self._model.reserved = snapshot.output_tokens_reserved
+                if self._runtime is not None and (snapshot.calls > self._model.calls
+                                                 or snapshot.output_tokens_reserved > self._model.reserved):
+                    return result('blocked', 'question_budget_unavailable')
+                self._model.calls = max(self._model.calls, snapshot.calls)
+                self._model.reserved = max(self._model.reserved, snapshot.output_tokens_reserved)
                 # Keep explicit operator follow-up in the current request. The
                 # planner may omit reference context, and the prior goal can
                 # still contain an instruction to ask the now-answered question.
@@ -240,8 +273,11 @@ class GroundedInspectionRun:
                 ):
                     return result("blocked", "resume_plan_unavailable")
                 restored = self._planner.parse_plan(resume_source.model_plan_json)
-                self._model.calls = snapshot.calls
-                self._model.reserved = snapshot.output_tokens_reserved
+                if self._runtime is not None and (snapshot.calls > self._model.calls
+                                                 or snapshot.output_tokens_reserved > self._model.reserved):
+                    return result('blocked', 'resume_plan_unavailable')
+                self._model.calls = max(self._model.calls, snapshot.calls)
+                self._model.reserved = max(self._model.reserved, snapshot.output_tokens_reserved)
                 proposal = self._orchestrator.register_plan(restored, project_name=project_name)
             elif question_review is not None and review_target is not None:
                 # The operator explicitly chose a deterministic two-read
@@ -268,10 +304,14 @@ class GroundedInspectionRun:
                 )
         except ModelOutputBudgetError:
             return result("budget_exhausted", "model_output_budget_exhausted")
+        except JobRuntimeBudgetError as exc:
+            return result('budget_exhausted', exc.code)
         except AutonomyBudgetError:
             return result("cancelled" if self._budget.snapshot().cancelled else "budget_exhausted")
         except RunModelError as exc:
             return result("blocked", "planning_failed", planning_failure=exc.failure)
+        except InspectionCheckpointError:
+            return result('blocked', 'checkpoint_unavailable')
         except PlannerValidationError:
             if resume_source is not None:
                 return result("blocked", "resume_plan_unavailable")
@@ -351,6 +391,8 @@ class GroundedInspectionRun:
             self._model.on_reserve = lambda budget: checkpoint_store.reserve_model_output(run_id, budget)
 
         try:
+            if self._runtime is not None:
+                self._runtime.transition('running')
             inspection = self._executor.run_inspection_plan(
                 proposal.proposal_id, checkpoint_store=checkpoint_store,
                 prepare_step=prepare, read_scope=root, require_module_script=self._discover_module,
@@ -362,6 +404,10 @@ class GroundedInspectionRun:
                 if select_observed_modules or review_target is not None else (),
                 pause_step=pause_step, pause_saved=pause_saved,
             )
+        except JobRuntimeBudgetError as exc:
+            return result('budget_exhausted', exc.code)
+        except InspectionCheckpointError:
+            return result('blocked', 'checkpoint_unavailable')
         finally:
             self._model.on_reserve = None
         return result(inspection.status, inspection.reason, inspection)

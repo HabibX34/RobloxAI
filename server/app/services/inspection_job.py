@@ -26,6 +26,7 @@ from app.tools import studio_contract as contract
 def inspection_intent_fingerprint(
     policy: AutonomyPolicy, *, goal: str, project_name: str, root: tuple[str, ...],
     depth: int, discover_module: bool, model_settings: dict | None,
+    runtime_limits: dict | None = None,
 ) -> str:
     """Revalidate the operator's current read intent and hash its exact settings."""
     request = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth)
@@ -46,6 +47,9 @@ def inspection_intent_fingerprint(
         "mode": "discover_module" if discover_module else "model_planned",
         "policy": decision.policy_fingerprint, "model": model_settings,
     }
+    if runtime_limits is not None:
+        from app.services.job_runtime import JobRuntimeLimits
+        payload['runtime_limits'] = JobRuntimeLimits(**runtime_limits).__dict__
     encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(encoded.encode("ascii")).hexdigest()
 

@@ -56,6 +56,10 @@ def main() -> int:
                            help="Select observed unread ModuleScripts by number for later inspection steps")
     parser.add_argument("--output-tokens", type=int, default=8192, help="Total reserved output tokens")
     parser.add_argument("--tokens-per-call", type=int, default=2048, help="Output cap for each model call")
+    parser.add_argument('--cumulative-job-budget', action='store_true',
+                        help='Persist job-wide reservations and a deadline including pauses/restarts')
+    parser.add_argument('--job-input-chars', type=int, default=262144,
+                        help='Cumulative prompt/system character limit with --cumulative-job-budget')
     args = parser.parse_args()
     durable = args.durable_job or args.restart_job is not None or args.resume_job is not None or args.answer_questions is not None
     if (args.answer_questions is None) != (args.answers_file is None):
@@ -66,6 +70,12 @@ def main() -> int:
         parser.error('--review-module requires --answer-questions and cannot use --s3-select-module')
     if durable and not args.checkpoint_db:
         parser.error("durable jobs require --checkpoint-db")
+    if args.cumulative_job_budget and not durable:
+        parser.error('--cumulative-job-budget requires a durable job mode')
+    if not args.cumulative_job_budget and args.job_input_chars != 262144:
+        parser.error('--job-input-chars requires --cumulative-job-budget')
+    if not 1 <= args.job_input_chars <= 4194304:
+        parser.error('--job-input-chars must be between 1 and 4194304')
     if args.pause_after_s1 and not args.durable_job:
         parser.error("--pause-after-s1 requires --durable-job")
     if args.pause_after_s2 and (not args.durable_job or args.discover_module):
@@ -80,6 +90,13 @@ def main() -> int:
     config = load_config()
     llm = config["llm"]
     policy = AutonomyPolicy(policy_from_config(config))
+    from app.services.job_runtime import DurableJobRuntime, JobRuntimeBudgetError, JobRuntimeLimits
+    runtime_limits = JobRuntimeLimits(
+        actions=policy.settings.max_actions_per_run,
+        model_calls=min(64, args.output_tokens // args.tokens_per_call),
+        output_tokens=args.output_tokens, input_characters=args.job_input_chars,
+        retries_per_step=policy.settings.max_retries_per_step, seconds=policy.settings.max_run_seconds,
+    ) if args.cumulative_job_budget else None
     store = InspectionCheckpointStore(args.checkpoint_db) if args.checkpoint_db else None
 
     def make_model(limit: int, seconds: float) -> OllamaProvider:
@@ -98,10 +115,13 @@ def main() -> int:
     attempt = None
     server = None
     run = None
+    runtime = None
 
     def interrupt_attempt(reason: str) -> None:
         if attempt is not None and store is not None:
             try:
+                if runtime is not None:
+                    runtime.transition('interrupted')
                 store.finish_job_attempt(attempt.attempt_id, "interrupted", reason=reason)
             except InspectionCheckpointError:
                 print("Attempt status could not be finalized. Inspect job history before retrying.")
@@ -129,6 +149,7 @@ def main() -> int:
             fingerprint = inspection_intent_fingerprint(
                 policy, goal=goal, project_name=args.project, root=root, depth=args.depth,
                 discover_module=args.discover_module,
+                runtime_limits=runtime_limits.__dict__ if runtime_limits else None,
                 model_settings=None if args.discover_module else {
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
                     "generation": {**config["generation"], "num_predict": args.tokens_per_call},
@@ -145,6 +166,10 @@ def main() -> int:
             ))
             print("Inspection job ID:", attempt.job_id, flush=True)
             print("Inspection attempt ID:", attempt.attempt_id, flush=True)
+            if runtime_limits is not None:
+                # Initialize before pairing: setup and operator pauses count
+                # against the one persisted wall-clock deadline.
+                runtime = DurableJobRuntime(store, attempt.attempt_id, runtime_limits)
         bridge = StudioBridge()
         server = LocalStudioBridgeServer(bridge, port=args.port)
         server.start()
@@ -159,6 +184,7 @@ def main() -> int:
             policy, StudioInspector(bridge), make_model,
             total_output_tokens=args.output_tokens, output_tokens_per_call=args.tokens_per_call,
             discover_module=args.discover_module,
+            runtime=runtime,
         )
         result = run.run(
             goal, project_name=args.project, root=root, depth=args.depth,
@@ -195,12 +221,18 @@ def main() -> int:
             "stopped_at": inspection.stopped_at if inspection else None,
             "read_failure": inspection.read_failure if inspection else None,
             "actions_reserved": inspection.budget.actions_reserved if inspection else 0,
+            **({'job_runtime': runtime.snapshot()} if runtime is not None else {}),
         }, indent=2))
         return 0 if result.status == "completed" else 1
     except (EOFError, KeyboardInterrupt):
         interrupt_attempt("operator_interrupted")
         print("\nInspection stopped by operator.")
         return 130
+    except JobRuntimeBudgetError as exc:
+        if attempt is not None and store is not None:
+            store.finish_job_attempt(attempt.attempt_id, 'budget_exhausted', reason=exc.code)
+        print('Inspection setup refused:', exc.code)
+        return 1
     except (ValueError, StudioProtocolError, InspectionCheckpointError, TargetLockError) as exc:
         print("Inspection setup refused:", exc)
         return 1
