@@ -125,3 +125,7 @@ On 2026-11-07, the developer created job `a4ef5142-a6f1-43ff-8a55-8155265260e4` 
 The completed output reported one cumulative model call, 4,096 reserved tokens, two Studio actions, no open questions, and no planning, draft, read or terminal failure reason. Separate CLI readback verified blocked then completed attempts and one saved action each for S1/S2. The run job_state preserved one call and 4,096 reserved tokens out of 16,384, with no unresolved questions.
 
 All five readback comparisons returned `True`: the module-choice source question run, the exact fixture target, the non-authorizing choice marker, the answer-review source run, and the non-authorizing answer marker. This completes acceptance of this bounded explicit-module continuation milestone. It does not establish general model-led free-text resolution, broader approval grants, or write authority. Those remain open in Step 20. No private answer text, pairing token or script contents are recorded here.
+
+## Next decision type: durable operator stop
+
+The [v0.10 durable stop candidate](DURABLE_JOB_STOP.md) adds a persisted operator stop for inspection jobs, observed at model/read boundaries and preventing later restart, resume or question review. It preserves the accepted v0.9 milestone. Windows v0.10 regression and native acceptance remain pending.
