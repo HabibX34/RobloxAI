@@ -6,7 +6,7 @@ Updated 7 November 2026 (Asia/Riyadh). Planning baseline: current GitHub issues 
 
 ## Delivery checkpoint — 8 November 2026
 
-The [v0.11 shared runtime candidate](STEP20/SHARED_JOB_RUNTIME.md) delivers the cumulative resource/lifecycle foundation within Batch 2: twelve source/test files, schema 11, owned reservations before dispatch and a deadline including downtime. Final Linux verification passed 4,400 tests with 2 skips and 39 passing subtests; Windows/native acceptance remains pending. General scheduling, broader decision/approval recovery and uncertain-write reconciliation are still remaining work. This does not close Batch 2 or any stage.
+The [v0.11 shared runtime candidate](STEP20/SHARED_JOB_RUNTIME.md) delivers the cumulative resource/lifecycle foundation within Batch 2: twelve source/test files, schema 11, owned reservations before dispatch and a deadline including downtime. Final Linux verification passed 4,400 tests with 2 skips and 39 passing subtests; Windows regression is accepted: 4,382 passed, 20 skipped and 39 passing subtests in 124.80s. Native paired Studio recovery remains pending. General scheduling, broader decision/approval recovery and uncertain-write reconciliation are still remaining work. This does not close Batch 2 or any stage.
 
 ## 1. Current accepted position
 
@@ -16,7 +16,7 @@ The [v0.11 shared runtime candidate](STEP20/SHARED_JOB_RUNTIME.md) delivers the 
 | 19 — autonomous run loop | Native authenticated-plugin-reported hierarchy/script reads; model-planned and deterministic discovery runs; dependency order, read receipts, bounded output reservations; checkpoint integration and durable operator stop | General operation scheduler; integrated authorized edits and verification; test/diagnose/replan loop; full input/output/time/action/retry accounting; in-flight cancellation behavior; end-to-end acceptance |
 | 20 — durable jobs/recovery | SQLite inspection history, jobs/attempt ownership, fresh read recovery through later steps, cumulative model reservations, question/answer provenance, explicit selected-module continuation, schema 10 durable operator stop | General job persistence, decision review across operation types, stale grant rejection/reissue, uncertain provider/write reconciliation and complete crash/migration acceptance |
 
-Latest accepted overall Windows checkpoint: **4,344 passed, 20 skipped, 23 passing subtests**, plus native stop after S1, cancelled history readback and stopped-job restart refusal. See [durable stop acceptance](STEP20/DURABLE_JOB_STOP.md#native-durable-stop-and-restart-refusal-accepted).
+Latest accepted overall Windows regression: **4,382 passed, 20 skipped, 39 passing subtests** for v0.11. See [shared runtime Windows acceptance](STEP20/SHARED_JOB_RUNTIME.md#windows-regression-accepted--8-november-2026). Its native recovery check remains pending. The prior v0.10 native stop after S1, cancelled history readback and stopped-job restart refusal remain accepted separately; see [durable stop acceptance](STEP20/DURABLE_JOB_STOP.md#native-durable-stop-and-restart-refusal-accepted).
 
 Important limits:
 - The combined 18.5I milestone is complete in its offline scope. It does not complete Step 18 or implement a live writer.
