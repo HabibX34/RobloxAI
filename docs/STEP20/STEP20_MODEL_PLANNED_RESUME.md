@@ -250,3 +250,24 @@ rpy .\try_grounded_inspection_run.py @s2Args --select-observed-modules --resume-
 ```
 
 Expect three completed steps and three cumulative model calls. Use the saved-step, predecessor, and S2 digest comparisons in [Windows S2 recovery check](#windows-s2-recovery-check) for the final readback.
+
+### Windows v0.6.3 completed after S2 resume
+
+On 2026-11-07, Windows v0.6.3 passed 174 focused tests in 10.75 seconds and 4,302 full-suite tests in 114.99 seconds, with 20 skips. The operator interrupted a new job after its S2 checkpoint saved, paired Studio again, and resumed the same job using `--select-observed-modules`.
+
+The resumed run completed S1, S2, and S3 with three cumulative model calls, 12,288 reserved model output tokens, and three reserved Studio actions. Planning, drafting, and read failure fields were null. Separate-process readback of this completed run remains pending.
+
+Use the same checkpoint database and reopen the interrupted and completed attempts:
+
+```powershell
+$job = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-job "6644b530-e49e-486b-be86-7413356fecb1" | ConvertFrom-Json
+$job.attempts | Format-Table ordinal, status, run_id, run_status
+$oldRun = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-run ($job.attempts[0].run_id) | ConvertFrom-Json
+$newRun = rpy .\try_read_only_executor.py --checkpoint-db "$s2Db" --show-run "4876da18-d87f-4b0d-97b4-c3288d54488b" | ConvertFrom-Json
+$newRun.historical_steps | Format-Table step_id, action_count
+$newRun.discovery_checkpoint.refreshed_from_run_id -eq $oldRun.run_id
+$newRun.s2_checkpoint_sha256 -and ($newRun.s2_checkpoint_sha256 -eq $oldRun.s2_checkpoint_sha256)
+$newRun.discovery_checkpoint.model_plan_sha256 -and ($newRun.discovery_checkpoint.model_plan_sha256 -eq $oldRun.discovery_checkpoint.model_plan_sha256)
+```
+
+Expect interrupted then completed attempt records, all three historical steps with one action each, and True from all three comparisons.
