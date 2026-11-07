@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `9f4b1f0e365ef03fa0fb7efd8d801ad072f7996f`, following accepted [v0.11 shared runtime](SHARED_JOB_RUNTIME.md#native-shared-runtime-recovery-and-readback-accepted). All 330 baseline Python/Lua/PowerShell/TOML source blobs were verified against that GitHub tree before development.
 
-**Candidate delivered as a source ZIP; assistant source code was not pushed.** Windows regression and native paired Studio acceptance of v0.12 are pending. This advances [Batch 2](../STEPS18_20_COMPLETION_PLAN.md); broader operation adapters, decision/approval recovery and write reconciliation remain open.
+**v0.12 is accepted in its bounded read-only scope**, based on the Windows regression and native recovery/readback recorded below. It was delivered as a source ZIP; assistant source code was not pushed. This advances [Batch 2](../STEPS18_20_COMPLETION_PLAN.md); broader operation adapters, decision/approval recovery and write reconciliation remain open.
 
 ## What changed
 
@@ -58,9 +58,46 @@ The ZIP also includes the full review patch, baseline/payload digest manifest, r
 - Focused scheduler/runtime/inspection/orchestrator regression: **283 passed, 53 passing subtests in 21.94s**.
 - Warning-strict unittest: **119 passed in 11.589s**.
 - All **45 added tests** are included in the final full suite.
-- No native Studio or Luau execution was performed here. Windows/native acceptance of this candidate remains pending.
+- No native Studio or Luau execution was performed by the assistant. Developer-reported Windows/native acceptance is now recorded below.
 
 Tests exercise branch/join readiness, missing/boolean/stale evidence, unsupported operation kinds, question blocking, duplicate starts, current owner fencing, cancellation before dispatch, cumulative exhaustion, late read expiry, typed module review, event/checkpoint tampering, migrations and downgrade refusal. A real child process exits abruptly **inside the receipt/verified-event transaction**; recovery retains only the earlier running state and no verified receipt. Real CLI processes interrupt and resume with fresh synthetic peers, verifying both independent schedule histories and cumulative budgets.
+
+## Windows regression and native scheduled recovery accepted
+
+Recorded 8 November 2026 (Asia/Riyadh) from developer-supplied Windows console evidence. The developer reported GitHub up to date; all twelve delivered source/test Git blobs match [`5b495e8`](https://github.com/HabibX34/RobloxAI/commit/5b495e8dedb5c5c77b6a1abb5d07e5620057e62e). This pins repository bytes, not independent process or Studio identity.
+
+### Windows regression
+
+| Command scope | Reported result |
+| --- | --- |
+| Warning-strict unittest: three new scheduler/storage/HTTP suites | 45 passed in 3.878s |
+| Focused pytest: scheduler plus runtime suites | 83 passed, 30 passing subtests in 8.31s |
+| Full pytest | **4,427 passed, 20 skipped, 53 passing subtests in 136.72s** |
+
+Windows and final Linux runs each collected 4,447 ordinary cases. These are distinct command scopes; the Windows focused result is not the broader 283-test Linux command.
+
+### Native scheduled recovery and separate-process readback
+
+| Record | Developer-reported value |
+| --- | --- |
+| Job | `2ec39f54-3afc-449e-bb8e-1525b395c05f` |
+| First attempt | `5ef24180-8469-42f8-83bc-c215e1a3464e` |
+| First run | `17618362-104d-4b22-963b-0a09d63c63d8` — unfinished; attempt interrupted after saved S1 |
+| Resumed attempt | `1bc8a653-559c-41bc-98a3-61740ce7f4fa` |
+| Resumed run | `37b40096-cb6e-4fb8-bb62-f85e1040a505` — completed |
+| Original schedule | S1 verified/started=true; S2 pending/started=false |
+| Resumed schedule | S1 and S2 verified/started=true; event sequence 4 |
+| Current-run / cumulative actions | **2 / 3** |
+| Model calls / output reservation / input character reservation | **0 / 0 / 0** |
+| Runtime phase / sequence | completed / 9 |
+| Original wall budget / remaining at completion response | 900 seconds / 856.7122738361359 seconds |
+| Runtime state digest | `a6fae0326581b7c7f63ae5c76d5767fb0d732d19341b29e49de5816d887b0282` |
+
+The first process used `--discover-module --cumulative-job-budget --durable-step-state --durable-job --pause-after-s1`, fresh read-only Bridge pairing, and Ctrl+C at the saved S1 prompt. The second attempt used the same intent and limits with `--resume-job` and fresh pairing. It completed new S1/S2 reads with no planning/draft/read failure.
+
+Separate CLI processes reopened both actual run IDs. Job history showed interrupted → completed attempts. **All ten comparisons returned True:** original S1 verified; original S2 pending; every resumed step verified; schedule sequence 4; schedule definition fingerprint matches the run; schedule cannot authorize execution; current actions 2; cumulative actions 3; model calls 0; and refreshed discovery references the first run.
+
+**v0.12 bounded read-only milestone acceptance is complete.** No source fix or repeat regression is needed for this acceptance record. It accepts the tested scheduler/checkpoint integration and native recovery/readback, not broader operation-specific execution, approval recovery or uncertain-write reconciliation. The native smoke used no model calls or writes. The separate Step 18 v2 peer/write gates remain open. The receipt retains `can_authorize_execution: false` and `quiescence_confirmed: false`.
 
 ## Windows validation commands
 
