@@ -349,6 +349,7 @@ class TrustedReadOnlyExecutor:
         discovery_saved: Callable[[], None] | None = None,
         s2_saved: Callable[[], None] | None = None,
         require_s3_module_script: bool = False,
+        require_module_script_steps: tuple[str, ...] = (),
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -452,7 +453,8 @@ class TrustedReadOnlyExecutor:
                             # executor's exception class, never plugin text.
                             return result("failed", "read_failed", record.reason)
                         if action.kind == "studio.read_script" and (
-                            require_module_script or (require_s3_module_script and step_id == "S3")
+                            require_module_script or step_id in require_module_script_steps
+                            or (require_s3_module_script and step_id == "S3")
                         ):
                             # The class may have changed between discovery and
                             # the editor read. Preserve S1, but do not certify S2.

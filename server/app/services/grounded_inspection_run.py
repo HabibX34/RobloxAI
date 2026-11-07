@@ -152,11 +152,15 @@ class GroundedInspectionRun:
         discovery_saved: Callable[[], None] | None = None,
         s2_saved: Callable[[], None] | None = None,
         select_s3_module: bool = False,
+        select_observed_modules: bool = False,
     ) -> GroundedRunResult:
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
-        if select_s3_module and (job_attempt_id is None or self._discover_module):
-            raise ValueError("S3 module selection requires a durable model-planned run.")
+        if select_s3_module and select_observed_modules:
+            raise ValueError("Choose one module selection mode.")
+        selecting_modules = select_s3_module or select_observed_modules
+        if selecting_modules and (job_attempt_id is None or self._discover_module):
+            raise ValueError("Module selection requires a durable model-planned run.")
         # Validate the operator-selected scope before requesting any model
         # output. The model can propose reads only within this target prefix.
         root = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth).target
@@ -218,7 +222,7 @@ class GroundedInspectionRun:
         except (OrchestrationError, ValueError):
             return result("blocked", "planning_failed", planning_failure="planning_rejected")
 
-        if select_s3_module and (
+        if selecting_modules and (
             len(proposal.plan.steps) != 3 or any(step.kind != "inspect" for step in proposal.plan.steps)
         ):
             return result("blocked", "s3_selection_plan_unavailable")
@@ -242,7 +246,7 @@ class GroundedInspectionRun:
             try:
                 if step_id == "S2" and resume_source is not None and resume_source.s2 is not None:
                     self._drafter.restore_read(proposal.proposal_id, step_id, resume_source.s2.action_json)
-                elif step_id == "S3" and select_s3_module:
+                elif select_observed_modules or step_id == "S3" and select_s3_module:
                     self._drafter.select_unread_module(proposal.proposal_id, step_id, root=root, goal=goal)
                 elif self._discover_module:
                     evidence = self._drafter.evidence(proposal.proposal_id)
@@ -280,6 +284,7 @@ class GroundedInspectionRun:
                 checkpoint_started=bind_model_checkpoint if checkpoint_store is not None else None,
                 job_attempt_id=job_attempt_id, resume_source=resume_source, discovery_saved=discovery_saved,
                 s2_saved=s2_saved, require_s3_module_script=select_s3_module,
+                require_module_script_steps=("S2", "S3") if select_observed_modules else (),
             )
         finally:
             self._model.on_reserve = None
