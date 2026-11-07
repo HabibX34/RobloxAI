@@ -1,0 +1,104 @@
+# Step 20 explicit module review v0.9
+
+[Documentation index](../README.md) · [Question review history](OPERATOR_QUESTION_REVIEW.md) · [Read checkpoint recovery](READ_CHECKPOINT_RECOVERY.md) · [Step 20 issue](https://github.com/HabibX34/RobloxAI/issues/23)
+
+## Why this candidate exists
+
+The native v0.8.2 job asked another environment question even after the operator supplied an exact fixture path. Its third attempt ended blocked/open_questions with three cumulative model calls, 12,288 reserved output tokens, and zero Studio actions. The job reached its three-attempt limit. General model-led question resolution is not accepted.
+
+A question about whether a path exists should be checked through fresh hierarchy evidence. This candidate offers an explicit operator-selected continuation for the narrow, already-validated S1 then S2 inspection plan. It does not depend on another planning response to accept the operator's path choice.
+
+## Explicit continuation and retained checks
+
+The operator must provide answers for every saved question and the new `--review-module PATH` option together with `--answer-questions JOB_ID --answers-file FILE`. The saved source plan must contain exactly two inspection steps, S1 followed by dependent S2. The source must still be a question-blocked run with no prior Studio dispatch.
+
+The operator command selects a deterministic continuation of that inspected plan shape. Trusted code builds a separate resolved plan while preserving the original pending questions and answer history. This is distinct from silently removing questions from ordinary model replanning. Without the new flag, unanswered/new model questions continue to block as before.
+
+S1 collects fresh hierarchy evidence. S2 is registered for exactly the operator-selected path only when an untruncated hierarchy freshly observes it as a ModuleScript strictly within the chosen root. A missing target, changed class, incomplete hierarchy, out-of-scope path, damaged context or changed current intent prevents continuation. The script receipt must still report the expected class and validate its source digest.
+
+The current job fingerprint, policy, scope, budgets, paired session, action validation, stop controls and read-only dispatcher remain in force. Neither the answer record nor the path record grants execution authority or independently attests Studio identity. No write capability is added.
+
+The continuation makes no new model request. A fresh job that spent one call planning should still report one cumulative model call and 4,096 reserved output tokens after S1/S2 complete. It reserves two Studio read actions. A resume after interruption at S1 restores the exact chosen target and repeats fresh evidence checks, without asking the model to select another module.
+
+## Schema and compatibility
+
+Schema 9 adds a separate module-choice table. Each choice records its attempt, source question run, target, and a digest bound to job intent and source plan. Existing schema-8 question answer digests retain their representation. Existing schemas 1–8 remain readable. Empty choice tables can be downgraded transactionally. Downgrade refuses to discard choice history.
+
+Job history reports `operator_module_choice`, including target, source question run, context digest, mode, and `can_authorize_execution: false`. A resumed attempt carries a separately bound choice record. Ordinary restart is refused for this continuation; checkpoint resume is required. Existing attempt limits and terminal-outcome refusals are preserved.
+
+Install the seven-file v0.9 package over v0.8.2 using its README and compatibility checker. Source is delivered for operator installation. Documentation is published directly on GitHub.
+
+## Validation
+
+Local standard-library unittest ran **24 tests** with ResourceWarning treated as an error. This includes ten new explicit-choice tests and fourteen existing question-review tests. Matching evidence and exact-target resume passed. Missing/changed/truncated hierarchy, a changed script class, changed intent, tampered target, unanswered questions, incompatible plan shape and out-of-scope requests were refused. Schema/history migration through versions 9 to 1, rollback, and used-choice downgrade refusal passed.
+
+A real subprocess CLI simulation with synthetic Ollama and Studio peers passed question blocking, explicit answers/path submission, fresh pairing, S1/S2 completion, one initial model call only, answer/choice readback and terminal-job refusal. Package compatibility checks and patch reconstruction passed.
+
+A temporary local adapter supplied pip's vendored requests. No test-framework shim was used for these unittest or CLI checks. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.9 regression and native acceptance remain pending. The preceding v0.8.1 regression remains accepted, without implying acceptance of this change.
+
+## Windows regression commands
+
+From server after installation:
+
+```powershell
+rpy -W error::ResourceWarning -m unittest -v tests.test_inspection_module_review tests.test_inspection_question_review
+rpy -m pytest -q tests/test_inspection_module_review.py tests/test_inspection_question_review.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_inspection_read_recovery.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+```
+
+## Native Windows validation
+
+Use the same working model profile and a disposable Studio place with the Checkpoint ModuleScript. Keep the PowerShell window open. Preserve exhausted job `be14faa3-02d4-46f5-b271-fe3608d39eb0` as history; do not try to revive it.
+
+Create a copied database and a new job:
+
+```powershell
+$sourceDb = Join-Path $env:LOCALAPPDATA "RobloxAI\Inspection\checkpoints.sqlite3"
+$typedDb = Join-Path (Split-Path -Parent $sourceDb) ("module-review-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath $sourceDb -Destination $typedDb
+
+$typedGoal = "Before choosing the script to read, ask me which ModuleScript should be selected. I have not chosen yet. Plan exactly two read-only inspect steps: S1 inspects ServerScriptService, and S2 depends on S1 and reads the selected observed ModuleScript. Preserve this unresolved operator choice in open_questions."
+$typedArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $typedGoal, "--checkpoint-db", $typedDb, "--tokens-per-call", "4096", "--output-tokens", "16384", "--select-observed-modules")
+rpy .\try_grounded_inspection_run.py @typedArgs --durable-job
+```
+
+Pair and start. The first result must be blocked/open_questions with zero Studio actions to exercise this review scenario. Retrieve and explicitly answer every actual saved question:
+
+```powershell
+$typedJobId = Read-Host "Paste the NEW blocked Inspection job ID"
+$before = rpy .\try_read_only_executor.py --checkpoint-db "$typedDb" --show-job "$typedJobId" | ConvertFrom-Json
+$questions = $before.attempts[-1].planning_questions
+if (-not $questions) { throw "This job did not save reviewable questions." }
+$operatorAnswers = [ordered]@{}
+foreach ($question in $questions.PSObject.Properties) {
+    Write-Host "$($question.Name): $($question.Value)"
+    $operatorAnswers[$question.Name] = Read-Host "Your answer (must not be blank)"
+}
+$typedAnswers = Join-Path (Split-Path -Parent $typedDb) ("module-answers-" + $typedJobId + ".json")
+$operatorAnswers | ConvertTo-Json | Set-Content -LiteralPath $typedAnswers -Encoding utf8
+
+rpy .\try_grounded_inspection_run.py @typedArgs --answer-questions "$typedJobId" --answers-file "$typedAnswers" --review-module "ServerScriptService/Checkpoint"
+```
+
+Pair afresh. The explicit path supplies the selected module; its existence/class is established by S1, not by the answer text. No private answer contents or pairing tokens should be published. Expected successful outcome: S1 and S2 completed, two reserved Studio actions, one cumulative model call, 4,096 reserved output tokens, no open questions or failures. If the source job consumed more calls before this review, its counters remain cumulative rather than reset.
+
+Read back the durable records:
+
+```powershell
+$after = rpy .\try_read_only_executor.py --checkpoint-db "$typedDb" --show-job "$typedJobId" | ConvertFrom-Json
+$after.attempts | Format-Table ordinal, status, run_id, run_status
+$choice = $after.attempts[-1].operator_module_choice
+$review = $after.attempts[-1].question_review
+
+$choice.question_run_id -eq $before.attempts[-1].run_id
+($choice.target -join "/") -eq "ServerScriptService/Checkpoint"
+$choice.can_authorize_execution -eq $false
+$review.source_run_id -eq $before.attempts[-1].run_id
+$review.can_authorize_execution -eq $false
+
+$completed = rpy .\try_read_only_executor.py --checkpoint-db "$typedDb" --show-run ($after.attempts[-1].run_id) | ConvertFrom-Json
+$completed.historical_steps | Format-Table step_id, action_count
+$completed.job_state | ConvertTo-Json -Depth 4
+```
+
+Expect a blocked then completed attempt, five True comparisons, and one action each for S1/S2. Record the native output and regression results before acceptance. General free-text question resolution, broader human approval recovery, uncertain provider recovery and write reconciliation remain open.
