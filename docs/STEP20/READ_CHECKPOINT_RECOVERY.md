@@ -14,7 +14,7 @@ The generic `--pause-after-step S3` command pauses at an intermediate checkpoint
 
 Local direct execution passed six later-checkpoint scenarios and sixteen existing loopback scenarios, plus schema migration and historical readback. Recovery succeeded after S3 in a four-step plan and after S7 in an eight-step plan. Changed evidence, corrupt checkpoints, missing checkpoints, and an earlier S4 decision were refused. A separate CLI simulation paused after S3, paired again, revalidated S1 through S3 without model redrafting, and completed S4. A generic S1 pause in a two-step plan also passed.
 
-Windows regression for the corrected v0.7.2 source passed: 119 focused tests in 10.73 seconds, all six recovery cases collected in 0.22 seconds, and 4,308 full-suite passes with 20 skips in 114.73 seconds. These are developer-reported native Windows results. The local workspace still lacks pytest. Live Studio recovery after S3 and separate-process checkpoint readback remain pending.
+Windows regression for the corrected v0.7.2 source passed: 119 focused tests in 10.73 seconds, all six recovery cases collected in 0.22 seconds, and 4,308 full-suite passes with 20 skips in 114.73 seconds. These are developer-reported native Windows results. The local workspace still lacks pytest. Live Studio recovery after S3 completed through S4. Separate-process checkpoint readback remains pending.
 
 ## Windows acceptance
 
@@ -80,3 +80,16 @@ The developer reported GitHub up to date and successful Windows validation after
 - Full regression: **4,308 passed, 20 skipped in 114.73 seconds**.
 
 This resolves the import and parametrization collection failures. It does not yet establish live Studio recovery after S3. Next use the copied-database four-step validation above, interrupt at the S3 checkpoint, resume with fresh pairing, and reopen both attempts to compare the predecessor, plan, S2, and S3 digests. No application source changes are needed for this validation.
+
+## Windows S3 resume completed through S4
+
+On 2026-11-07, the developer interrupted the live four-step job at `S3 checkpoint saved`, resumed the same job with fresh Bridge pairing, and received a completed outcome for S1 through S4.
+
+- Job ID: `871b0802-dfc8-4b49-91c1-e9287803ede9`.
+- Interrupted attempt ID: `0d05ee6e-52aa-465c-8d18-e85b52900c3d`.
+- Completed attempt ID: `bea9a565-bdfa-409d-8600-c28a37727055`.
+- Completed run ID: `6ab2971d-4c43-4fb5-ba6b-0b12817321fc`.
+- Four cumulative model calls, 16,384 reserved output tokens, and four reserved Studio actions.
+- No open questions, planning failure, draft failure, read failure, stop step, or terminal failure reason was reported.
+
+This verifies live execution after S3 interruption. Separate-process readback has not yet been supplied for this run. Next reopen both attempt records, verify one action each for S1 through S4, and compare the predecessor, S2, S3, and saved-plan digests using the Windows acceptance commands above. The full Step 20 issue remains open for human decision recovery and write reconciliation.
