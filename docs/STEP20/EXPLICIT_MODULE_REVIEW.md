@@ -2,6 +2,8 @@
 
 [Documentation index](../README.md) · [Question review history](OPERATOR_QUESTION_REVIEW.md) · [Read checkpoint recovery](READ_CHECKPOINT_RECOVERY.md) · [Step 20 issue](https://github.com/HabibX34/RobloxAI/issues/23)
 
+**Status: Windows regression and native explicit-module continuation accepted on 2026-11-07.** General free-text question resolution and broader approval recovery remain open.
+
 ## Why this candidate exists
 
 The native v0.8.2 job asked another environment question even after the operator supplied an exact fixture path. Its third attempt ended blocked/open_questions with three cumulative model calls, 12,288 reserved output tokens, and zero Studio actions. The job reached its three-attempt limit. General model-led question resolution is not accepted.
@@ -34,7 +36,7 @@ Local standard-library unittest ran **24 tests** with ResourceWarning treated as
 
 A real subprocess CLI simulation with synthetic Ollama and Studio peers passed question blocking, explicit answers/path submission, fresh pairing, S1/S2 completion, one initial model call only, answer/choice readback and terminal-job refusal. Package compatibility checks and patch reconstruction passed.
 
-A temporary local adapter supplied pip's vendored requests. No test-framework shim was used for these unittest or CLI checks. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.9 regression and native acceptance remain pending. The preceding v0.8.1 regression remains accepted, without implying acceptance of this change.
+A temporary local adapter supplied pip's vendored requests. No test-framework shim was used for these unittest or CLI checks. The adapter is excluded from the package. Full pytest is unavailable locally. The subsequent Windows regression and native explicit-module continuation results below are accepted. Native recovery after S1 for this typed mode is covered by deterministic tests rather than a reported live interruption run. General free-text question resolution remains unaccepted.
 
 ## Windows regression commands
 
@@ -102,3 +104,24 @@ $completed.job_state | ConvertTo-Json -Depth 4
 ```
 
 Expect a blocked then completed attempt, five True comparisons, and one action each for S1/S2. Record the native output and regression results before acceptance. General free-text question resolution, broader human approval recovery, uncertain provider recovery and write reconciliation remain open.
+
+## Windows v0.9 regression accepted
+
+The attached developer Windows output verifies:
+
+- Warning-strict unittest: **24 tests passed in 2.704 seconds**.
+- Focused pytest: **143 passed, 18 subtests passed in 14.67 seconds**.
+- Full pytest: **4,332 passed, 20 skipped, 18 subtests passed in 115.51 seconds**.
+
+## Native explicit module continuation and readback accepted
+
+On 2026-11-07, the developer created job `a4ef5142-a6f1-43ff-8a55-8155265260e4` against a copied checkpoint database. Its first attempt stopped on two pending questions with one model call, 4,096 reserved output tokens, and zero Studio actions. Explicit answers and an operator-selected module path were submitted under the same job configuration, followed by fresh Bridge pairing. The reviewed attempt completed S1 and S2 without another model call.
+
+| Attempt | Attempt ID | Run ID | Outcome |
+| --- | --- | --- | --- |
+| 1 | `5622ccdf-10fa-4c1a-9ab9-d7a62c5edc83` | `4280dc9f-8fb6-4b84-8552-ed4de60f9a73` | blocked/open_questions |
+| 2 | `45c94819-e4f6-4036-98ac-2421c6d7a276` | `5b504f04-202a-4c99-a213-896747ec2e7e` | completed |
+
+The completed output reported one cumulative model call, 4,096 reserved tokens, two Studio actions, no open questions, and no planning, draft, read or terminal failure reason. Separate CLI readback verified blocked then completed attempts and one saved action each for S1/S2. The run job_state preserved one call and 4,096 reserved tokens out of 16,384, with no unresolved questions.
+
+All five readback comparisons returned `True`: the module-choice source question run, the exact fixture target, the non-authorizing choice marker, the answer-review source run, and the non-authorizing answer marker. This completes acceptance of this bounded explicit-module continuation milestone. It does not establish general model-led free-text resolution, broader approval grants, or write authority. Those remain open in Step 20. No private answer text, pairing token or script contents are recorded here.
