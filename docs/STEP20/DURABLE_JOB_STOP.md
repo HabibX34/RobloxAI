@@ -120,3 +120,11 @@ The developer reported GitHub up to date and supplied successful Windows output 
 - Full pytest: **4,344 passed, 20 skipped, 23 subtests passed in 120.36 seconds**.
 
 This accepts the Windows regression for the candidate. Native stop execution, cancelled history readback, and refusal to revive the stopped job remain pending. The next validation is the model-free two-PowerShell discovery scenario above. No implementation change or repeat full regression is needed before that check.
+
+## Native two-process stop observed after S1
+
+On 2026-11-07, the developer supplied native PowerShell A/B output for job `05c3b333-9f21-4dbb-a548-a912bc42adea`. PowerShell B persisted an operator-CLI cancellation request with `cancel_requested: true`, `quiescence_confirmed: false`, and `can_authorize_execution: false`. The receipt does not claim instant transport abortion.
+
+PowerShell A continued from the saved-S1 prompt and returned `cancelled` / `operator_cancelled`. Attempt `b61526a7-e617-4ef1-bad9-586ff72940ac`, run `7b70e5fd-bbc9-44c9-8352-f51470bb8411`, preserved completed S1, stopped at S2, and reported one reserved Studio action. There were zero model calls, zero reserved model tokens, no open questions, and no planning/draft/read failure. This verifies live stop observation before S2 execution.
+
+Separate-process job/run history readback and stopped-job restart refusal have not yet been supplied. Complete those checks before accepting the full bounded stop milestone. The Windows regression remains accepted: 36 warning-strict unittest passes, 155 focused passes, and 4,344 full-suite passes with 20 skips and 23 passing subtests.
