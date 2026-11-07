@@ -32,7 +32,7 @@ The local warning-strict unittest suite passed **36 tests**: 12 new job-control 
 
 A real two-CLI subprocess simulation with a synthetic authenticated Studio peer saved S1, recorded a stop from the second process, continued from the first process's pause, and ended cancelled without dispatching S2. Separate-process run/job readback and restart refusal passed. The scenario used zero model calls. The existing explicit-module CLI simulation also passed.
 
-Local tests used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.10 regression is accepted from the developer's supplied output: 36 warning-strict unittest passes, 155 focused pytest passes with 23 passing subtests, and 4,344 full-suite passes with 20 skips and 23 passing subtests. Native two-PowerShell stop acceptance remains pending. The accepted v0.9 Windows milestone remains unchanged.
+Local tests used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.10 regression is accepted from the developer's supplied output: 36 warning-strict unittest passes, 155 focused pytest passes with 23 passing subtests, and 4,344 full-suite passes with 20 skips and 23 passing subtests. Native two-PowerShell stop, separate-process cancelled readback, and stopped-job restart refusal are accepted in the evidence below. The accepted v0.9 Windows milestone remains unchanged.
 
 ## Install and regression
 
@@ -128,3 +128,13 @@ On 2026-11-07, the developer supplied native PowerShell A/B output for job `05c3
 PowerShell A continued from the saved-S1 prompt and returned `cancelled` / `operator_cancelled`. Attempt `b61526a7-e617-4ef1-bad9-586ff72940ac`, run `7b70e5fd-bbc9-44c9-8352-f51470bb8411`, preserved completed S1, stopped at S2, and reported one reserved Studio action. There were zero model calls, zero reserved model tokens, no open questions, and no planning/draft/read failure. This verifies live stop observation before S2 execution.
 
 Separate-process job/run history readback and stopped-job restart refusal have not yet been supplied. Complete those checks before accepting the full bounded stop milestone. The Windows regression remains accepted: 36 warning-strict unittest passes, 155 focused passes, and 4,344 full-suite passes with 20 skips and 23 passing subtests.
+
+## Native durable stop and restart refusal accepted
+
+On 2026-11-07, separate CLI invocations reopened job `05c3b333-9f21-4dbb-a548-a912bc42adea` and run `7b70e5fd-bbc9-44c9-8352-f51470bb8411` after the live two-PowerShell stop. Readback showed one cancelled attempt and a cancelled run. The persisted operator-CLI cancellation retained its request time and context digest, with cancel_requested=true, quiescence_confirmed=false, and can_authorize_execution=false.
+
+The historical step table retained only S1 with one action. The policy-decision table retained only S1/studio.inspect_hierarchy. All four supplied comparisons returned True: cancelled attempt, cancelled run, operator_cancelled reason, and no S2 read decision.
+
+A restart using the same discovery intent and database was refused with: `A durable operator stop prevents further job attempts.` The refusal occurred during setup, before any listener/pairing token was reported.
+
+Together with the accepted Windows regression (36 warning-strict unittest passes; 155 focused pytest passes and 23 subtests; 4,344 full-suite passes, 20 skips and 23 subtests), this completes native acceptance of the bounded v0.10 durable-stop milestone. It verifies stop after saved S1, preserved evidence, durable cancellation provenance and prevention of revival. It does not claim instant abortion of an in-flight transport or complete general approval/write recovery. Those remain open in Steps 19–20. No code change or repeated test run is required for this acceptance update.
