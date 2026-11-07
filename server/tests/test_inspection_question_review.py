@@ -241,6 +241,13 @@ class QuestionReviewTests(unittest.TestCase):
             if len(calls) == 1:
                 self.assertIn('Any observed module', prompt)
                 self.assertIn('not tool authorization', prompt)
+                # Operator answers must be in the current request, rather
+                # than optional project reference data that can be omitted.
+                request, reference = prompt.split('Project reference data', 1)
+                self.assertIn('Operator follow-up', request)
+                self.assertIn('Any observed module', request)
+                self.assertIn('Keep any genuinely unresolved', request)
+                self.assertNotIn('Any observed module', reference)
                 return plan()
             return '{"candidate":1}'
         bridge = StudioBridge(pairing_token=TOKEN)
