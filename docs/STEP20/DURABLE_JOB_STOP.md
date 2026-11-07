@@ -1,0 +1,112 @@
+# Step 20 durable operator stop v0.10
+
+[Documentation index](../README.md) · [Accepted explicit module review](EXPLICIT_MODULE_REVIEW.md) · [Step 20 issue](https://github.com/HabibX34/RobloxAI/issues/23)
+
+## Scope
+
+This candidate adds a durable negative operator decision: stop one inspection job and prevent its later revival. The history CLI accepts `--cancel-job JOB_ID` and records the request in the dedicated checkpoint database. The command does not wait for the running job's OS lock, so a second CLI process can request a stop while the first process is paused or working.
+
+Grounded inspection runs with a durable attempt automatically bind the persisted stop check to their existing shared run budget. They observe it before and after bounded model/read operations. Once observed, cancellation stays latched. Pending question jobs can also be stopped; their old records remain historical and later answer/restart/resume attempts are refused.
+
+## Semantics and limits
+
+The command returns `cancel_requested: true`, `quiescence_confirmed: false`, and `can_authorize_execution: false`. This is a committed request, not proof that an in-flight transport was instantly aborted. A request already in flight may still return or reach its configured timeout. Late model/read replies cannot certify new dependent work after the stop is observed. Bounded timeouts remain in force.
+
+Stop checks do not refund already-reserved model tokens or actions. Completion checkpoints and model/read policy reservations are fenced by the persisted decision. The receipt-to-checkpoint cancellation race is reported as cancelled rather than a generic storage failure.
+
+The final run commit and stop request serialize through SQLite. A stop recorded first yields a cancelled terminal result. If the run already committed completion, the stop command refuses rather than claiming it cancelled completed work, including a crash before attempt finalization. Repeated stop requests return the original audit record.
+
+An unknown job or missing database never creates a new checkpoint database. Context damage is refused. A committed stop cannot be revoked through this interface. It does not authorize tools, expand scope, add Studio writes, or provide independent Studio identity attestation.
+
+This applies to the durable read-only inspection workflow. It does not claim immediate hard abort of a blocking model transport or the full Step 19 action/test loop, and it does not reconcile uncertain write delivery.
+
+## Storage and compatibility
+
+Schema 10 adds `inspection_job_cancellations` with the job ID, request time, fixed operator-CLI provenance, fixed operator-cancelled reason, and a context digest bound to the original intent. Existing schemas 1–9 remain readable. Empty schema-10 cancellation tables can be downgraded transactionally. Downgrade refuses to discard stop history.
+
+`--show-job` reports a `cancellation` record only when a stop exists. It does not rewrite old completed/pending run evidence. Running processes must use the newly installed code before a stop command upgrades their database. Test with a fresh validation database after installation.
+
+## Local evidence and pending acceptance
+
+The local warning-strict unittest suite passed **36 tests**: 12 new job-control tests, ten explicit-module tests, and fourteen question-review tests. Coverage includes stop before planning, a late model response, a late read response, stop after S1 from a separate CLI process, cancellation between receipt and checkpoint, completion/stop ordering, immutable stop history, idempotency, independent jobs, prevented restart/resume/review, unknown-job non-mutation, migration/history preservation, rollback and downgrade refusal.
+
+A real two-CLI subprocess simulation with a synthetic authenticated Studio peer saved S1, recorded a stop from the second process, continued from the first process's pause, and ended cancelled without dispatching S2. Separate-process run/job readback and restart refusal passed. The scenario used zero model calls. The existing explicit-module CLI simulation also passed.
+
+Local tests used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used. The adapter is excluded from the package. Full pytest is unavailable locally. Windows v0.10 regression and native acceptance remain pending. The accepted v0.9 Windows milestone remains unchanged.
+
+## Install and regression
+
+Install the seven-file v0.10 ZIP over accepted v0.9 using README_INSTALL.md and the compatibility checker. From server:
+
+```powershell
+rpy -W error::ResourceWarning -m unittest -v tests.test_inspection_job_control tests.test_inspection_module_review tests.test_inspection_question_review
+rpy -m pytest -q tests/test_inspection_job_control.py tests/test_inspection_module_review.py tests/test_inspection_question_review.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_inspection_read_recovery.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+```
+
+## Native two-PowerShell validation
+
+This deterministic discovery test requires no Ollama calls. Use the same disposable Studio fixture and the paired read-only Bridge. Both PowerShell windows must run from the installed repository's server folder. Variables are local to each window, so copy the exact database path and job ID explicitly.
+
+### PowerShell A
+
+Create a fresh dedicated database path and print it before starting:
+
+```powershell
+$stopFolder = Join-Path $env:LOCALAPPDATA "RobloxAI\Inspection"
+New-Item -ItemType Directory -Force -Path $stopFolder | Out-Null
+$stopDb = Join-Path $stopFolder ("stop-validation-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Write-Host "Copy this exact database path into PowerShell B:" $stopDb
+
+$stopArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--discover-module", "--checkpoint-db", $stopDb)
+rpy .\try_grounded_inspection_run.py @stopArgs --durable-job --pause-after-s1
+```
+
+Copy the new job ID. Pair the Bridge and press Enter. Wait until `S1 checkpoint saved` appears. Leave A at that prompt.
+
+### PowerShell B
+
+Enter the exact values printed by A:
+
+```powershell
+$stopDb = Read-Host "Paste the exact database path from PowerShell A"
+$stopJobId = Read-Host "Paste the new Inspection job ID from PowerShell A"
+rpy .\try_read_only_executor.py --checkpoint-db "$stopDb" --cancel-job "$stopJobId"
+```
+
+Expect `cancel_requested: true`, `quiescence_confirmed: false`, and `can_authorize_execution: false`. This records the stop without waiting for A's ownership lock.
+
+### Back in PowerShell A
+
+Press **Enter** at the saved-S1 prompt so the runner observes the persisted stop. Do not use Ctrl+C for this acceptance scenario. Expect `inspection_status: cancelled`, `reason: operator_cancelled`, one reserved Studio action, no S2 completion, zero model calls, and zero reserved model tokens. A nonzero CLI exit for the cancelled outcome is expected.
+
+### Readback in PowerShell B
+
+After A exits:
+
+```powershell
+$stopped = rpy .\try_read_only_executor.py --checkpoint-db "$stopDb" --show-job "$stopJobId" | ConvertFrom-Json
+$stopped.attempts | Format-Table ordinal, status, run_id, run_status
+$stopped.cancellation | ConvertTo-Json -Depth 4
+
+$stopRunId = $stopped.attempts[-1].run_id
+$stopRun = rpy .\try_read_only_executor.py --checkpoint-db "$stopDb" --show-run "$stopRunId" | ConvertFrom-Json
+$stopRun.historical_steps | Format-Table step_id, action_count
+$stopRun.read_decisions | Format-Table step_id, operation
+
+$stopped.cancellation.cancel_requested -eq $true
+$stopped.cancellation.quiescence_confirmed -eq $false
+$stopped.attempts[-1].status -eq "cancelled"
+$stopRun.status -eq "cancelled"
+$stopRun.reason -eq "operator_cancelled"
+@($stopRun.historical_steps).Count -eq 1
+@($stopRun.read_decisions | Where-Object { $_.step_id -eq "S2" }).Count -eq 0
+```
+
+Expect all seven comparisons to return True, one saved S1 action, and no S2 dispatch decision. Finally test refusal to revive the stopped job:
+
+```powershell
+rpy .\try_grounded_inspection_run.py --project "Local Studio Demo" --root ServerScriptService --discover-module --checkpoint-db "$stopDb" --restart-job "$stopJobId"
+```
+
+Expect refusal mentioning the durable operator stop before any listener or pairing token is created. Record Windows regression and native outputs before accepting this milestone. Human approval-grant recovery, general free-text resolution, uncertain-provider recovery and write reconciliation remain open.
