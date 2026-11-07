@@ -94,3 +94,23 @@ $answeredRun.job_state | ConvertTo-Json -Depth 4
 ```
 
 Expect a blocked first attempt followed by a completed second attempt, correct explicit answers, `operator_answer_file` provenance, and both comparisons returning True. The successful run should have one action per step, no outstanding questions, and cumulative reservations. The review record's reservation counters cover replanning. The linked run's job_state includes subsequent drafting reservations. Do not publish pairing tokens, private answer text, or private script contents.
+
+## Windows v0.8 cleanup failure and v0.8.1 correction
+
+The 2026-11-07 Windows run exposed four test cleanup failures: `test_empty_schema8_migration_and_rollback_preserve_history`, `test_prior_action_prevents_question_review`, `test_tampered_answer_provenance_is_refused_on_readback`, and `test_tampered_plan_is_refused_without_new_attempt`. The unittest run reported 14 tests with four errors. Focused pytest reported **4 failed, 129 passed, 15 subtests passed in 11.60 seconds**. No full-suite result was supplied in this attachment.
+
+All four failures were `WinError 32` during temporary-directory deletion, accompanied by unclosed SQLite connection warnings. The direct test connections used SQLite's transaction context manager, which commits or rolls back but does not close the handle. Application checkpoint transactions already use explicit closing.
+
+v0.8.1 replaces only `server/tests/test_inspection_question_review.py`. Its four direct connections use `with closing(sqlite3.connect(self.path)) as db, db:`, so transaction handling completes before the connection closes. No application code or schema changes are included.
+
+Local validation passed all 14 unittest tests with ResourceWarning treated as an error. A separate connection tracker retained references and detected four explicit-close failures in v0.8 and zero in v0.8.1 across the same 14 cases. This verifies deterministic handle release independently of garbage collection. An actual Windows rerun remains pending.
+
+After installing the test-file hotfix over v0.8, run:
+
+```powershell
+rpy -W error::ResourceWarning -m unittest -v tests.test_inspection_question_review
+rpy -m pytest -q tests/test_inspection_question_review.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_inspection_read_recovery.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+```
+
+Keep native question-review acceptance pending until regression and the live scenario pass.
