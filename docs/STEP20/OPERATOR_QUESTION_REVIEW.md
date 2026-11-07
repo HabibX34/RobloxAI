@@ -1,0 +1,96 @@
+# Step 20 operator question review v0.8
+
+[Documentation index](../README.md) · [Accepted read checkpoint recovery](READ_CHECKPOINT_RECOVERY.md) · [Step 20 issue](https://github.com/HabibX34/RobloxAI/issues/23)
+
+## Scope and behavior
+
+This candidate adds an explicit review path for model-planned inspection jobs blocked on pre-inspection planning questions. The blocked attempt preserves the validated plan, bounded questions, and model reservations. `--show-job` exposes stable question IDs such as Q1 and Q2. A local operator supplies a UTF-8 JSON answer file and starts a new attempt using `--answer-questions JOB_ID --answers-file FILE`.
+
+The same job intent, scope, policy fingerprint, model configuration, and budget settings must be supplied. The job's existing OS lock protects the claim and answers are committed before the next provider request. Prior clarification rounds are carried into the next planning context within its bound. The original model reservations are restored and every replanning reservation is persisted before dispatch to the provider.
+
+Answers are task clarifications. They are never approval grants, script source evidence, independently attested identity, or authority to dispatch an action. The new plan must pass the existing parser. A fresh Bridge session supplies observations, and every action still passes scope, grounding, and policy checks. New questions block again. Completed jobs refuse further review.
+
+Schema 8 adds question-plan and answer-provenance tables to the dedicated checkpoint database. Answer history records the source run, context digest, timestamp, fixed operator-file provenance, and pre-planning reservations. Existing schemas 1–7 remain readable. Empty schema-8 question tables can be downgraded transactionally. Downgrade is refused once question history exists.
+
+## Boundaries still open
+
+- Only questions recorded by v0.8 before any Studio dispatch are reviewable. Existing v0.7.2 blocked runs lack the new question checkpoint.
+- The existing three-attempt job limit applies across question rounds, restart, and resume.
+- Every saved question must receive exactly one answer. Files are limited to 16 KiB, at most 12 Q-number keys, and 500 characters per nonempty answer. Duplicate IDs are refused. The complete clarification context is bounded.
+- A failed or interrupted replanning request before a new run checkpoint cannot be automatically replayed. Its reservation is preserved. Ordinary restart cannot reset that review budget. General uncertain-provider recovery remains open.
+- This is pre-inspection clarification recovery. Outstanding tool approval grants, mid-run human decisions, scope expansion, write reconciliation, and the complete autonomous action/test loop remain separate work.
+
+## Local validation and pending acceptance
+
+Fourteen tests ran through real standard-library unittest collection and passed. They cover durable pending prompts and answers, exact answer coverage, changed-intent refusal, normal-restart refusal, plan and answer tampering, prior-dispatch refusal, cumulative budgets, pre-provider reservation on failure, interrupted review fencing, follow-up question lineage, input bounds, schema migration/rollback/downgrade, CLI argument validation, and fresh authenticated loopback reads.
+
+Twenty-two earlier recovery scenarios passed by direct execution, along with schema/history migration checks. A real subprocess CLI simulation with synthetic Ollama and Studio peers verified blocked history, explicit answers, fresh pairing, S1/S2 completion, cumulative reservations, separate-process answer readback, and completed-job refusal.
+
+Local validation used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used for the new unittest suite or CLI simulation. The adapter is excluded from the deliverable. Full pytest remains unavailable in the local workspace. Windows v0.8 regression and native question-review acceptance remain pending. The preceding v0.7.2 native recovery milestone remains accepted.
+
+## Install and regression
+
+Install the v0.8 ZIP over accepted v0.7.2 using README_INSTALL.md and its compatibility checker. From server:
+
+```powershell
+rpy -m unittest -v tests.test_inspection_question_review
+rpy -m pytest -q tests/test_inspection_question_review.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_inspection_read_recovery.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py
+rpy -m pytest -q
+```
+
+Expect 14 new unittest tests. Windows focused/full pytest results must be recorded after execution.
+
+## Native Windows question review
+
+Use the same working model profile and disposable Studio fixture with an observed ModuleScript under ServerScriptService. Keep this PowerShell window open for the following commands. Copy the existing checkpoint database:
+
+```powershell
+$sourceDb = Join-Path $env:LOCALAPPDATA "RobloxAI\Inspection\checkpoints.sqlite3"
+$questionDb = Join-Path (Split-Path -Parent $sourceDb) ("question-review-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+Copy-Item -LiteralPath $sourceDb -Destination $questionDb
+
+$questionGoal = "Before choosing the script to read, ask me which ModuleScript should be selected. I have not chosen yet. Plan exactly two read-only inspect steps: S1 inspects ServerScriptService, and S2 depends on S1 and reads the selected observed ModuleScript. Preserve this unresolved operator choice in open_questions."
+$questionArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--goal", $questionGoal, "--checkpoint-db", $questionDb, "--tokens-per-call", "4096", "--output-tokens", "12288", "--select-observed-modules")
+
+rpy .\try_grounded_inspection_run.py @questionArgs --durable-job
+```
+
+Pair the Bridge and press Enter. For this acceptance scenario, the initial outcome must be blocked/open_questions with zero reserved Studio actions. If the model proceeds without questions or fails planning, that run does not validate question review. Report the outcome rather than treating it as accepted.
+
+Read the saved questions and enter the operator's answers locally:
+
+```powershell
+$questionJobId = Read-Host "Paste the blocked Inspection job ID"
+$before = rpy .\try_read_only_executor.py --checkpoint-db "$questionDb" --show-job "$questionJobId" | ConvertFrom-Json
+$questions = $before.attempts[-1].planning_questions
+if (-not $questions) { throw "This job did not save reviewable planning questions." }
+
+$operatorAnswers = [ordered]@{}
+foreach ($question in $questions.PSObject.Properties) {
+    Write-Host "$($question.Name): $($question.Value)"
+    $operatorAnswers[$question.Name] = Read-Host "Your answer"
+}
+$answersFile = Join-Path (Split-Path -Parent $questionDb) ("operator-answers-" + $questionJobId + ".json")
+$operatorAnswers | ConvertTo-Json | Set-Content -LiteralPath $answersFile -Encoding utf8
+
+rpy .\try_grounded_inspection_run.py @questionArgs --answer-questions "$questionJobId" --answers-file "$answersFile"
+```
+
+For a question asking which module to read, an appropriate test-fixture answer is `Any observed ModuleScript is acceptable. Proceed within ServerScriptService.` Answer the questions actually saved by the model. Pair with the new token and press Enter. A simple successful review should complete S1/S2 with three cumulative model calls and 12,288 reserved output tokens: original planning, revised planning, and one module selection.
+
+Verify provenance and preserved history through separate CLI processes:
+
+```powershell
+$after = rpy .\try_read_only_executor.py --checkpoint-db "$questionDb" --show-job "$questionJobId" | ConvertFrom-Json
+$after.attempts | Format-Table ordinal, status, run_id, run_status
+$review = $after.attempts[-1].question_review
+$review | ConvertTo-Json -Depth 6
+$review.source_run_id -eq $before.attempts[-1].run_id
+$review.can_authorize_execution -eq $false
+
+$answeredRun = rpy .\try_read_only_executor.py --checkpoint-db "$questionDb" --show-run ($after.attempts[-1].run_id) | ConvertFrom-Json
+$answeredRun.historical_steps | Format-Table step_id, action_count
+$answeredRun.job_state | ConvertTo-Json -Depth 4
+```
+
+Expect a blocked first attempt followed by a completed second attempt, correct explicit answers, `operator_answer_file` provenance, and both comparisons returning True. The successful run should have one action per step, no outstanding questions, and cumulative reservations. The review record's reservation counters cover replanning. The linked run's job_state includes subsequent drafting reservations. Do not publish pairing tokens, private answer text, or private script contents.
