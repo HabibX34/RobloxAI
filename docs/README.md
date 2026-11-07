@@ -10,6 +10,7 @@ Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotte
 
 ## Workflow guides
 
+- [Full Steps 18–20 completion plan, delivery batches and acceptance gates](STEPS18_20_COMPLETION_PLAN.md)
 - [Step 18.5 protocol and validation history](STEP18/18.5/README.md)
 - [Step 19 read-only inspection and durable restart](STEP19/STEP19_INSPECTION_RUN.md)
 - [Step 20 model-planned resume and Windows validation](STEP20/STEP20_MODEL_PLANNED_RESUME.md)
