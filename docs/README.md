@@ -52,4 +52,4 @@ Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotte
 
 - Step 18 has accepted offline Windows evidence for the connection-only v2 peer. Supervised native peer validation and general write dispatch remain open.
 - Step 19 has accepted native read-only inspection, deterministic ModuleScript discovery and Ollama-planned reads. The integrated edit, test and repair loop remains open.
-- Step 20 has accepted durable read-only restart and deterministic intermediate resume. Native v0.5.1 model-planned resume completed S1 and S2. Separate-process readback verified both steps, checkpoint lineage, and the saved model-plan digest. [Windows evidence](STEP20/STEP20_MODEL_PLANNED_RESUME.md#windows-v051-resume-completed-through-s2)
+- Step 20 has accepted native read-only restart and recovery after S1 and S2. Windows v0.6.3 completed all three inspection steps. Separate-process readback verified the saved steps, predecessor link, S2 checkpoint digest, and model-plan digest. [Windows evidence](STEP20/STEP20_MODEL_PLANNED_RESUME.md#windows-v063-completed-after-s2-resume)
