@@ -1,10 +1,10 @@
 # RobloxAI — Step 18.5 engineering reference
 
-**Updated through:** 2026-11-05 (Asia/Riyadh)
+**Status reconciled:** 2026-11-07 (Asia/Riyadh); historical evidence dates retained.
 **Repository:** `HabibX34/RobloxAI`, `main`
 **Current candidate baseline:** `0d3253e006c577f5d732f78515d2d48b4c4327b6` (host binding/correlation).
-**Current accepted Windows checkpoint:** [host binding/correlation](V2_HOST_BINDING_WINDOWS_ACCEPTANCE.md): **4,194 passed / 19 skipped**, plus successful synthetic self-test. Prior offline I and design fingerprints remain unchanged.
-**Next delivered stage:** [connection-only Studio peer and supervised lab](V2_CONNECTION_PEER.md). Default disabled, no commands or lease. Windows and native Studio acceptance of this new candidate are pending. Broader Step 18 remains open.
+**Current accepted Windows checkpoint for this workstream:** [connection-peer offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): **4,246 passed / 20 skipped** at that recorded run. Later overall regression belongs to subsequent Step 19/20 milestones.
+**Next native gate:** [connection-only Studio peer and supervised lab](V2_CONNECTION_PEER.md). Default disabled, no commands or lease. Windows offline acceptance is complete; supervised native Studio acceptance remains pending. Broader Step 18 remains open. See the [full Steps 18–20 plan](../../STEPS18_20_COMPLETION_PLAN.md).
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
@@ -35,7 +35,7 @@ This directory is the durable reference for the Step 18.5 sequence. It summarize
 | Live v2 design/reference | Accepted offline on Windows | 4,084 passed / 18 skipped; no execution authority |
 | Command-free session prototype | Accepted synthetic scope on Windows | 4,149 passed / 19 skipped; no Studio connection |
 | Host-owned binding/correlation | Accepted synthetic scope on Windows | 4,194 passed / 19 skipped; host snapshot and durable context |
-| Connection-only Studio peer | Candidate; new Windows and native Studio acceptance pending | Disabled plugin, explicitly armed lab, idle exchanges only |
+| Connection-only Studio peer | Windows offline acceptance complete; native Studio acceptance pending | Disabled plugin, explicitly armed lab, idle exchanges only |
 | Live v2 command delivery / atomic crash fence | **Not implemented or proven by these stages** | General/model/production Studio writes remain **disabled** |
 
 ## Model of evidence
@@ -70,8 +70,8 @@ Never collapse these levels into a single claim that the system is production-sa
 
 ## Latest implementation candidate
 
-The v2 design/reference stage passed the developer Windows rerun (121 focused / 4,084 full passed / 18 skipped). See [design acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md). The next [command-free session prototype](V2_SESSION_PROTOTYPE.md) is delivered as a new candidate; it has no Studio command route and needs its own Windows validation.
+The v2 design/reference stage passed the developer Windows rerun (121 focused / 4,084 full passed / 18 skipped). See [design acceptance](V2_DESIGN_WINDOWS_ACCEPTANCE.md). The next [command-free session prototype](V2_SESSION_PROTOTYPE.md) has passed Windows acceptance in its synthetic scope; it has no Studio command route.
 
 ## Host-owned binding candidate
 
-The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is pending; it still delivers no command or lease and does not establish Studio identity or an atomic fence.
+The [command-free prototype passed Windows acceptance](V2_PROTOTYPE_WINDOWS_ACCEPTANCE.md). The next [host-owned read binding and correlation candidate](V2_HOST_BINDING.md) replaces synthetic read-label provenance in optional bound mode with a private I3D snapshot mapping and a dedicated durable host correlation record. Its Windows acceptance is recorded separately; it still delivers no command or lease and does not establish Studio identity or an atomic fence.
