@@ -2,7 +2,7 @@
 
 ## Current accepted checkpoint
 
-The latest accepted checkpoint is now [host binding/correlation Windows acceptance](V2_HOST_BINDING_WINDOWS_ACCEPTANCE.md): 4,194 passed / 19 skipped, with successful synthetic host self-test. The next [connection-only Studio peer candidate](V2_CONNECTION_PEER.md) is delivered for offline checks and supervised disposable Studio acceptance. This stage has no command, lease or mutation support. Earlier checkpoint notes below preserve history.
+The latest accepted checkpoint for this workstream is [connection-peer Windows offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): 4,246 passed / 20 skipped at that recorded run. Host binding/correlation was accepted earlier. Supervised disposable Studio validation of the connection-only peer remains pending. This stage has no command, lease or mutation support. The [full Steps 18–20 completion plan](../../STEPS18_20_COMPLETION_PLAN.md) connects this gate to general job execution and recovery. Earlier checkpoint notes below preserve history.
 
 **Combined I accepted:** developer-reported Windows **3,962 passed / 18 skipped in 103.54s**, with an exactly matching candidate report and source synced in `8c47784`. See [Acceptance](I_WINDOWS_ACCEPTANCE.md). The prior I3G checkpoint below is historical.
 
