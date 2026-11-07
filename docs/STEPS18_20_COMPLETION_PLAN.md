@@ -4,6 +4,10 @@ Updated 7 November 2026 (Asia/Riyadh). Planning baseline: current GitHub issues 
 
 **All three stages remain open.** This is a delivery plan, not a claim of new runtime capability. Source development and offline tests do not enable Studio writes.
 
+## Delivery checkpoint — 8 November 2026
+
+The [v0.11 shared runtime candidate](STEP20/SHARED_JOB_RUNTIME.md) delivers the cumulative resource/lifecycle foundation within Batch 2: twelve source/test files, schema 11, owned reservations before dispatch and a deadline including downtime. Final Linux verification passed 4,400 tests with 2 skips and 39 passing subtests; Windows/native acceptance remains pending. General scheduling, broader decision/approval recovery and uncertain-write reconciliation are still remaining work. This does not close Batch 2 or any stage.
+
 ## 1. Current accepted position
 
 | Stage | Accepted work | Remaining stage-wide gap |
