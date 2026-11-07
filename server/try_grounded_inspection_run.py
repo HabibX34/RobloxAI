@@ -40,6 +40,8 @@ def main() -> int:
     jobs.add_argument("--resume-job", metavar="JOB_ID", help="Resume after revalidating saved read checkpoints")
     jobs.add_argument("--answer-questions", metavar="JOB_ID", help="Replan a blocked question job using explicit operator answers")
     parser.add_argument("--answers-file", help="UTF-8 JSON object mapping the saved Q1, Q2, ... IDs to answers")
+    parser.add_argument('--review-module', metavar='PATH',
+                        help='With question answers, explicitly continue S1/S2 using this freshly observed ModuleScript')
     pause = parser.add_mutually_exclusive_group()
     pause.add_argument("--pause-after-s1", "--pause-after-discovery", action="store_true",
                         help="Wait for operator input after saving S1 of a new durable read-only job")
@@ -60,6 +62,8 @@ def main() -> int:
         parser.error('--answer-questions requires --answers-file, and vice versa')
     if args.answer_questions is not None and args.discover_module:
         parser.error('Question answers require --goal')
+    if args.review_module is not None and (args.answer_questions is None or args.s3_select_module):
+        parser.error('--review-module requires --answer-questions and cannot use --s3-select-module')
     if durable and not args.checkpoint_db:
         parser.error("durable jobs require --checkpoint-db")
     if args.pause_after_s1 and not args.durable_job:
@@ -113,6 +117,12 @@ def main() -> int:
 
     try:
         answers = read_operator_answers(args.answers_file) if args.answers_file is not None else None
+        module_choice = tuple(args.review_module.split('/')) if args.review_module is not None else None
+        if module_choice is not None:
+            from app.tools import studio_contract as contract
+            module_choice = contract.make_request('studio.read_script', module_choice).target
+            if module_choice[:len(root)] != root or len(module_choice) <= len(root):
+                raise ValueError('The explicit module choice is outside the selected inspection scope.')
         if durable:
             owner = InspectionJobOwner(args.checkpoint_db)
             store = owner.store
@@ -131,6 +141,7 @@ def main() -> int:
                 fingerprint, restart_job=args.restart_job, resume_job=args.resume_job,
                 model_planned_resume=not args.discover_module,
                 answer_job=args.answer_questions, answers=answers,
+                module_choice=module_choice,
             ))
             print("Inspection job ID:", attempt.job_id, flush=True)
             print("Inspection attempt ID:", attempt.attempt_id, flush=True)

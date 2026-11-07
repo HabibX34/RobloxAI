@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from contextlib import closing, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 8
+_SCHEMA_VERSION = 9
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -46,6 +46,8 @@ class QuestionReviewSource:
     answers: tuple[str, ...]
     model_budget: ModelBudgetCheckpoint
     prior_clarifications: tuple[tuple[str, str], ...] = ()
+    plan_json: str | None = None
+    module_choice: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,7 @@ class DiscoveryCheckpoint:
     model_budget: ModelBudgetCheckpoint | None = None
     s2: SavedReadCheckpoint | None = None
     later_reads: tuple[tuple[str, SavedReadCheckpoint], ...] = ()
+    module_choice: tuple[str, ...] | None = None
 
     def read_checkpoints(self) -> dict[str, SavedReadCheckpoint]:
         return {**({"S2": self.s2} if self.s2 is not None else {}), **dict(self.later_reads)}
@@ -128,6 +131,12 @@ class InspectionCheckpointStore:
                             version = 7
                         if version == 7 and target >= 8:
                             self._upgrade_questions(db)
+                            version = 8
+                        if version == 8 and target >= 9:
+                            self._upgrade_module_choices(db)
+                            version = 9
+                        if version == 9 and target < 9:
+                            self._downgrade_module_choices(db)
                             version = 8
                         if version == 8 and target < 8:
                             self._downgrade_questions(db)
@@ -347,6 +356,57 @@ class InspectionCheckpointStore:
         db.execute("PRAGMA user_version = 6")
 
     @staticmethod
+    def _upgrade_module_choices(db: sqlite3.Connection) -> None:
+        db.execute('''
+            CREATE TABLE inspection_question_module_choices (
+                attempt_id TEXT PRIMARY KEY REFERENCES inspection_job_attempts(attempt_id),
+                question_run_id TEXT NOT NULL REFERENCES inspection_question_reviews(run_id),
+                target_json TEXT NOT NULL,
+                choice_sha256 TEXT NOT NULL
+            )
+        ''')
+        db.execute('PRAGMA user_version = 9')
+
+    @staticmethod
+    def _downgrade_module_choices(db: sqlite3.Connection) -> None:
+        if db.execute('SELECT 1 FROM inspection_question_module_choices LIMIT 1').fetchone():
+            raise InspectionCheckpointError('Cannot downgrade a database with explicit module choice history.')
+        db.execute('DROP TABLE inspection_question_module_choices')
+        db.execute('PRAGMA user_version = 8')
+
+    @staticmethod
+    def _module_choice_digest(intent: str, attempt_id: str, question_run: str, plan_sha: str, target: tuple[str, ...]) -> str:
+        raw = json.dumps([intent, attempt_id, question_run, plan_sha, target], ensure_ascii=True, separators=(',', ':'))
+        return sha256(raw.encode('ascii')).hexdigest()
+
+    @staticmethod
+    def _module_choice(db: sqlite3.Connection, attempt_id: str, intent: str) -> dict | None:
+        if db.execute('PRAGMA user_version').fetchone()[0] < 9:
+            return None
+        row = db.execute('''
+            SELECT c.*, q.plan_sha256, q.plan_json FROM inspection_question_module_choices c
+            JOIN inspection_question_reviews q ON q.run_id = c.question_run_id WHERE c.attempt_id = ?
+        ''', (attempt_id,)).fetchone()
+        if row is None:
+            return None
+        from app.tools import studio_contract as contract
+        try:
+            raw_target = json.loads(row['target_json'])
+            if type(raw_target) is not list:
+                raise ValueError('Invalid choice path.')
+            target = contract.make_request('studio.read_script', tuple(raw_target)).target
+        except (ValueError, TypeError) as exc:
+            raise InspectionCheckpointError('Saved module choice path is invalid.') from exc
+        if (type(row['plan_json']) is not str or len(row['plan_json']) > _MAX_RESUME_PLAN_CHARS
+                or sha256(row['plan_json'].encode('utf-8')).hexdigest() != row['plan_sha256']
+                or InspectionCheckpointStore._module_choice_digest(
+                    intent, attempt_id, row['question_run_id'], row['plan_sha256'], target,
+                ) != row['choice_sha256']):
+            raise InspectionCheckpointError('Saved module choice context is damaged.')
+        return {'target': target, 'question_run_id': row['question_run_id'],
+                'plan_sha256': row['plan_sha256'], 'choice_sha256': row['choice_sha256']}
+
+    @staticmethod
     def _upgrade_questions(db: sqlite3.Connection) -> None:
         db.execute("""
             CREATE TABLE inspection_question_reviews (
@@ -457,7 +517,7 @@ class InspectionCheckpointStore:
                 or budget.calls < 1 or not 0 < budget.output_tokens_reserved <= budget.output_token_limit):
             raise InspectionCheckpointError("Saved question model budget is invalid.")
         return QuestionReviewSource(run_id, row['plan_sha256'], plan.open_questions,
-                                    tuple(answers[key].strip() for key in ids), budget, prior)
+                                    tuple(answers[key].strip() for key in ids), budget, prior, raw)
 
     @staticmethod
     def _answer_digest(intent: str, source: QuestionReviewSource) -> str:
@@ -537,14 +597,18 @@ class InspectionCheckpointStore:
         self, job_id: str, intent_fingerprint: str, *, restart: bool, resume: bool = False,
         model_planned_resume: bool = False,
         answer_questions: bool = False, answers: dict[str, str] | None = None,
+        module_choice: tuple[str, ...] | None = None,
     ) -> tuple[str, DiscoveryCheckpoint | QuestionReviewSource | None]:
         """Claim an attempt while the caller holds the job's kernel lock."""
         if sum(bool(value) for value in (restart, resume, answer_questions)) > 1:
             raise InspectionCheckpointError('Choose one job recovery mode.')
+        if module_choice is not None and not answer_questions:
+            raise InspectionCheckpointError('An explicit module choice requires question review.')
         now = datetime.now(timezone.utc).isoformat()
         attempt_id = str(uuid4())
         source = None
-        with self._transaction(write=True, minimum_schema=8 if answer_questions else 4 if resume else 3) as db:
+        choice = None
+        with self._transaction(write=True, minimum_schema=9 if module_choice is not None else 8 if answer_questions else 4 if resume else 3) as db:
             ordinal = 1
             if restart or resume or answer_questions:
                 job = db.execute("SELECT * FROM inspection_jobs WHERE job_id = ?", (job_id,)).fetchone()
@@ -561,10 +625,26 @@ class InspectionCheckpointStore:
                     if last is None or last['status'] not in {'blocked', 'active', 'interrupted'}:
                         raise InspectionCheckpointError("Only a blocked question job can be reviewed.")
                     source = self._question_source(db, last['run_id'], answers)
+                    if module_choice is not None:
+                        from app.assistant.planner import Planner
+                        from app.tools import studio_contract as contract
+                        plan = Planner(None).parse_plan(source.plan_json)
+                        if (len(plan.steps) != 2 or [step.id for step in plan.steps] != ['S1', 'S2']
+                                or plan.steps[0].depends_on or plan.steps[1].depends_on != ('S1',)):
+                            raise InspectionCheckpointError('Explicit module review requires an S1 then S2 inspection plan.')
+                        try:
+                            target = contract.make_request('studio.read_script', module_choice).target
+                        except (ValueError, TypeError) as exc:
+                            raise InspectionCheckpointError('Invalid explicit module choice.') from exc
+                        source = replace(source, module_choice=target)
+                        choice = {'target': target, 'question_run_id': source.run_id, 'plan_sha256': source.plan_sha256}
                 elif last is None or last["status"] not in {"active", "interrupted"}:
                     raise InspectionCheckpointError("Only an interrupted inspection job can be restarted.")
                 if not answer_questions and last["run_status"] not in {None, "unfinished"}:
                     raise InspectionCheckpointError("The linked inspection already has a terminal outcome.")
+                previous_choice = self._module_choice(db, last['attempt_id'], intent_fingerprint)
+                if previous_choice is not None and restart:
+                    raise InspectionCheckpointError('Explicit module review requires checkpoint resume, not restart.')
                 if (not answer_questions and last['run_id'] is None
                         and db.execute('PRAGMA user_version').fetchone()[0] >= 8
                         and db.execute('SELECT 1 FROM inspection_question_answers WHERE attempt_id = ?',
@@ -600,6 +680,9 @@ class InspectionCheckpointStore:
                         raise InspectionCheckpointError("Resume requires a saved S1 and no later read decisions beyond the checkpoint.")
                     if (source.model_plan_json is not None) != model_planned_resume:
                         raise InspectionCheckpointError("Resume requires a saved checkpoint for the original plan mode.")
+                    if previous_choice is not None:
+                        choice = previous_choice
+                        source = replace(source, module_choice=choice['target'])
                 # The kernel lock proves that the previous cooperating process
                 # no longer owns the job. Preserve its linked run as evidence.
                 db.execute("""
@@ -619,6 +702,12 @@ class InspectionCheckpointStore:
                     attempt_id, source.run_id, json.dumps(source.answers),
                     self._answer_digest(intent_fingerprint, source), now, 'operator_answer_file',
                     budget.calls, budget.output_tokens_reserved, budget.output_token_limit,
+                ))
+            if choice is not None:
+                db.execute('INSERT INTO inspection_question_module_choices VALUES (?, ?, ?, ?)', (
+                    attempt_id, choice['question_run_id'], json.dumps(choice['target']),
+                    self._module_choice_digest(intent_fingerprint, attempt_id, choice['question_run_id'],
+                                               choice['plan_sha256'], choice['target']),
                 ))
         return attempt_id, source
 
@@ -649,6 +738,12 @@ class InspectionCheckpointStore:
                 WHERE a.job_id = ? ORDER BY a.ordinal
             """, (job_id,))
             entries = [dict(row) for row in attempts]
+            for entry in entries:
+                choice = self._module_choice(db, entry['attempt_id'], job['intent_fingerprint'])
+                if choice is not None:
+                    entry['operator_module_choice'] = {
+                        **choice, 'mode': 'exact_module_after_fresh_hierarchy', 'can_authorize_execution': False,
+                    }
             if db.execute('PRAGMA user_version').fetchone()[0] >= 8:
                 for entry in entries:
                     pending = db.execute("""

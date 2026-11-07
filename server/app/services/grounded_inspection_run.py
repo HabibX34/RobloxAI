@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import json
 from threading import Lock
 from typing import Callable, Protocol
@@ -174,6 +174,11 @@ class GroundedInspectionRun:
         root = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth).target
         if root[0] == "game":
             raise ValueError("Select a specific Studio service or narrower scope.")
+        review_target = question_review.module_choice if question_review else resume_source.module_choice if resume_source else None
+        if review_target is not None and (
+            review_target[:len(root)] != root or len(review_target) <= len(root)
+        ):
+            raise ValueError('The explicit module choice is outside the selected inspection scope.')
         if type(goal) is not str or not 1 <= len(goal.strip()) <= 1000:
             raise ValueError("Goal must contain 1 to 1000 characters.")
         with self._start_lock:
@@ -232,6 +237,16 @@ class GroundedInspectionRun:
                 self._model.calls = snapshot.calls
                 self._model.reserved = snapshot.output_tokens_reserved
                 proposal = self._orchestrator.register_plan(restored, project_name=project_name)
+            elif question_review is not None and review_target is not None:
+                # The operator explicitly chose a deterministic two-read
+                # continuation. Preserve the original question record and
+                # answer audit; do not ask the model to re-author this choice.
+                reviewed = self._planner.parse_plan(question_review.plan_json)
+                if (len(reviewed.steps) != 2 or any(step.kind != 'inspect' for step in reviewed.steps)
+                        or [step.id for step in reviewed.steps] != ['S1', 'S2']
+                        or reviewed.steps[0].depends_on or reviewed.steps[1].depends_on != ('S1',)):
+                    return result('blocked', 'module_review_plan_unavailable')
+                proposal = self._orchestrator.register_plan(replace(reviewed, open_questions=()), project_name=project_name)
             else:
                 proposal = self._orchestrator.propose(
                     planning_request, project_name=project_name,
@@ -288,6 +303,13 @@ class GroundedInspectionRun:
             try:
                 if step_id in saved_reads:
                     self._drafter.restore_read(proposal.proposal_id, step_id, saved_reads[step_id].action_json)
+                elif review_target is not None:
+                    evidence = self._drafter.evidence(proposal.proposal_id)
+                    if evidence.hierarchy_truncated or not any(
+                        node.path == review_target and node.class_name == 'ModuleScript' for node in evidence.nodes
+                    ):
+                        raise NoObservedModuleError('The explicit module was not freshly observed as a ModuleScript.')
+                    register_read(step_id, 'studio.read_script', review_target, {})
                 elif select_observed_modules or step_id == "S3" and select_s3_module:
                     self._drafter.select_unread_module(proposal.proposal_id, step_id, root=root, goal=goal)
                 elif self._discover_module:
@@ -331,7 +353,7 @@ class GroundedInspectionRun:
                 job_attempt_id=job_attempt_id, resume_source=resume_source, discovery_saved=discovery_saved,
                 s2_saved=s2_saved, require_s3_module_script=select_s3_module,
                 require_module_script_steps=tuple(step.id for step in proposal.plan.steps[1:])
-                if select_observed_modules else (),
+                if select_observed_modules or review_target is not None else (),
                 pause_step=pause_step, pause_saved=pause_saved,
             )
         finally:

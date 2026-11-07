@@ -73,6 +73,7 @@ class InspectionJobOwner:
         self, fingerprint: str, *, restart_job: str | None = None, resume_job: str | None = None,
         model_planned_resume: bool = False,
         answer_job: str | None = None, answers: dict[str, str] | None = None,
+        module_choice: tuple[str, ...] | None = None,
     ):
         if sum(value is not None for value in (restart_job, resume_job, answer_job)) > 1:
             raise InspectionCheckpointError("Choose restart, resume, or question review.")
@@ -80,6 +81,8 @@ class InspectionJobOwner:
             raise InspectionCheckpointError("Question review requires a job and an answer mapping.")
         if answer_job is not None and not model_planned_resume:
             raise InspectionCheckpointError("Question review requires model-planned inspection.")
+        if module_choice is not None and answer_job is None:
+            raise InspectionCheckpointError('Module choice requires explicit question review.')
         existing_job = answer_job or resume_job or restart_job
         try:
             job_id = UUID(existing_job) if existing_job is not None else uuid4()
@@ -104,6 +107,7 @@ class InspectionJobOwner:
                 str(job_id), fingerprint, restart=restart_job is not None, resume=resume_job is not None,
                 model_planned_resume=model_planned_resume,
                 answer_questions=answer_job is not None, answers=answers,
+                module_choice=module_choice,
             )
             yield OwnedInspectionAttempt(
                 str(job_id), attempt_id,
