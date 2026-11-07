@@ -1,6 +1,6 @@
 # Steps 19–20: shared durable job runtime v0.11
 
-Prepared 8 November 2026 (Asia/Riyadh) against GitHub `ae00b5f269c2aa13f8dcc9d3b2321cacc8d7f8f1`, with accepted Durable Operator Stop v0.10 source. This is a **candidate delivered as a source ZIP**. Assistant source code was not pushed. Windows regression and native Studio acceptance are pending.
+Prepared 8 November 2026 (Asia/Riyadh) against GitHub `ae00b5f269c2aa13f8dcc9d3b2321cacc8d7f8f1`, with accepted Durable Operator Stop v0.10 source. This is a **candidate delivered as a source ZIP**. Assistant source code was not pushed. Windows regression is accepted on developer-reported results; native paired Studio recovery acceptance remains pending.
 
 This delivers the cumulative resource and lifecycle foundation within [Batch 2 of the completion plan](../STEPS18_20_COMPLETION_PLAN.md). It does not complete the general scheduler, recovered authorization grants, uncertain-write reconciliation or Steps 18–20.
 
@@ -45,13 +45,19 @@ The event digest chain detects inconsistent history; it is not independent attes
 - Focused runtime/inspection/orchestrator regression: **238 passed, 39 passing subtests in 17.92s**.
 - Warning-strict unittest: **74 passed in 7.767s**, including the existing stop/module/question suites.
 - All 38 added tests are included in the final full run. Package reconstruction and compatibility are verified separately in its evidence file.
-- Windows regression and native paired Studio acceptance: **pending developer run**.
+- Windows regression: **accepted**, as recorded below. Native paired Studio recovery: **pending developer run**.
 
 Tests include abrupt child-process exit after reservation, simultaneous reservation contention, stale owners, budget exhaustion, initial planning failure/interruption, stop during a model call, late read expiry, migration rollback, lossy-downgrade refusal, explicit-module decision provenance and fresh-read recovery.
 
 The real two-CLI synthetic test interrupts after saved S1, starts a fresh paired Python peer for resume, executes S1/S2 and verifies cumulative **3** actions versus current-run **2**, zero model calls and retained lineage. These are synthetic Python peer observations; no Studio or Luau execution was performed here.
 
 One preliminary full run encountered a missing local protocol JSON fixture after the repository docs reorganization. Its current GitHub bytes were verified and mirrored at the new path; no protocol source/test behavior was changed by this package. The final full run includes the finished source and tests.
+
+## Windows regression accepted — 8 November 2026
+
+On 8 November 2026 (Asia/Riyadh), the developer reported **74 warning-strict unittest tests passed in 8.040s**; the three new runtime suites passed **38 tests and 16 subtests in 4.12s**; the full Windows suite passed **4,382 tests, with 20 skips and 39 passing subtests, in 124.80s**. The Windows and final Linux runs each account for 4,402 ordinary test cases. This accepts the Windows regression gate only. Native paired Studio interruption/resume and cumulative readback remain pending.
+
+No new source changes were needed for these passing results. No test rerun is required solely for this documentation update. The existing native protocol instructions below are the next acceptance check.
 
 ## Windows tests
 
