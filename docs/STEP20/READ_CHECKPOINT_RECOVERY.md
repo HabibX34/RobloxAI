@@ -14,7 +14,7 @@ The generic `--pause-after-step S3` command pauses at an intermediate checkpoint
 
 Local direct execution passed six later-checkpoint scenarios and sixteen existing loopback scenarios, plus schema migration and historical readback. Recovery succeeded after S3 in a four-step plan and after S7 in an eight-step plan. Changed evidence, corrupt checkpoints, missing checkpoints, and an earlier S4 decision were refused. A separate CLI simulation paused after S3, paired again, revalidated S1 through S3 without model redrafting, and completed S4. A generic S1 pause in a two-step plan also passed.
 
-Windows regression for the corrected v0.7.2 source passed: 119 focused tests in 10.73 seconds, all six recovery cases collected in 0.22 seconds, and 4,308 full-suite passes with 20 skips in 114.73 seconds. These are developer-reported native Windows results. The local workspace still lacks pytest. Live Studio recovery after S3 completed through S4. Separate-process checkpoint readback remains pending.
+Windows regression for the corrected v0.7.2 source passed: 119 focused tests in 10.73 seconds, all six recovery cases collected in 0.22 seconds, and 4,308 full-suite passes with 20 skips in 114.73 seconds. These are developer-reported native Windows results. The local workspace still lacks pytest. Live Studio recovery after S3 completed through S4, and separate-process readback verified both attempts, all four completed steps, and all four lineage/digest comparisons.
 
 ## Windows acceptance
 
@@ -92,4 +92,17 @@ On 2026-11-07, the developer interrupted the live four-step job at `S3 checkpoin
 - Four cumulative model calls, 16,384 reserved output tokens, and four reserved Studio actions.
 - No open questions, planning failure, draft failure, read failure, stop step, or terminal failure reason was reported.
 
-This verifies live execution after S3 interruption. Separate-process readback has not yet been supplied for this run. Next reopen both attempt records, verify one action each for S1 through S4, and compare the predecessor, S2, S3, and saved-plan digests using the Windows acceptance commands above. The full Step 20 issue remains open for human decision recovery and write reconciliation.
+This verified live execution after S3 interruption. The subsequent separate-process readback below completes native acceptance of this read checkpoint recovery milestone. The full Step 20 issue remains open for human decision recovery and write reconciliation.
+
+## Windows S3 recovery readback accepted
+
+On 2026-11-07, the developer reopened job `871b0802-dfc8-4b49-91c1-e9287803ede9` and both linked runs through separate CLI invocations:
+
+| Attempt | Status | Run ID | Run status |
+| --- | --- | --- | --- |
+| 1 | interrupted | `86a6c9b6-031c-4065-990d-8f44dc3a89b9` | unfinished |
+| 2 | completed | `6ab2971d-4c43-4fb5-ba6b-0b12817321fc` | completed |
+
+The completed run retained S1, S2, S3, and S4 with exactly one action each. All four readback comparisons returned `True`: the predecessor link, S2 checkpoint digest, S3 checkpoint digest, and saved model-plan digest.
+
+Together with the accepted Windows regression (119 focused passes and 4,308 full-suite passes with 20 skips), this completes native acceptance of the v0.7.2 read checkpoint recovery milestone. The live acceptance covers recovery after S3 in a four-step plan. Eight-step recovery remains covered by deterministic tests rather than a native Studio run. Human decision recovery, broader job state, and uncertain write reconciliation remain separate open work in Step 20.
