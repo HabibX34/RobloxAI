@@ -39,12 +39,18 @@ def _post(port, token, route, value, nonce=None):
 
 
 class RuntimeCLITests(unittest.TestCase):
+    extra_args = ()
+
+    def check_additional_run_history(self, run, first_run):
+        """Optional assertions for adapters reusing this real CLI scenario."""
+
     def test_two_cli_attempts_preserve_cumulative_budget_and_lineage(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'cli-runtime.sqlite3'
             command = [sys.executable, '-u', 'try_grounded_inspection_run.py', '--project', 'Runtime CLI test',
                        '--root', 'ServerScriptService', '--discover-module', '--checkpoint-db', str(path),
                        '--port', '0', '--cumulative-job-budget']
+            command.extend(self.extra_args)
             store = InspectionCheckpointStore(path)
 
             def drive(options, pause=False):
@@ -143,6 +149,7 @@ class RuntimeCLITests(unittest.TestCase):
             run = store.get(saved['attempts'][-1]['run_id'])
             self.assertEqual(run['discovery_checkpoint']['refreshed_from_run_id'], saved['attempts'][0]['run_id'])
             self.assertEqual([s['step_id'] for s in run['historical_steps']], ['S1', 'S2'])
+            self.check_additional_run_history(run, store.get(saved['attempts'][0]['run_id']))
 
 
 if __name__ == '__main__':

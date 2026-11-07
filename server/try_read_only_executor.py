@@ -112,7 +112,7 @@ def main() -> None:
     history.add_argument("--show-run", metavar="RUN_ID", help="Show one historical checkpoint and exit")
     history.add_argument("--show-job", metavar="JOB_ID", help="Show a durable inspection job and its attempts")
     history.add_argument('--cancel-job', metavar='JOB_ID', help='Record an operator stop for an inspection job and exit')
-    history.add_argument("--checkpoint-schema", type=int, choices=tuple(range(1, 12)),
+    history.add_argument("--checkpoint-schema", type=int, choices=tuple(range(1, 13)),
                          help="Migrate an existing checkpoint file and exit")
     args = parser.parse_args()
     checkpoint_store = InspectionCheckpointStore(args.checkpoint_db) if args.checkpoint_db else None

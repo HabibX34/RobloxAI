@@ -136,6 +136,7 @@ class GroundedInspectionRun:
         discover_module: bool = False,
         cancel_check: Callable[[], bool] | None = None,
         runtime: DurableJobRuntime | None = None,
+        durable_step_state: bool = False,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
                 or not 1 <= output_tokens_per_call <= total_output_tokens <= 65536):
@@ -143,6 +144,9 @@ class GroundedInspectionRun:
         self._budget = InspectionJobBudget(policy.settings, cancel_check=cancel_check)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
         self._runtime = runtime
+        if type(durable_step_state) is not bool or durable_step_state and runtime is None:
+            raise ValueError('Durable step state requires the cumulative job runtime')
+        self._durable_step_state = durable_step_state
         if runtime is not None:
             self._budget.bind_runtime(runtime)
             usage = runtime.snapshot()
@@ -403,6 +407,7 @@ class GroundedInspectionRun:
                 require_module_script_steps=tuple(step.id for step in proposal.plan.steps[1:])
                 if select_observed_modules or review_target is not None else (),
                 pause_step=pause_step, pause_saved=pause_saved,
+                durable_step_state=self._durable_step_state,
             )
         except JobRuntimeBudgetError as exc:
             return result('budget_exhausted', exc.code)

@@ -27,6 +27,7 @@ def inspection_intent_fingerprint(
     policy: AutonomyPolicy, *, goal: str, project_name: str, root: tuple[str, ...],
     depth: int, discover_module: bool, model_settings: dict | None,
     runtime_limits: dict | None = None,
+    durable_step_state: bool = False,
 ) -> str:
     """Revalidate the operator's current read intent and hash its exact settings."""
     request = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth)
@@ -50,6 +51,10 @@ def inspection_intent_fingerprint(
     if runtime_limits is not None:
         from app.services.job_runtime import JobRuntimeLimits
         payload['runtime_limits'] = JobRuntimeLimits(**runtime_limits).__dict__
+    if type(durable_step_state) is not bool or durable_step_state and runtime_limits is None:
+        raise InspectionCheckpointError('Durable step state requires cumulative job limits.')
+    if durable_step_state:
+        payload['durable_step_state'] = True
     encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(encoded.encode("ascii")).hexdigest()
 

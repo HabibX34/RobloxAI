@@ -47,6 +47,7 @@ from app.services.autonomy_policy import (
 )
 # Step 12 classifies routine reads and enforces hard budgets/cancellation.
 from app.services.job_runtime import JobRuntimeBudgetError
+from app.services.dependency_scheduler import DependencyScheduler, ScheduleError
 
 from app.storage.inspection_checkpoint_store import (
     DiscoveryCheckpoint, InspectionCheckpointError, InspectionCheckpointStore, ModelBudgetCheckpoint, SavedReadCheckpoint,
@@ -354,6 +355,7 @@ class TrustedReadOnlyExecutor:
         require_module_script_steps: tuple[str, ...] = (),
         pause_step: str | None = None,
         pause_saved: Callable[[], None] | None = None,
+        durable_step_state: bool = False,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -369,6 +371,8 @@ class TrustedReadOnlyExecutor:
 
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
+        if type(durable_step_state) is not bool or durable_step_state and job_attempt_id is None:
+            raise ValueError('Durable step state requires an owned inspection attempt.')
         if (resume_source is not None or discovery_saved is not None or s2_saved is not None
                 or pause_step is not None) and job_attempt_id is None:
             raise ValueError("Resume checkpoints require a durable inspection run.")
@@ -400,6 +404,12 @@ class TrustedReadOnlyExecutor:
             try:
                 self._budget._check_live()
                 proposal = self._orchestrator.get_proposal(proposal_id)
+                def current_evidence(step):
+                    if self._completion_current(proposal_id, step):
+                        return self._completions[(proposal_id, step)].manifest_fingerprint
+                    return None
+                scheduler = DependencyScheduler(proposal.plan, supported_kinds=frozenset({'inspect'}),
+                                                evidence=current_evidence) if durable_step_state else None
                 if checkpoint_store is not None:
                     run_id = checkpoint_store.begin(
                         proposal_id, proposal_fingerprint(proposal),
@@ -408,6 +418,8 @@ class TrustedReadOnlyExecutor:
                     )
                     if checkpoint_started is not None:
                         checkpoint_started(run_id)
+                    if scheduler is not None:
+                        checkpoint_store.schedule_begin(run_id, scheduler.definition(proposal_fingerprint(proposal)))
                 if proposal.plan.open_questions:
                     return result("blocked", "open_questions")
 
@@ -431,13 +443,20 @@ class TrustedReadOnlyExecutor:
                 saved_prefix = False
 
                 # Orchestrator validates that every prerequisite appears earlier.
-                for step in proposal.plan.steps:
+                pending_steps = iter(proposal.plan.steps)
+                while True:
+                    step = scheduler.next_step() if scheduler is not None else next(pending_steps, None)
+                    if step is None:
+                        break
                     step_id = step.id
                     self._budget._check_live()
                     if step.kind != "inspect":
                         return result("blocked", "unsupported_step")
                     if not all(self._completion_current(proposal_id, dep) for dep in step.depends_on):
                         return result("blocked", "prerequisite_incomplete")
+                    if scheduler is not None:
+                        scheduler.start(step_id)
+                        checkpoint_store.schedule_start(run_id, step_id)
                     if prepare_step is not None:
                         prepare_step(step_id)
                         self._budget._check_live()
@@ -522,6 +541,8 @@ class TrustedReadOnlyExecutor:
                                 model_plan_json=model_plan_json,
                             )
                     completed.append(completion)
+                    if scheduler is not None:
+                        scheduler.verify(step_id)
                     if discovery_sha256 is not None:
                         saved_prefix = True
                         if discovery_saved is not None:
@@ -538,6 +559,9 @@ class TrustedReadOnlyExecutor:
             except InspectionJobStopped:
                 self._budget.cancel()
                 return result('cancelled', 'operator_cancelled')
+            except ScheduleError as exc:
+                step_id = exc.step_id
+                return result('blocked', exc.reason)
             except InspectionCheckpointError:
                 return result("blocked", "checkpoint_unavailable", persist=False)
             except NoObservedModuleError:

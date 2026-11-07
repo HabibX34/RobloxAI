@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from app.storage.inspection_runtime_store import InspectionRuntimeStoreMixin
+from app.storage.inspection_schedule_store import InspectionScheduleStoreMixin
 
 if TYPE_CHECKING:
     from app.services.action_service import ActionBatch
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 11
+_SCHEMA_VERSION = 12
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -84,7 +85,7 @@ class InspectionJobStopped(InspectionCheckpointError):
     """A committed operator stop fences additional checkpoint work."""
 
 
-class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
+class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleStoreMixin):
     """Store historical evidence references independently of chat and authority."""
 
     def __init__(self, path: str | Path) -> None:
@@ -147,6 +148,12 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
                             version = 10
                         if version == 10 and target >= 11:
                             self._upgrade_runtime(db)
+                            version = 11
+                        if version == 11 and target >= 12:
+                            self._upgrade_schedules(db)
+                            version = 12
+                        if version == 12 and target < 12:
+                            self._downgrade_schedules(db)
                             version = 11
                         if version == 11 and target < 11:
                             self._downgrade_runtime(db)
@@ -1025,6 +1032,7 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
         with self._transaction(write=True, minimum_schema=minimum_schema) as db:
             self._assert_active_run_owner(db, run_id)
             self._require_live_run(db, run_id)
+            schedule = self._schedule_before_save(db, run_id, step)
             inserted = db.execute("""
                 INSERT INTO inspection_steps
                     (run_id, step_id, manifest_fingerprint, action_count, recorded_at)
@@ -1075,6 +1083,9 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
                     run_id, step.step_id, read_checkpoint.action_json, read_checkpoint.evidence_sha256,
                     self._read_digest(step.step_id, read_checkpoint),
                 ))
+            # The verified event and existing receipt/checkpoint become
+            # durable together, or the entire transaction rolls back.
+            self._schedule_commit_verified(db, run_id, step, schedule)
 
     def finish(self, run_id: str, result: InspectionRunResult) -> InspectionRunResult:
         with self._transaction(write=True) as db:
@@ -1085,6 +1096,7 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
             if self._run_cancelled(db, run_id):
                 result = replace(result, status='cancelled', reason='operator_cancelled',
                                  budget=replace(result.budget, cancelled=True))
+            self._schedule_close(db, run_id, result)
             updated = db.execute("""
                 UPDATE inspection_runs SET status = ?, finished_at = ?, reason = ?, stopped_at = ?,
                     read_failure = ?, actions_reserved = ?, elapsed_seconds = ?
@@ -1107,6 +1119,9 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin):
                 FROM inspection_steps WHERE run_id = ? ORDER BY rowid
             """, (run_id,))
             result = {**dict(row), "historical_steps": [dict(step) for step in steps]}
+            schedule = self._schedule_public(db, run_id)
+            if schedule is not None:
+                result['schedule'] = schedule
             result["job_state"] = None
             result["read_decisions"] = []
             version = db.execute("PRAGMA user_version").fetchone()[0]

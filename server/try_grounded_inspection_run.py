@@ -60,6 +60,8 @@ def main() -> int:
                         help='Persist job-wide reservations and a deadline including pauses/restarts')
     parser.add_argument('--job-input-chars', type=int, default=262144,
                         help='Cumulative prompt/system character limit with --cumulative-job-budget')
+    parser.add_argument('--durable-step-state', action='store_true',
+                        help='Persist dependency step starts and verified checkpoints; requires cumulative job budget')
     args = parser.parse_args()
     durable = args.durable_job or args.restart_job is not None or args.resume_job is not None or args.answer_questions is not None
     if (args.answer_questions is None) != (args.answers_file is None):
@@ -72,6 +74,8 @@ def main() -> int:
         parser.error("durable jobs require --checkpoint-db")
     if args.cumulative_job_budget and not durable:
         parser.error('--cumulative-job-budget requires a durable job mode')
+    if args.durable_step_state and not args.cumulative_job_budget:
+        parser.error('--durable-step-state requires --cumulative-job-budget')
     if not args.cumulative_job_budget and args.job_input_chars != 262144:
         parser.error('--job-input-chars requires --cumulative-job-budget')
     if not 1 <= args.job_input_chars <= 4194304:
@@ -150,6 +154,7 @@ def main() -> int:
                 policy, goal=goal, project_name=args.project, root=root, depth=args.depth,
                 discover_module=args.discover_module,
                 runtime_limits=runtime_limits.__dict__ if runtime_limits else None,
+                durable_step_state=args.durable_step_state,
                 model_settings=None if args.discover_module else {
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
                     "generation": {**config["generation"], "num_predict": args.tokens_per_call},
@@ -185,6 +190,7 @@ def main() -> int:
             total_output_tokens=args.output_tokens, output_tokens_per_call=args.tokens_per_call,
             discover_module=args.discover_module,
             runtime=runtime,
+            durable_step_state=args.durable_step_state,
         )
         result = run.run(
             goal, project_name=args.project, root=root, depth=args.depth,
