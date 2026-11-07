@@ -225,3 +225,28 @@ rpy .\try_grounded_action_drafting.py --project "Local Studio Demo"
 Pair the Bridge and enter `inspect`, then `exit`. Confirm that the untruncated output lists two distinct direct children, `ServerScriptService/Checkpoint` and `ServerScriptService/CheckpointTwo`, both with class `ModuleScript`. If either is missing or has the wrong class, correct the test fixture in Studio and inspect again. Once both are visible, create a new v0.6.2 job with `--s3-select-module --durable-job --pause-after-s2`. Keep the hierarchy and both scripts stable between attempts.
 
 The native preflight reported an untruncated hierarchy with two nodes: the service root and one ModuleScript, `Checkpoint`. It did not report `CheckpointTwo`. Use a disposable fixture containing both ModuleScripts and repeat the preflight before the positive S3 test.
+
+### Two-module fixture confirmed and v0.6.3 S2 selection
+
+On 2026-11-07, the native preflight reported the service root and both `Checkpoint` and `CheckpointTwo` as ModuleScripts in an untruncated hierarchy. A new job then stopped at S2 with `invalid_action_schema` after S1 completed. The job used one Studio action and two cumulative model calls. This attempt reached neither the S2 pause nor S3.
+
+v0.6.3 adds `--select-observed-modules`. Both S2 and S3 select from fresh, in-scope, unread ModuleScripts by candidate number. Trusted code creates each action packet, validates it, and checks the returned class. On resume, the saved S2 read is repeated and compared before S3 selection. This mode requires exactly three inspection steps and is part of the job intent.
+
+Local verification passed 16 loopback scenarios, schema migration, and a simulated CLI completion through S3. The CLI refused resume with a changed selection mode before pairing. Full pytest and native Windows v0.6.3 validation remain pending.
+
+Install v0.6.3 over v0.6.2. Keep the same working model profile and both fixture scripts. Use a new job with the existing `$s2Args` and the new flag:
+
+```powershell
+rpy -m pytest -q tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_grounded_action_service.py tests/test_read_only_executor_http.py tests/test_scoped_cas_transport.py
+rpy -m pytest -q
+rpy .\try_grounded_inspection_run.py @s2Args --select-observed-modules --durable-job --pause-after-s2
+```
+
+Pair Studio and press Enter. At `S2 checkpoint saved`, press Ctrl+C. Resume with the same mode and pair again:
+
+```powershell
+$s2JobId = Read-Host "Paste the new interrupted job ID"
+rpy .\try_grounded_inspection_run.py @s2Args --select-observed-modules --resume-job "$s2JobId"
+```
+
+Expect three completed steps and three cumulative model calls. Use the saved-step, predecessor, and S2 digest comparisons in [Windows S2 recovery check](#windows-s2-recovery-check) for the final readback.
