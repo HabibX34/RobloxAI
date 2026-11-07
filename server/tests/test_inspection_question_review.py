@@ -5,6 +5,7 @@
 # ============================================================================
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import hashlib
 import http.client
 import json
@@ -120,7 +121,7 @@ class QuestionReviewTests(unittest.TestCase):
 
     def test_tampered_plan_is_refused_without_new_attempt(self):
         first, _ = self.blocked()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE inspection_question_reviews SET plan_json = '{}' ")
         with self.assertRaisesRegex(InspectionCheckpointError, 'damaged'):
             with self.owner.claim(self.intent, answer_job=first.job_id, answers={'Q1': 'x'}, model_planned_resume=True):
@@ -130,7 +131,7 @@ class QuestionReviewTests(unittest.TestCase):
         first, _ = self.blocked()
         with self.owner.claim(self.intent, answer_job=first.job_id, answers={'Q1': 'Any'}, model_planned_resume=True):
             pass
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE inspection_question_answers SET answers_json = '[\"changed\"]'")
         with self.assertRaisesRegex(InspectionCheckpointError, 'provenance is damaged'):
             self.owner.store.get_job(first.job_id)
@@ -147,7 +148,7 @@ class QuestionReviewTests(unittest.TestCase):
 
     def test_prior_action_prevents_question_review(self):
         first, _ = self.blocked()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('UPDATE inspection_runs SET actions_reserved = 1')
         with self.assertRaisesRegex(InspectionCheckpointError, 'no prior Studio dispatch'):
             with self.owner.claim(self.intent, answer_job=first.job_id, answers={'Q1': 'x'}, model_planned_resume=True):
@@ -227,7 +228,7 @@ class QuestionReviewTests(unittest.TestCase):
         with patch.object(store, '_upgrade_questions', side_effect=fail):
             with self.assertRaises(InspectionCheckpointError):
                 store.migrate(8)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 7)
             self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name = 'inspection_question_reviews'").fetchone())
         self.assertEqual(store.get(run), old)
