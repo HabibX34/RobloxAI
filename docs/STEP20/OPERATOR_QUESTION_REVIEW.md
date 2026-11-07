@@ -148,3 +148,11 @@ Do not retry the old job for completion acceptance: only 4,096 output tokens rem
 On 2026-11-07 the developer created job `be14faa3-02d4-46f5-b271-fe3608d39eb0` using a 16,384-token total budget and 4,096 tokens per call. Initial attempt `f5e3d5ec-1f59-4a9c-89e9-74baf7d0e94b`, run `30b2ea74-20b5-4f68-812b-afa8b17992cd`, stopped at blocked/open_questions with two questions, one model call, 4,096 reserved output tokens, no completed steps, and zero Studio actions. No planning, draft, or read failure was reported.
 
 This verifies the new job's initial question checkpoint only. Next retrieve the questions using this new job ID, provide explicit nonempty answers, and submit them using the same arguments. Reviewed execution and provenance readback are pending. No v0.8.2 Windows regression output has been supplied in this update.
+
+## v0.8.2 delegated choice remained blocked
+
+On 2026-11-07, the developer submitted explicit answers for both questions of job `be14faa3-02d4-46f5-b271-fe3608d39eb0`. Reviewed attempt `5f664c28-faa8-4da5-82e1-3574c1598aa6`, run `40df605f-9dd4-4850-ba5e-894facffab44`, still returned blocked/open_questions with one question requesting a specific ModuleScript. The outcome retained two cumulative model calls, 8,192 reserved output tokens, no completed steps, and zero Studio actions. No planning, draft, or read failure was reported.
+
+The active-follow-up prompt change has therefore not established native success for a delegated module choice. No questions will be cleared automatically. One attempt and 8,192 tokens remain in this job. The next bounded validation uses an explicit choice of the existing Checkpoint fixture, conditioned on fresh S1 observation of the exact path as a ModuleScript inside scope. This is a more specific operator clarification, with no change to goal, policy, model settings, token limits, or schema. A successful third attempt should use four cumulative model calls, 16,384 reserved tokens, and two Studio reads. If it blocks or fails, retain the outcome for diagnosis rather than retrying this exhausted job.
+
+Native completion, separate-process answer provenance, and v0.8.2 Windows regression evidence remain pending. No private answer contents are recorded here.
