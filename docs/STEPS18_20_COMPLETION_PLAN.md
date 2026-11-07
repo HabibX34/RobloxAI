@@ -8,6 +8,10 @@ Updated 8 November 2026 (Asia/Riyadh). Planning baseline: current GitHub issues 
 
 The [v0.11 shared runtime milestone](STEP20/SHARED_JOB_RUNTIME.md) delivers the cumulative resource/lifecycle foundation within Batch 2: twelve source/test files, schema 11, owned reservations before dispatch and a deadline including downtime. Final Linux verification passed 4,400 tests with 2 skips and 39 passing subtests; Windows regression is accepted: 4,382 passed, 20 skipped and 39 passing subtests in 124.80s. Native paired Studio recovery/readback is accepted: interrupted then completed attempts, current actions 2, cumulative actions 3, zero model calls and all five readback comparisons True. General scheduling, broader decision/approval recovery and uncertain-write reconciliation are still remaining work. This does not close Batch 2 or any stage.
 
+### Next delivered candidate: v0.12 dependency scheduling
+
+The [v0.12 scheduler/step-state candidate](STEP20/DEPENDENCY_SCHEDULER.md) adds generic bounded dependency selection and schema-12 started/verified state around the trusted read adapter, with atomic receipt/state commits and fresh schedules on recovery. All twelve source/test files are delivered together. Final Linux verification passed 4,445 tests with 2 skips and 53 passing subtests; Windows/native acceptance is pending. This advances Batch 2 but leaves broader operation adapters and decision/approval recovery open. Accepted v0.11 evidence remains unchanged.
+
 ## 1. Current accepted position
 
 | Stage | Accepted work | Remaining stage-wide gap |
