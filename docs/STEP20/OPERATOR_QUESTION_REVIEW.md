@@ -26,11 +26,11 @@ Fourteen tests ran through real standard-library unittest collection and passed.
 
 Twenty-two earlier recovery scenarios passed by direct execution, along with schema/history migration checks. A real subprocess CLI simulation with synthetic Ollama and Studio peers verified blocked history, explicit answers, fresh pairing, S1/S2 completion, cumulative reservations, separate-process answer readback, and completed-job refusal.
 
-Local validation used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used for the new unittest suite or CLI simulation. The adapter is excluded from the deliverable. Full pytest remains unavailable in the local workspace. Windows v0.8 regression and native question-review acceptance remain pending. The preceding v0.7.2 native recovery milestone remains accepted.
+Local validation used pip's vendored requests as a temporary dependency adapter. No test-framework shim was used for the new unittest suite or CLI simulation. The adapter is excluded from the deliverable. Full pytest remains unavailable in the local workspace. Windows v0.8.1 regression passed after the SQLite cleanup correction: 14 warning-strict unittest tests, 133 focused pytest passes with 15 passing subtests, and 4,322 full-suite passes with 20 skips and 15 passing subtests. Native question-review acceptance remains pending. The preceding v0.7.2 native recovery milestone remains accepted.
 
 ## Install and regression
 
-Install the v0.8 ZIP over accepted v0.7.2 using README_INSTALL.md and its compatibility checker. From server:
+Install the v0.8 ZIP over accepted v0.7.2 using README_INSTALL.md and its compatibility checker, then apply the v0.8.1 test cleanup hotfix. From server:
 
 ```powershell
 rpy -m unittest -v tests.test_inspection_question_review
@@ -38,7 +38,7 @@ rpy -m pytest -q tests/test_inspection_question_review.py tests/test_inspection_
 rpy -m pytest -q
 ```
 
-Expect 14 new unittest tests. Windows focused/full pytest results must be recorded after execution.
+The Windows results below verify all 14 new unittest tests and the focused/full pytest suites. Native validation is the next check.
 
 ## Native Windows question review
 
@@ -114,3 +114,13 @@ rpy -m pytest -q
 ```
 
 Keep native question-review acceptance pending until regression and the live scenario pass.
+
+## Windows v0.8.1 regression accepted
+
+On 2026-11-07 the developer supplied successful Windows results after the explicit SQLite connection cleanup fix:
+
+- Warning-strict unittest: **14 tests passed in 0.930 seconds** using `-W error::ResourceWarning`.
+- Focused pytest: **133 passed, 15 subtests passed in 11.65 seconds**.
+- Full pytest: **4,322 passed, 20 skipped, 15 subtests passed in 116.36 seconds**.
+
+The four Windows cleanup failures are resolved by this rerun. Native question-review acceptance is still pending: create a new question-blocked job, supply explicit answers, pair again, complete fresh reads, and reopen the source/answer provenance using the commands above. No application changes or repeat regression are required before this live validation.
