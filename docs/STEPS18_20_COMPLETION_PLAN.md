@@ -12,6 +12,10 @@ The [v0.11 shared runtime milestone](STEP20/SHARED_JOB_RUNTIME.md) delivers the 
 
 The [v0.12 scheduler/step-state milestone](STEP20/DEPENDENCY_SCHEDULER.md) adds generic bounded dependency selection and schema-12 started/verified state around the trusted read adapter, with atomic receipt/state commits and fresh schedules on recovery. All twelve source/test files are delivered together. Final Linux verification passed 4,445 tests with 2 skips and 53 passing subtests; Windows regression is accepted: 4,427 passed, 20 skipped and 53 passing subtests in 136.72s. Native interruption/resume/readback is accepted: original S1 verified/S2 pending, fresh resumed S1/S2 verified, current actions 2/cumulative actions 3, zero model calls and ten True comparisons. This advances Batch 2 but leaves broader operation adapters and decision/approval recovery open. Accepted v0.11 evidence remains unchanged.
 
+### Next delivered candidate: v0.13 operation adapters and report review
+
+The [v0.13 candidate](STEP20/OPERATION_REVIEW.md) adds concrete read/report-review adapters, a fixed inspect/read/review workflow and schema-13 pending/decided provenance using the existing ApprovalService. Recovery refreshes evidence and issues a new context-bound request; no saved approval becomes a grant. All twelve source/test files are delivered together. Final Linux verification passed 4,477 tests with 2 skips and 66 passing subtests; Windows/native acceptance is pending. Broader operation adapters, mid-run decisions and action authorization recovery remain open. Accepted v0.12 evidence is unchanged.
+
 ## 1. Current accepted position
 
 | Stage | Accepted work | Remaining stage-wide gap |
