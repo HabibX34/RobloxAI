@@ -1,0 +1,110 @@
+# Step 18 connection-only evidence v0.16
+
+Prepared 8 November 2026 (Asia/Riyadh). This adds **six new source/test files** around the existing connection-only lab. It records source-free host facts, performs a closed-journal read-only audit and tests the existing same-directory restart refusal before listener construction. A separate offline operator record captures native observations. A coverage report lists what is still missing; it never accepts a native gate automatically.
+
+## Position and compatibility
+
+The accepted v0.15 Step 19/20 native review/recovery demonstration remains accepted. This is the next Step 18 prerequisite for later command/result transport and edit/verify/repair development, not a new writer. Current GitHub reference is `850113d56f0173e938c4a59191c933b2cb6f1de9`. It still lacks v0.15 source. Integration is tested over the developer-accepted local v0.15 package, SHA256 `0876648b977b9b0de46286d8e61f40475fd14aac458bc60a3e8d7475f4c43d95`. Ten unchanged connection-lab dependencies match GitHub and are checked before serving/probing. The six new files have no v0.15 controller dependency, and the installer accepts either baseline when those ten pins match. It does not claim to verify every other repository file.
+
+No existing file is replaced. No schema migration, protocol change, peer modification, new read operation, command delivery, lease, Lua execution or Studio mutation is added. The lab's existing diagnostic SQLite journals are written during the explicit experiment. The recorder adds private metadata JSON outside Git. **`--audit` only reads closed existing journals** and refuses missing, busy, hot, linked or malformed files. It never creates, migrates or recovers a journal. The restart probe opens the existing lab only after validating a nonempty closed journal; it checks the existing refusal path and does not resolve history. The tests verify database bytes remain identical across the audit/probe.
+
+## Files
+
+| New file | Responsibility |
+| --- | --- |
+| `server/app/services/v2_connection_evidence.py` | Pinned existing-lab observer, private source-free receipt, read-only journal audit and restart-refusal probe |
+| `server/app/services/v2_connection_gate_report.py` | Strict bounded receipt schemas, separate hash-bound operator declarations, exclusive JSON creation and coverage for manual review |
+| `server/try_v2_connection_evidence.py` | Default-disabled launcher; explicit serve, audit, review and report modes |
+| `server/tests/test_v2_connection_evidence.py` | Metadata, redaction boundaries, source pins, malformed records and incomplete/synthetic/manual coverage |
+| `server/tests/test_v2_connection_evidence_http.py` | Real Python loopback disconnect/expiry, busy-owner refusal, cleanup, restart and unchanged audit bytes |
+| `server/tests/test_v2_connection_evidence_cli.py` | Real subprocess serve/review/audit/report, disabled defaults and refusal paths |
+
+## Install and offline checks
+
+Use `README_INSTALL.md` and the package checker before copying all six new files. Stop active RobloxAI hosts normally first. From `server`:
+
+```powershell
+rpy -W error::ResourceWarning -m unittest -q tests.test_v2_connection_evidence tests.test_v2_connection_evidence_http tests.test_v2_connection_evidence_cli
+rpy -m pytest -q tests/test_v2_connection_evidence.py tests/test_v2_connection_evidence_http.py tests/test_v2_connection_evidence_cli.py
+rpy -m pytest -q
+rpy .\try_v2_connection_evidence.py
+rpy .\try_v2_connection_peer_source.py
+```
+
+The default recorder must say DISABLED and create no files/listeners. The source checker must report `source_matches: true`, `copy_created: false` and all execution/write flags false. Python tests use synthetic peers and temporary journals, never Studio or Luau.
+
+## First native experiment: paired IDLE and timeout
+
+Use the disposable Studio setup in [V2_CONNECTION_PEER.md](https://github.com/HabibX34/RobloxAI/blob/main/docs/STEP18/18.5/V2_CONNECTION_PEER.md). Stop existing RobloxAI hosts normally; ports 8765/8769 must be free. Disable CAS/scoped writers, old shadow plugins and duplicate Bridge plugins. Keep only the reviewed read-only Bridge and one reviewed connection-only lab peer. Do not publish the lab plugin or run the application/model host alongside this experiment.
+
+Create a new private folder **outside the repository**. Retain all experiment directories. No deletion, replay, migration or quarantine bypass is part of this procedure. These commands define every variable they use and can be rerun after a PowerShell restart to create an entirely new experiment:
+
+```powershell
+$gateRoot = Join-Path $env:LOCALAPPDATA ("RobloxAI\ConnectionGate-" + [guid]::NewGuid().ToString("N"))
+$gateEvidence = Join-Path $gateRoot "evidence"
+$gateJournal = Join-Path $gateRoot "idle-timeout"
+New-Item -ItemType Directory -Path $gateEvidence, $gateJournal | Out-Null
+$gatePeer = Join-Path $gateRoot "RobloxAI_V2_Connection_Peer_Lab.lua"
+rpy .\try_v2_connection_peer_source.py --make-lab-copy "$gatePeer"
+```
+
+The enabled copy must differ solely by the reviewed enable boolean. Its LF SHA256 is `38201b9a0886aa22e82475f2908730f1fd7660bdfb25c28ae953f0829f0af90d`; the unchanged disabled source is `acb4292339962772fa1a972ac568462672cf093340c4e509deeb136ea514025c`. The copy tool does not install it. Review and save this copy manually as a local Studio plugin following the existing guide; remove any temporary authoring game Script. Have the V2 widget ready before arming. Record your Studio version from About Studio locally. Separately observe the original disabled peer load: DISABLED and no HTTP. If that was not checked, record `not_checked` later.
+
+```powershell
+rpy .\try_v2_connection_evidence.py --serve --journal-dir "$gateJournal" --evidence-dir "$gateEvidence" --scenario idle_timeout
+```
+
+1. The serving console prints a private read token. Paste it **only locally** into the existing read-only Bridge, port 8765. Keep its heartbeat running. Observe expected localhost permission prompts if any.
+2. After read pairing, type the existing local arm phrase when prompted. The unchanged host opens port 8769 for at most **20 seconds**, starting at arming. Paste the new private V2 token and challenge into the V2 widget promptly and pair once. Do not share credentials, authentication headers or credential screenshots.
+3. Observe PAIRED then IDLE with increasing sequence. For `idle_timeout`, leave both widgets running until host closure. A positive host sequence, unknown unresolved correlation and same-directory refusal are required. A slow setup or empty/no-pair journal is incomplete evidence.
+4. The recorder closes its listeners and journal owners, audits the closed files, then checks the existing same-directory restart refusal. It writes one new `UUID.host.json` into the evidence folder. Its summary and receipt contain no bearer/context values or script source. Do not edit that file.
+
+Audit and review after the serving process has ended:
+
+```powershell
+rpy .\try_v2_connection_evidence.py --audit "$gateJournal"
+$hostReceipt = Get-ChildItem -LiteralPath $gateEvidence -Filter "*.host.json" | Sort-Object LastWriteTime | Select-Object -Last 1
+if (-not $hostReceipt) { throw "No host receipt was saved; keep the journal and review locally." }
+rpy .\try_v2_connection_evidence.py --review "$($hostReceipt.FullName)" --evidence-dir "$gateEvidence"
+rpy .\try_v2_connection_evidence.py --report "$gateEvidence"
+```
+
+Review asks numbered, enumerated questions. Record only what was actually observed, using `inconclusive` for uncertainty. Select `operator_declared_studio` only for a real Studio run, `reviewed_lab_copy` only for the exact reviewed enabled copy, and enter the numeric Studio version. Choose the actual UI, fault, permissions and disabled-load observations. For this first normal timeout case, pending-request and late-reply observations will ordinarily be `not_observed` / `not_exercised`. This writes a separate exclusive `UUID.operator.json`, bound to the host receipt hash, and cannot overwrite a previous declaration. Incorrect declarations are not amended in place: keep the record and perform a new separately recorded experiment.
+
+After only this first case, the report should remain **incomplete**, with four scenarios missing. This is expected. An incomplete report is not a tool failure.
+
+## Remaining native scenarios
+
+Use a **new empty journal directory**, the same evidence directory and a reloaded one-shot V2 lab peer for every experiment. Do not renew or replay an old mapping.
+
+| `--scenario` | Action and required evidence |
+| --- | --- |
+| `idle_timeout` | Pair, observe increasing IDLE and wait for the existing maximum host window to close. Host must observe window expiry. |
+| `v2_disconnect` | After positive IDLE, use the V2 widget Disconnect button within the window. Host must close before window expiry. |
+| `read_disconnect` | After positive IDLE, disconnect the existing read Bridge. Host must observe loss and revoke the V2 mapping. Reconnecting the read Bridge must not restore that old mapping. |
+| `peer_unload` | After positive IDLE, disable/unload the V2 lab peer while retaining the read Bridge. No late result may restore its local paired state. Host may close at the window; immediate unload notification is not assumed. |
+| `pending_expiry` | Only call this exercised if an in-flight native request and expiry/cancellation were actually observed, followed by no late-result revival. Ordinary timeout alone does not establish this fault. If native timing cannot be observed reliably with the stock peer, record inconclusive and leave the gate open; this package adds no request-delay proxy or peer instrumentation. |
+
+Example for the next retained directory:
+
+```powershell
+$nextJournal = Join-Path $gateRoot ("v2-disconnect-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $nextJournal | Out-Null
+rpy .\try_v2_connection_evidence.py --serve --journal-dir "$nextJournal" --evidence-dir "$gateEvidence" --scenario v2_disconnect
+```
+
+Repeat offline review for the newly saved receipt. Every eligible case needs valid host closure/quarantine evidence, positive IDLE, a full configured 20-second window, real-Studio declaration, reviewed source, paired/idle UI and the actual fault observation. Unload/pending-expiry require a separate no-revival declaration; pending-expiry also requires a genuinely observed pending request. At least one eligible record must include the disabled-source/no-HTTP observation. Interrupted or prematurely forced host closure is incomplete.
+
+## Interpret evidence honestly
+
+Host JSON records what this Python host observed. Operator JSON records a human declaration. Both are editable local files; hashes provide consistency checks, **not signatures or independent attestation**. The source pins are local reviewed-byte checks, not proof of a native process identity. A synthetic peer can mimic localhost traffic. The report cannot independently prove UI behavior, Studio identity, a place/user, actual plugin code execution or remote quiescence. Complete declared coverage yields only `ready_for_manual_gate_review`, with `native_gate_accepted: false`; final acceptance requires reviewing the actual evidence and residual limitations. No report permits Studio writes.
+
+Offline audits refuse active owners or sidecars instead of attempting SQLite recovery. A missing/invalid/partial record is never replaced automatically. A crash may leave only unresolved journals or a partial JSON record; retain it for review. Private directories/files are assumed to be controlled by the local operator. The 20-second timer is best effort, not a real-time or mutation-time crash fence. No journal-resolution API is added.
+
+## Validation and next development
+
+Final Linux / Python 3.12 / pytest 9.2.0 verification: **4,553 passed, 2 skipped and 146 passing subtests in 88.00s**. The combined new/connection-lab/peer/host/session focused subset passed **192 tests and 34 subtests in 8.12s**. Warning-strict unittest passed all **28 new tests in 2.883s**. Real synthetic HTTP and serving-process tests exercised increasing IDLE, V2/read disconnect, watchdog expiry and late-request refusal, active-owner audit refusal, pre-listener restart quarantine, secret/context exclusion and byte-identical closed journals across audit/probe. Existing source dependencies and peer bytes remain unchanged. No Studio, Luau execution or native gate acceptance was performed here.
+
+Windows/native v0.16 acceptance remains pending. v0.15 source sync is separately pending; its accepted Windows/native read/review evidence is retained. The next work after native connection acceptance is a separately reviewed command/result transport with explicit target/source binding, policy/approval integration, durable uncertainty, mutation-time failure decisions and test/repair adapters. Steps 18–20 remain open. Later Steps 21–28 have not been declared complete by this evidence tool.
+
+Package reconstruction and compatibility/drift checks passed: all six payload files reconstruct exactly from the review patch, identical installs pass, conflicting targets fail, and the ten unchanged connection dependencies remain pinned. Package ZIP SHA256: `1ec49566e8a8ff7859899275c6848d7156948bb832a84383938c7a21cb76e55e` (46,948 bytes). Source files are supplied in `RobloxAI_Step18_Connection_Evidence_v0.16.zip`; source code has not been pushed by the assistant. Documentation is updated directly here.
