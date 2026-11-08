@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `49d307601b681f22ccd9aa6dceb5da97b71ab81b`, following accepted [v0.13 report-review recovery](OPERATION_REVIEW.md#native-interrupted-review-and-readback-accepted--8-november-2026). All **340** relevant baseline Python/Luau/PowerShell/TOML source blobs matched the GitHub tree before development.
 
-**v0.14 local Windows regression is accepted from developer-supplied results. GitHub source sync and native v0.14 acceptance remain pending.** The source candidate was delivered as one ZIP; assistant source was not pushed. This advances the active wait/stop portion of Batch 2 and Step 19-B. It does not close Steps 18–20 or enable Studio writes.
+**v0.14 local Windows regression and native read-only compatibility are accepted from developer-supplied results. GitHub source sync remains pending.** The source candidate was delivered as one ZIP; assistant source was not pushed. This advances the active wait/stop portion of Batch 2 and Step 19-B. It does not close Steps 18–20 or enable Studio writes.
 
 ## Delivered behavior
 
@@ -49,7 +49,7 @@ The ZIP includes a read-only compatibility checker, source manifest, review patc
 - Final changed-wait/frozen-acceptance subset: **116 passed, 8 passing subtests in 3.49s**.
 - `git diff --check` passed. Existing frozen Bridge bytes and offline source pins remain intact.
 - Real child processes and localhost HTTP exercised delayed model cancellation, post-reply stop, Ctrl+C cleanup, bounded deadlines, preserved provider failure categories, direct read withdrawal, late plugin-result refusal and a stop from a second CLI. Durable histories retained reservations and refused revival of the stopped job.
-- Local Windows regression is accepted as recorded below; GitHub source sync and native v0.14 compatibility acceptance remain pending. Local tests used synthetic provider/plugin peers and temporary databases; no Studio, Luau execution, production write or independent identity attestation occurred.
+- Local Windows regression and native read-only compatibility are accepted as recorded below; GitHub source sync remains pending. Local tests used synthetic provider/plugin peers and temporary databases; no Studio, Luau execution, production write or independent identity attestation occurred.
 
 ## Windows regression accepted — 8 November 2026
 
@@ -65,7 +65,7 @@ Both the Linux and Windows full runs account for 4,501 ordinary test cases. The 
 
 GitHub main at `8ae625f866a63051184368312d12d1593372a11a` does not match the delivered v0.14 package: all eleven payload paths differ, and the five replacement files still match the accepted v0.13 baseline. Windows execution is accepted as developer-reported local evidence; it is not attributed to execution of the current GitHub tree. Source sync remains pending.
 
-**Native v0.14 read-only compatibility acceptance remains pending.** Next use the NEW deterministic two-read smoke below and retain its four True readback comparisons. The latest accepted native milestone remains v0.13 report-review recovery. No source change or automated test rerun is requested for this documentation update. Steps 18–20 remain open.
+**Native v0.14 read-only compatibility is now accepted**, with S1/S2 complete, current/cumulative actions 2, zero model calls and four True readback comparisons; see the native acceptance record below. Earlier v0.13 report-review recovery remains accepted separately. No source change or automated test rerun is requested for this documentation update. Steps 18–20 remain open.
 
 ## Windows and native commands
 
@@ -94,6 +94,28 @@ reservations and stopped-job revival refusal. They require no Ollama installatio
 GPU, Roblox Studio, model download or private script content. Servers and SQLite
 fixtures are temporary. These are synthetic peer/provider tests, not Studio
 identity attestation or proof that a remote model stopped generating.
+
+## Native read-only compatibility accepted — 8 November 2026
+
+Native v0.14 read-only compatibility is accepted from developer-supplied evidence: S1/S2 completed, current and cumulative actions 2, zero model calls, both schedule steps verified and all four readback comparisons True.
+
+| Evidence | Recorded value |
+| --- | --- |
+| Job | `6170cb95-2112-496f-a1c0-8bd9ab98bcac` |
+| Attempt | `c27e6394-0077-4eb0-9cf8-007b1f0121ff` |
+| Completed run | `fff030be-7071-4a93-8709-862994c587c6` |
+| Completed steps | S1, S2 |
+| Current / cumulative actions | 2 / 2 |
+| Model calls / reserved output tokens | 0 / 0 |
+| Model transport reports | empty (deterministic discovery invokes no model) |
+| Runtime phase / sequence | completed / 5 |
+| Separate CLI readback | four True comparisons |
+
+The existing paired read-only Bridge supplied the native observations. No planning, draft or read failure was reported. The original cumulative deadline remained in effect, and runtime `can_authorize_execution` and `quiescence_confirmed` remained false.
+
+This accepts compatibility of the opt-in read-wait adapter with native receipts. It does **not** claim native in-flight cancellation or real-model cleanup was observed in this smoke: those cases are covered by the accepted synthetic Windows HTTP/subprocess tests. It supplies no independent Studio identity attestation, remote-quiescence proof or Studio write authorization.
+
+**GitHub source sync remains pending.** At checked main commit `a744a3a6620983c245bbf26c6fb7cb4a04e194c8`, none of the eleven payload blobs matches the v0.14 package; six new paths are absent and the five replacement paths still contain the accepted baseline. Windows/native evidence is developer-reported local execution, not execution of this GitHub tree. Sync all eleven delivered source/test files together; no source fix or extra test rerun is requested for this documentation-only update. Earlier v0.13 recovery acceptance remains unchanged. Steps 18–20 remain open.
 
 ## Native read-only compatibility smoke
 
@@ -124,8 +146,8 @@ $transportRun.actions_reserved -eq 2
 
 Expected: four True comparisons. This smoke verifies compatibility of the new
 read wait with native receipts; the automated tests exercise deterministic
-in-flight cancellation. Local Windows regression is accepted above. Native v0.14
-compatibility acceptance remains pending until supplied by the developer.
+in-flight cancellation. Local Windows regression and native v0.14 compatibility
+are accepted above. These commands remain as a reproducible validation procedure.
 
 ## Optional real-model cancellation observation
 
