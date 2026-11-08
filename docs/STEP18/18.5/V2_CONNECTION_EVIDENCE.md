@@ -1,5 +1,13 @@
 # Step 18 connection-only evidence v0.16
 
+## Native attempt — 9 November 2026: read peer paired, V2 unpaired
+
+Developer supplied source-free receipt for experiment `c0aec742-b4c8-4d6f-98d3-70932f35fbd1` (receipt SHA256 `32f1c432eeaef77c4f28441e09895a1ae0fd5eb23010217e946232e2a25fc3ea`). Reviewed disabled/enabled copy hashes matched. The read-only Bridge paired and the configured 20-second host window expired (20,039 ms), but **no V2 pairing was committed**: `v2_pair_observed: false`, `max_idle_sequence: 0`, empty journals and `unresolved: 0`. Restart probing was correctly not attempted on empty journals. This is retained **incomplete setup/connection evidence**, not native IDLE/timeout acceptance. The receipt does not establish why pairing was absent; the generated file alone does not install a Studio plugin, and an uninstalled/disabled/spent peer, late pairing or an unsuccessful request are possibilities to distinguish using the actual widget status.
+
+The operator review received a blank numeric answer and refused before saving an operator record. The report correctly remains incomplete with all five scenarios missing. Do not invent observations or delete this experiment. Windows offline acceptance and verified v0.15/v0.16 source sync remain unchanged. No credential or private transcript is retained in this update.
+
+**Next action:** verify the generated enabled lab copy is installed/reloaded as a separate local Studio plugin and its V2 widget shows READY before starting a new experiment. Keep the read Bridge widget distinct, pair it first, prepare both V2 fields before arming, then enter the fresh V2 token/challenge and click Pair once within the existing 20-second window. Use a new empty journal directory, retain this receipt and require positive host IDLE sequences before considering the native case exercised. Record only actual numbered operator observations. If it still fails, collect the source-free V2 widget status/permission or error text with credentials removed; do not infer a protocol change from this receipt alone.
+
 ## Windows offline acceptance and source sync — 9 November 2026
 
 Developer-supplied Windows results are accepted: warning-strict unittest **28 passed in 5.546s**; focused pytest **28 passed and 34 subtests in 5.68s**; full regression **4,535 passed, 20 skipped and 146 subtests in 171.27s**. The default launcher reported `DISABLED. No listeners, files or Studio connection.` The full collected count is 4,555 on both platforms (Linux 4,553 + 2 skips; Windows 4,535 + 20 skips), with the same 146 passing subtests. No failing test is reported; this does not independently explain each platform skip.
