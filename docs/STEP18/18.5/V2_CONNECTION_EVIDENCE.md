@@ -1,5 +1,15 @@
 # Step 18 connection-only evidence v0.16
 
+## Confirmed setup finding — 9 November 2026: disabled installed peer
+
+The developer supplied a V2 widget screenshot showing **`DISABLED. No request made.`** after the pairing action. The reviewed peer emits this exact status when `ENABLE_CONNECTION_PEER` is false, before credential validation or HTTP dispatch. This identifies a concrete blocker in the installed peer for the observed attempts, rather than demonstrating a broken V2 transport. Generating an enabled `.lua` lab copy does not replace/reload an already installed disabled plugin. The native gate is still incomplete.
+
+The screenshot also shows the first textbox holding the port number. That textbox is **PrivateToken**, not a port setting: it must contain the fresh PRIVATE V2 TOKEN. The second textbox is PairChallenge and must contain the fresh V2 PAIR CHALLENGE. Port 8769 is fixed by the reviewed peer. Even after enabling the right installed copy, a port number in PrivateToken would fail local credential validation.
+
+**Concrete fix:** leave the repository's disabled source unchanged. Install the exact generated enabled lab copy (not the disabled repository file), disable the old installed V2 copy, and reload/open the single intended V2 widget. It must show READY before another host window is armed. The existing read-only Bridge remains separate. Roblox's documented local-plugin workflow is to paste the reviewed plugin source into a temporary Script in ServerStorage, select it and use Plugins → Save as Local Plugin, then remove the authoring Script; use the local plugin thereafter. Do not publish the lab plugin or press Play to run the authoring Script. Reference: https://create.roblox.com/docs/studio/plugins .
+
+Then use a fresh empty journal directory and fresh host credentials, put the correct V2 token/challenge in the two fields, pair within the unchanged 20-second window and require positive IDLE evidence. Keep both earlier incomplete receipts. No runtime source or pin change is required, and no new native test acceptance is claimed. The screenshot and any credential/challenge values are not uploaded to GitHub.
+
 ## Second native attempt — 9 November 2026: diagnostic status required
 
 Experiment `b91f21cd-b856-4868-9c06-aee7617b3180`, receipt SHA256 `3ec5121307cc3d10057512d12ebbd3f2f9a669980b5f88bd63572b16bb6875dd`, again paired the read Bridge and reached the configured host-window expiry (20,042 ms), with no committed V2 pair, IDLE sequence 0 and both journals empty. The source-free audit agrees; restart probing was not attempted, and neither experiment has an operator record. All five native scenarios correctly remain missing. This is a second retained incomplete attempt, not a passing native case. Accepted Windows/source-sync results remain unchanged.
