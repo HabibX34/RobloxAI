@@ -49,6 +49,8 @@ def main() -> int:
                        help="Wait after S2 of a new model-planned job with at least three inspection steps")
     pause.add_argument("--pause-after-step", choices=[f"S{index}" for index in range(1, 8)],
                        help="Wait after a saved intermediate read checkpoint")
+    pause.add_argument('--pause-after-review', action='store_true',
+                       help='Pause after committed S3 review of a NEW follow-up inspection job')
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--s3-select-module", action="store_true",
                         help="Use a model-selected observed unread ModuleScript for S3 of a three-step job")
@@ -64,6 +66,8 @@ def main() -> int:
                         help='Persist dependency step starts and verified checkpoints; requires cumulative job budget')
     parser.add_argument('--review-inspection', action='store_true',
                         help='Add an explicit terminal review of observed discovery/read evidence')
+    parser.add_argument('--review-followup', action='store_true',
+                        help='After S3 report review, read one different observed module within the same scope')
     parser.add_argument('--interruptible-transports', action='store_true',
                         help='Withdraw pending reads and stop the owned model HTTP worker on stop/deadline')
     args = parser.parse_args()
@@ -82,6 +86,10 @@ def main() -> int:
         parser.error('--interruptible-transports requires --cumulative-job-budget')
     if args.durable_step_state and not args.cumulative_job_budget:
         parser.error('--durable-step-state requires --cumulative-job-budget')
+    if args.review_followup and not args.review_inspection:
+        parser.error('--review-followup requires --review-inspection')
+    if args.pause_after_review and (not args.durable_job or not args.review_followup):
+        parser.error('--pause-after-review requires --durable-job and --review-followup')
     if args.review_inspection and (not args.discover_module or not args.durable_step_state):
         parser.error('--review-inspection requires --discover-module and --durable-step-state')
     if not args.cumulative_job_budget and args.job_input_chars != 262144:
@@ -124,6 +132,8 @@ def main() -> int:
         )
 
     goal = args.goal if not args.discover_module else "Inspect the hierarchy and read one observed ModuleScript."
+    if args.review_followup:
+        goal = 'Inspect the hierarchy, review the first read report, then read another observed ModuleScript.'
     root = tuple(args.root.split("/"))
     cleanup = ExitStack()
     attempt = None
@@ -143,8 +153,13 @@ def main() -> int:
     def pause_after_s1() -> None:
         input("S1 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
+    def pause_after_review():
+        input('S3 review checkpoint saved. Press Ctrl+C to interrupt for fresh review on resume, or Enter to continue: ')
+
     def review_report(preview):
         print('OBSERVED READ REPORT REVIEW — no action or write authorization.', flush=True)
+        if args.review_followup:
+            print('This report review is a prerequisite for one further scoped read; current policy and evidence checks still apply.', flush=True)
         print('Plan fingerprint:', preview.approval.request.fingerprint, flush=True)
         print('Observed report digest:', preview.subject_sha256, flush=True)
         for step, operation, target, digest in preview.observations:
@@ -177,7 +192,7 @@ def main() -> int:
                 discover_module=args.discover_module,
                 runtime_limits=runtime_limits.__dict__ if runtime_limits else None,
                 durable_step_state=args.durable_step_state,
-                review_inspection=args.review_inspection,
+                review_inspection=args.review_inspection, review_followup=args.review_followup,
                 interruptible_transports=args.interruptible_transports,
                 model_settings=None if args.discover_module else {
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
@@ -215,7 +230,7 @@ def main() -> int:
             discover_module=args.discover_module,
             runtime=runtime,
             durable_step_state=args.durable_step_state,
-            review_inspection=args.review_inspection,
+            review_inspection=args.review_inspection, review_followup=args.review_followup,
             interruptible_transports=args.interruptible_transports,
             review_callback=review_report if args.review_inspection else None,
         )
@@ -225,6 +240,7 @@ def main() -> int:
             resume_source=attempt.resume_source if attempt else None,
             question_review=attempt.question_review if attempt else None,
             discovery_saved=pause_after_s1 if args.pause_after_s1 else None,
+            review_saved=pause_after_review if args.pause_after_review else None,
             s2_saved=pause_after_s2 if args.pause_after_s2 else None,
             select_s3_module=args.s3_select_module,
             select_observed_modules=args.select_observed_modules,
@@ -241,6 +257,7 @@ def main() -> int:
             "planning_failure": result.planning_failure,
             "draft_failure": result.draft_failure,
             **({'model_transport_reports': run.model_transport_reports} if args.interruptible_transports else {}),
+            **({'observed_reads': run.observed_reads} if args.review_followup else {}),
             "model_calls": result.model_calls,
             "model_output_tokens_reserved": result.model_output_tokens_reserved,
             "planned_steps": [
@@ -251,7 +268,9 @@ def main() -> int:
             "job_id": attempt.job_id if attempt else None,
             "attempt_id": attempt.attempt_id if attempt else None,
             "run_id": inspection.run_id if inspection else None,
-            "completed_steps": [step.step_id for step in (*inspection.completions, *inspection.operation_completions)] if inspection else [],
+            "completed_steps": [step.id for step in result.proposal.plan.steps
+                                if step.id in {c.step_id for c in (*inspection.completions, *inspection.operation_completions)}]
+                               if inspection and result.proposal else [],
             **({'reviewed_steps': [step.step_id for step in inspection.operation_completions]}
                if args.review_inspection and inspection else {}),
             "stopped_at": inspection.stopped_at if inspection else None,

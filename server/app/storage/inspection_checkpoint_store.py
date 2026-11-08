@@ -724,6 +724,28 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
                 return DiscoveryCheckpoint(run_id, hierarchy_sha256, plan_json, budget, s2, tuple(later_reads))
         return DiscoveryCheckpoint(run_id, hierarchy_sha256)
 
+    def _mixed_review_schedule(self, db, source):
+        if source.model_plan_json is None:
+            return None
+        from app.assistant.planner import Planner, PlannerValidationError
+        from app.services.inspection_review_workflow import supported_review_plan
+        try:
+            plan = Planner(None).parse_plan(source.model_plan_json)
+        except PlannerValidationError as exc:
+            raise InspectionCheckpointError('Saved inspection plan is invalid.') from exc
+        if not any(s.kind == 'review' for s in plan.steps):
+            return None
+        if not supported_review_plan(plan):
+            raise InspectionCheckpointError('Unsupported saved review workflow.')
+        # Preserve the accepted terminal-review recovery behavior unchanged.
+        if not supported_review_plan(plan, followup_only=True):
+            return None
+        state = self._schedule_read(db, source.run_id)
+        expected = [{'id':s.id, 'kind':s.kind, 'depends_on':list(s.depends_on)} for s in plan.steps]
+        if state is None or state['definition']['steps'] != expected:
+            raise InspectionCheckpointError('Mixed recovery requires the original durable step graph.')
+        return state
+
     def open_job_attempt(
         self, job_id: str, intent_fingerprint: str, *, restart: bool, resume: bool = False,
         model_planned_resume: bool = False,
@@ -801,6 +823,10 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
                     ).fetchall()
                     checkpoints = source.read_checkpoints()
                     expected_ids = [f"S{index}" for index in range(2, 2 + len(checkpoints))]
+                    mixed = self._mixed_review_schedule(db, source)
+                    if mixed is not None:
+                        read_ids = [s['id'] for s in mixed['steps'] if s['kind'] == 'inspect' and s['id'] != 'S1']
+                        expected_ids = read_ids[:len(checkpoints)]
                     if list(checkpoints) != expected_ids:
                         raise InspectionCheckpointError("Saved read checkpoints are not a contiguous prefix.")
                     expected = [("S1", 1)] + [(step_id, 1) for step_id in expected_ids]
@@ -808,8 +834,21 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
                         "SELECT step_id FROM inspection_read_decisions WHERE run_id = ? ORDER BY step_id",
                         (source.run_id,),
                     ).fetchall()
+                    decision_ids = [row['step_id'] for row in decisions]
+                    expected_decisions = [step for step, _ in expected]
+                    # The only relaxed dispatch boundary is an interrupted,
+                    # authenticated read after the verified mid-run review.
+                    # It is read-only and must be redone under fresh review.
+                    if (mixed is not None and 'S4' not in checkpoints
+                            and mixed['steps'][2]['state'] == 'verified'
+                            and mixed['steps'][3]['state'] == 'running'
+                            and decision_ids == [*expected_decisions, 'S4']):
+                        pending = db.execute('SELECT operation, outcome FROM inspection_read_decisions WHERE run_id = ? AND step_id = ?',
+                                             (source.run_id, 'S4')).fetchall()
+                        if len(pending) == 1 and tuple(pending[0]) == ('studio.read_script', 'unattended'):
+                            expected_decisions.append('S4')
                     if ([tuple(row) for row in completed] != expected
-                            or [row["step_id"] for row in decisions] != [step for step, _ in expected]):
+                            or decision_ids != expected_decisions):
                         raise InspectionCheckpointError("Resume requires a saved S1 and no later read decisions beyond the checkpoint.")
                     if (source.model_plan_json is not None) != model_planned_resume:
                         raise InspectionCheckpointError("Resume requires a saved checkpoint for the original plan mode.")
@@ -1081,6 +1120,11 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
 
             if read_checkpoint is not None:
                 expected_ids = [f"S{index}" for index in range(1, int(step.step_id[1:]))]
+                if schedule is not None and any(s['kind'] == 'review' for s in schedule['steps']):
+                    preceding = [s for s in schedule['steps'] if int(s['id'][1:]) < int(step.step_id[1:])]
+                    if any(s['state'] != 'verified' for s in preceding):
+                        raise InspectionCheckpointError('Read checkpoint lacks current verified review prerequisites.')
+                    expected_ids = [s['id'] for s in preceding if s['kind'] == 'inspect']
                 saved_ids = [
                     row["step_id"] for row in db.execute(
                         "SELECT step_id FROM inspection_steps WHERE run_id = ? AND step_id < ? ORDER BY step_id",

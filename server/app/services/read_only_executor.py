@@ -213,6 +213,7 @@ class TrustedReadOnlyExecutor:
         self._max_records = max_records
         self._records: dict[tuple[str, str], ReadExecutionRecord] = {}
         self._completions: dict[tuple[str, str], ReadStepCompletion] = {}
+        self._review_adapter: ReportReviewAdapter | None = None
         self._lock = RLock()
 
     @property
@@ -299,12 +300,19 @@ class TrustedReadOnlyExecutor:
             verified = set()
         if step_id in verified:
             return True
-        recorded = self._completions.get((proposal_id, step_id))
-        if recorded is None:
-            return False
         try:
             proposal = self._orchestrator.get_proposal(proposal_id)
             step = next(row for row in proposal.plan.steps if row.id == step_id)
+            if step.kind == 'review':
+                if (self._review_adapter is None or self._review_adapter.evidence(proposal_id, step_id) is None
+                        or not all(self._completion_current(proposal_id, dep, seen | {step_id}, verified)
+                                   for dep in step.depends_on)):
+                    return False
+                verified.add(step_id)
+                return True
+            recorded = self._completions.get((proposal_id, step_id))
+            if recorded is None:
+                return False
             if step.kind != "inspect" or proposal_fingerprint(proposal) != recorded.plan_fingerprint:
                 return False
             manifest, rows = self._manifest(proposal_id, step_id)
@@ -363,6 +371,7 @@ class TrustedReadOnlyExecutor:
         pause_saved: Callable[[], None] | None = None,
         durable_step_state: bool = False,
         review_adapter: ReportReviewAdapter | None = None,
+        review_saved: Callable[[], None] | None = None,
     ) -> InspectionRunResult:
         """Run registered inspect steps in the plan's validated dependency order.
 
@@ -382,6 +391,14 @@ class TrustedReadOnlyExecutor:
             raise ValueError('Durable step state requires an owned inspection attempt.')
         if review_adapter is not None and not durable_step_state:
             raise ValueError('Operation review requires durable scheduled state.')
+        if review_adapter is not None:
+            if (type(review_adapter) is not ReportReviewAdapter
+                    or review_adapter.approvals._orchestrator is not self._orchestrator
+                    or self._review_adapter not in (None, review_adapter)):
+                raise ValueError('Review adapter must belong to this executor and plan registry')
+            self._review_adapter = review_adapter
+        if review_saved is not None and (review_adapter is None or not callable(review_saved)):
+            raise ValueError('Review checkpoint requires a trusted report-review callback')
         if (resume_source is not None or discovery_saved is not None or s2_saved is not None
                 or pause_step is not None) and job_attempt_id is None:
             raise ValueError("Resume checkpoints require a durable inspection run.")
@@ -425,10 +442,8 @@ class TrustedReadOnlyExecutor:
                     return None
                 scheduler = DependencyScheduler(proposal.plan, supported_kinds=adapters.supported_kinds,
                                                 evidence=current_evidence) if durable_step_state else None
-                if review_adapter is not None and (
-                    len(proposal.plan.steps) != 3 or tuple(s.kind for s in proposal.plan.steps) != ('inspect', 'inspect', 'review')
-                    or proposal.plan.steps[-1].depends_on != ('S2',)
-                ):
+                from app.services.inspection_review_workflow import supported_review_plan
+                if review_adapter is not None and not supported_review_plan(proposal.plan):
                     return result('blocked', 'unsupported_review_plan')
                 if checkpoint_store is not None:
                     run_id = checkpoint_store.begin(
@@ -476,9 +491,10 @@ class TrustedReadOnlyExecutor:
                             return result('blocked', 'prerequisite_incomplete')
                         scheduler.start(step_id)
                         checkpoint_store.schedule_start(run_id, step_id, kind='review')
-                        def subject():
+                        prefix = proposal.plan.steps[:int(step_id[1:]) - 1]
+                        def subject(prefix=prefix):
                             observed = []
-                            for prior in proposal.plan.steps[:-1]:
+                            for prior in prefix:
                                 if not self._completion_current(proposal_id, prior.id):
                                     raise OperationReviewError('review_evidence_changed')
                                 manifest, rows = self._manifest(proposal_id, prior.id)
@@ -491,13 +507,15 @@ class TrustedReadOnlyExecutor:
                                                 sort_keys=True, separators=(',', ':')).encode('ascii')).hexdigest()
                         observations = tuple((prior.id, action.kind, action.target,
                             self._checkpoint_digest(self._records[(batch, action.id)].receipt))
-                            for prior in proposal.plan.steps[:-1]
+                            for prior in prefix
                             for batch, action, _, _ in self._manifest(proposal_id, prior.id)[1])
                         receipt = adapters.require('review').execute(proposal_id, step_id,
                             store=checkpoint_store, run_id=run_id, budget=self._budget,
                             subject=subject, policy_fingerprint=self._policy_fingerprint, observations=observations)
                         operation_completions.append(receipt)
                         scheduler.verify(step_id)
+                        if review_saved is not None:
+                            review_saved()
                         continue
                     if step.kind != "inspect":
                         return result("blocked", "unsupported_step")

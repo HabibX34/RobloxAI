@@ -198,7 +198,7 @@ class InspectionScheduleStoreMixin:
         if state is not None:
             self._require_schedule_live(db, run_id)
             row = next((s for s in state['steps'] if s['id'] == step.step_id), None)
-            if (row is None or row['state'] != 'running' or not is_digest(step.manifest_fingerprint)
+            if (row is None or row['kind'] != 'inspect' or row['state'] != 'running' or not is_digest(step.manifest_fingerprint)
                     or state['definition']['plan_fingerprint'] != step.plan_fingerprint):
                 raise _error('Verified checkpoint lacks a matching started step.')
         return state

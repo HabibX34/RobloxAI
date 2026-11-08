@@ -125,8 +125,9 @@ class GroundedRunResult:
 class _ModuleDiscoveryPlanner:
     """Build the exact read sequence selected by the operator's CLI flag."""
 
-    def __init__(self, review_inspection=False):
+    def __init__(self, review_inspection=False, review_followup=False):
         self.review_inspection = review_inspection
+        self.review_followup = review_followup
 
     def create_plan(self, request: str, **_: object) -> DevelopmentPlan:
         return DevelopmentPlan(
@@ -139,6 +140,9 @@ class _ModuleDiscoveryPlanner:
                 PlanStep("S2", "Read a module", "Read the first observed ModuleScript.", "inspect", ("S1",)),
                 *((PlanStep('S3', 'Review observed report', 'Review the authenticated read report; no write authorization.',
                              'review', ('S2',)),) if self.review_inspection else ()),
+                *((PlanStep('S4', 'Read another observed module',
+                             'After report review, read one different observed ModuleScript within the same scope.',
+                             'inspect', ('S3',)),) if self.review_followup else ()),
             ),
         )
 
@@ -155,6 +159,7 @@ class GroundedInspectionRun:
         runtime: DurableJobRuntime | None = None,
         durable_step_state: bool = False,
         review_inspection: bool = False,
+        review_followup: bool = False,
         interruptible_transports: bool = False,
         review_callback: Callable[[ReportReviewPreview], str] | None = None,
     ) -> None:
@@ -173,6 +178,9 @@ class GroundedInspectionRun:
         if (type(review_inspection) is not bool or review_inspection and (
                 not discover_module or not durable_step_state or not callable(review_callback))):
             raise ValueError('Report review requires deterministic discovery, durable state and a trusted callback')
+        if type(review_followup) is not bool or review_followup and not review_inspection:
+            raise ValueError('Review follow-up requires the explicit report-review workflow')
+        self._review_followup = review_followup
         self._review_inspection = review_inspection
         if runtime is not None:
             self._budget.bind_runtime(runtime)
@@ -184,7 +192,7 @@ class GroundedInspectionRun:
             self._model.reserved = usage['output_tokens_reserved']
         self._discover_module = discover_module
         self._planner = Planner(self._model)
-        planner = _ModuleDiscoveryPlanner(review_inspection) if discover_module else self._planner
+        planner = _ModuleDiscoveryPlanner(review_inspection, review_followup) if discover_module else self._planner
         self._orchestrator = Orchestrator(planner, max_proposals=1)
         self._actions = ActionService(self._orchestrator)
         self._review_adapter = None
@@ -204,6 +212,11 @@ class GroundedInspectionRun:
     def model_transport_reports(self) -> tuple[dict, ...]:
         return tuple(dict(report) for report in self._model.transport_reports)
 
+    @property
+    def observed_reads(self) -> tuple[dict, ...]:
+        return tuple({'step_id':r.step_id, 'operation':r.operation, 'target':r.target, 'outcome':r.outcome}
+                     for r in self._executor.records())
+
     def cancel(self) -> None:
         self._executor.cancel()
 
@@ -214,12 +227,15 @@ class GroundedInspectionRun:
         resume_source: DiscoveryCheckpoint | None = None,
         question_review: QuestionReviewSource | None = None,
         discovery_saved: Callable[[], None] | None = None,
+        review_saved: Callable[[], None] | None = None,
         s2_saved: Callable[[], None] | None = None,
         select_s3_module: bool = False,
         select_observed_modules: bool = False,
         pause_step: str | None = None,
         pause_saved: Callable[[], None] | None = None,
     ) -> GroundedRunResult:
+        if review_saved is not None and not self._review_followup:
+            raise ValueError('A mid-run review checkpoint requires review follow-up')
         if job_attempt_id is not None and checkpoint_store is None:
             raise ValueError("A durable attempt requires a checkpoint store.")
         if self._runtime is not None and self._runtime.attempt_id != job_attempt_id:
@@ -403,9 +419,12 @@ class GroundedInspectionRun:
                     evidence = self._drafter.evidence(proposal.proposal_id)
                     # Choose deterministically among authenticated hierarchy
                     # observations in scope, regardless of reply ordering.
+                    already_read = {path for path, _ in evidence.script_hashes} if self._review_followup and step_id == 'S4' else set()
+                    if self._review_followup and evidence.hierarchy_truncated:
+                        raise NoObservedModuleError('Follow-up requires an untruncated hierarchy.')
                     target = min((
                         node.path for node in evidence.nodes
-                        if node.class_name == "ModuleScript" and node.path[:len(root)] == root
+                        if node.class_name == "ModuleScript" and node.path[:len(root)] == root and node.path not in already_read
                     ), default=None)
                     if target is None:
                         raise NoObservedModuleError("No ModuleScript was observed within the selected depth.")
@@ -445,7 +464,7 @@ class GroundedInspectionRun:
                 if select_observed_modules or review_target is not None else (),
                 pause_step=pause_step, pause_saved=pause_saved,
                 durable_step_state=self._durable_step_state,
-                review_adapter=self._review_adapter,
+                review_adapter=self._review_adapter, review_saved=review_saved,
             )
         except JobRuntimeBudgetError as exc:
             return result('budget_exhausted', exc.code)

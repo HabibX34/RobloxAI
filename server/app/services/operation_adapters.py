@@ -63,7 +63,7 @@ class ReadOperationAdapter:
 
 
 class ReportReviewAdapter:
-    """An explicit terminal review of observed read evidence.
+    """An explicit review of an observed read prefix, terminal or mid-run.
 
     ApprovalService remains the only decision lifecycle implementation. This
     adapter persists its provenance and rechecks the observed subject before
