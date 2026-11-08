@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `03c09fa6f9a75bf325f625d731b81af412d27370`, following accepted [v0.12 scheduling](DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted). All **335** relevant baseline source blobs were verified against the GitHub tree.
 
-**v0.13 Windows regression is accepted from developer-supplied results; native interrupted-review/reissue acceptance remains pending.** The source ZIP was installed and synced by the developer; assistant source was not pushed. This advances the operation-adapter and decision-provenance work in [Batch 2](../STEPS18_20_COMPLETION_PLAN.md). It does not complete general action authorization or the autonomous edit/test/repair loop.
+**v0.13 Windows regression and native interrupted-review/reissue/readback are accepted from developer-supplied results in the documented bounded read/report-review scope.** The source ZIP was installed and synced by the developer; assistant source was not pushed. This advances the operation-adapter and decision-provenance work in [Batch 2](../STEPS18_20_COMPLETION_PLAN.md). It does not complete general action authorization or the autonomous edit/test/repair loop.
 
 ## Concrete workflow
 
@@ -67,7 +67,7 @@ Replacements integrate the grounded controller, intent helper, trusted read exec
 - Focused operation/scheduler/runtime/inspection/orchestrator regression: **315 passed, 66 passing subtests in 32.28s**.
 - Warning-strict unittest: **151 passed in 19.080s**.
 - All **32 added tests** are included in the final full run.
-- Windows regression of v0.13: **accepted from developer-supplied results below**. Native Studio interrupted-review/reissue acceptance: **pending**.
+- Windows regression of v0.13: **accepted from developer-supplied results below**. Native Studio interrupted-review/reissue/readback: **accepted from developer-supplied evidence below**.
 
 Real Python HTTP/CLI tests cover approval, rejection, malformed confirmation, expiry, cancellation, changed evidence, failed read, changed saved source on resume, old-decision replay refusal, both approval settings, pending-history readback and migration protections. A child process exits abruptly inside the decision/verified-event transaction; the next owned attempt recovers the SQLite journal, refreshes reads and asks for a new decision. No native Studio, Luau execution or production write was performed here.
 
@@ -83,7 +83,7 @@ The developer reported GitHub up to date and supplied these Windows results:
 
 All twelve delivered v0.13 source/test files match GitHub commit `e965e8e3e5be913e6502237e24913072c368610c` by Git blob SHA. This verifies synced source bytes; test execution evidence is developer-reported. The Windows and local Linux full runs each account for 4,479 ordinary test cases.
 
-**Native v0.13 interrupted review, fresh request reissue and separate-process readback remain pending.** The latest accepted native milestone remains v0.12 scheduled read recovery. Next run the native check below using a NEW job; expect two reads in each attempt, four cumulative actions, zero model calls and twelve True comparisons. No source fix or automated test rerun is requested for this documentation update. Steps 18–20 remain open.
+**Native v0.13 interrupted review, fresh request reissue and separate-process readback are now accepted**, with two reads in each attempt, four cumulative actions, zero model calls and twelve True comparisons. See the native acceptance record below. Earlier v0.12 evidence remains accepted separately. No source fix or automated test rerun is requested for this documentation update. Steps 18–20 remain open.
 
 ## Windows tests
 
@@ -94,6 +94,28 @@ rpy -W error::ResourceWarning -m unittest -q tests.test_operation_adapters tests
 rpy -m pytest -q tests/test_operation_adapters.py tests/test_operation_review_http.py tests/test_operation_review_cli.py tests/test_dependency_scheduler.py tests/test_inspection_schedule_store.py tests/test_dependency_scheduler_http.py tests/test_job_runtime.py tests/test_job_runtime_http.py tests/test_job_runtime_cli.py tests/test_inspection_job_control.py tests/test_inspection_module_review.py tests/test_inspection_question_review.py tests/test_inspection_checkpoint_store.py tests/test_inspection_job.py tests/test_inspection_read_recovery.py tests/test_read_only_executor.py tests/test_read_only_executor_http.py tests/test_orchestrator.py
 rpy -m pytest -q
 ```
+
+## Native interrupted review and readback accepted — 8 November 2026
+
+Native interrupted-review/reissue and separate-process readback are accepted from developer-supplied evidence: interrupted → completed attempts, refreshed S1/S2 reads, newly issued S3 request linked to the prior pending request, explicit approval of the new request, current actions 2/cumulative actions 4, zero model calls, schedule sequence 6, all three resumed steps verified and all twelve comparisons True.
+
+| Evidence | Recorded value |
+| --- | --- |
+| Job ID | `1d4f2457-2c34-4876-a8fe-0b7193886e56` |
+| Interrupted attempt | `c4597d01-4f1f-41fb-bc01-8ae8fa330c0e` |
+| Original run (unfinished) | `2a665653-a74b-4c06-a766-78cc3736fb9f` |
+| Completed attempt | `54787ef1-78c4-4d6a-9f35-7f83b28779be` |
+| Completed run | `78e00e14-3eb9-4bc4-a2aa-66a87af8067c` |
+| Completed steps / reviewed steps | S1, S2, S3 / S3 |
+| Current / cumulative Studio read actions | 2 / 4 |
+| Model calls / reserved output tokens | 0 / 0 |
+| Runtime phase / sequence | completed / 10 |
+| Resumed schedule sequence | 6 |
+| Readback assertions | 12 True |
+
+The first process was interrupted at the report-review prompt. Separate CLI readback preserved the old pending review, confirmed the new approved review has a different request ID and references its predecessor, and confirmed `can_authorize_execution: false`. Refreshed discovery points to the original run; the saved S2 checkpoint digest matches. All resumed schedule entries are verified. The runtime retains `quiescence_confirmed: false`; no instantaneous transport-abort claim is made.
+
+This accepts v0.13 in its bounded read/report-review scope alongside the Windows regression above. It does not establish independent Studio identity, authorize Studio writes, restore old grants, or complete generic mid-run decisions and the test/repair loop. Steps 18–20 remain open. No additional rerun is requested for this evidence-only documentation update. The commands below remain as a reproducible validation procedure.
 
 ## Native interrupted review and reissue check
 
