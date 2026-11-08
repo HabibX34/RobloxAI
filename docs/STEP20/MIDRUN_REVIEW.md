@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `f0308a39933bf1451a4aad3f5bb95718a93060e3`. All **346** relevant baseline source blobs matched GitHub, including all eleven accepted [v0.14 payload files](INTERRUPTIBLE_TRANSPORTS.md).
 
-**Candidate delivered as one source ZIP; assistant source was not pushed. Windows/native v0.15 acceptance remains pending.** The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
+**v0.15 local Windows regression is accepted from developer-supplied results. v0.15 source sync and native acceptance remain pending.** The candidate was delivered as one ZIP; assistant source was not pushed. The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
 
 ## Concrete behavior and trust boundaries
 
@@ -55,7 +55,23 @@ The read-only compatibility checker accepted baseline/candidate bytes, rejected 
 - `git diff --check` passed; final package bytes match the tested source.
 - Actual Python CLI subprocesses recovered from pending review, approved review, abrupt host loss during S4 and abrupt exit after S4 checkpoint commit. Separate CLI history queries verified fresh request lineage, mixed scheduled completion and preserved accounting. Old approval-phrase replay was refused.
 - Further tests covered both approval preferences, current policy denial, source/class/evidence drift, expiry, durable stop, original deadline/action exhaustion, fake read-as-review completion, missing decision history, a saved graph bypass and read-prefix gaps.
-- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Windows/native v0.15 acceptance is pending.
+- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Local Windows regression is accepted as recorded below; v0.15 source sync and native acceptance remain pending.
+
+## Windows regression accepted — 8 November 2026
+
+The developer supplied these local Windows results:
+
+| Check | Result | Duration |
+| --- | --- | --- |
+| Warning-strict unittest: three new mid-run review modules | 26 tests passed | 13.987s |
+| Focused pytest: the same three modules | 26 passed, 28 passing subtests | 14.14s |
+| Full pytest | 4,507 passed, 20 skipped, 112 passing subtests | 162.27s |
+
+Both the Linux and Windows full runs account for 4,527 ordinary test cases. The subprocess tests exercise mixed read/review crash recovery with synthetic peers; this is separate from native Studio acceptance.
+
+GitHub main at `de51827cff3c50926db8b6358c7629ea651c7a5b` has not yet received v0.15: the four new payload files are absent and the seven replacement files still match the accepted v0.14 baseline. These are accepted developer-reported local Windows results, not execution of the current GitHub tree. v0.15 source sync remains pending.
+
+**Native v0.15 approved-review interruption/resume and separate-process readback remain pending.** Use the NEW four-step job below: approve the first S3 report, interrupt at the saved-review checkpoint, resume with fresh reads and a new review, then complete S4. Expected current actions 3/cumulative actions 5, zero model calls and fourteen True readback comparisons. No code fix or automated test rerun is requested for this documentation update. Earlier accepted v0.14 evidence is unchanged; Steps 18–20 remain open.
 
 ## Windows and native commands
 
@@ -207,5 +223,6 @@ transport, test capability or repair loop. Human input prompts retain their
 existing cooperative-stop behavior. v0.14 local-worker cleanup still does not
 prove remote quiescence or abrupt-host process-tree cleanup. Independent Studio
 identity and Step 18's separate native v2 gate remain unresolved. Steps 18–20
-stay open. Windows/native v0.15 acceptance is pending developer execution.
+stay open. Local Windows regression is accepted above; v0.15 source sync and native
+approved-review recovery/readback acceptance remain pending.
 
