@@ -1,0 +1,211 @@
+# Steps 19–20: review-dependent inspection and recovery v0.15
+
+Prepared 8 November 2026 (Asia/Riyadh) against GitHub `f0308a39933bf1451a4aad3f5bb95718a93060e3`. All **346** relevant baseline source blobs matched GitHub, including all eleven accepted [v0.14 payload files](INTERRUPTIBLE_TRANSPORTS.md).
+
+**Candidate delivered as one source ZIP; assistant source was not pushed. Windows/native v0.15 acceptance remains pending.** The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
+
+## Concrete behavior and trust boundaries
+
+The opt-in `--review-followup` extends the existing deterministic read/report-review preset into S1 hierarchy → S2 observed module read → S3 explicit report review → S4 a different observed ModuleScript read within the same scope.
+
+The read executor now recognizes a current typed review completion when validating an inspect step's dependencies. It uses the same report-review adapter/ApprovalService and registered orchestrator; an unrelated adapter or fabricated read receipt cannot satisfy the review. The report subject binds the observed S1/S2 prefix, plan and policy; the later S4 receipt is not silently added to an already accepted subject.
+
+Review is a workflow prerequisite, not a capability or action/write grant. The follow-up still requires current policy, scope, budget, stop/deadline, fresh class/source checks and current dependencies before dispatch and before accepting completion. Rejection, malformed/old confirmation, review expiry, evidence drift or policy denial cannot release S4. Explicit review still occurs in both approval preferences.
+
+`observed_reads` adds source-free step/operation/target/outcome metadata to this mode's CLI summary. Completed steps are displayed in plan order. Read completion rows remain S1/S2/S4, with S3 represented by its typed decision; review is not counted as a Studio action.
+
+## Recovery and storage
+
+- Pending and approved review history remains durable. Recovery repeats the authenticated reads and issues a NEW review request even after a previous approval was committed. No saved decision is imported as authority.
+- A single shared validator recognizes only the accepted three-step terminal preset or the exact four-step follow-up chain. Unsupported graphs, a saved dependency bypass, missing review history and mixed-prefix gaps refuse continuation.
+- Existing schema 13 already represents this history; no schema or plugin change is needed. A read checkpoint may span S3 only alongside a valid original scheduled review/evidence record.
+- The one new dispatch recovery allowance is a started, unfinished S4 `studio.read_script` with an unattended policy observation after verified S3. The old decision is not a success receipt. Fresh reads/review are required before repeating this strictly read-only operation, and the original action reservation stays charged.
+- A crash after S4 checkpoint commit but before run finalization revalidates that saved S4 action and source too. Missing or changed source blocks completion.
+- Default inspection-only and terminal-review behavior remains accepted. Original intent/configuration, ownership, attempt limits, cumulative deadline, cancellation and history safeguards remain active. The frozen Bridge source is unchanged.
+- This does not implement arbitrary mid-run questions, action-grant restoration, uncertain-write replay, a test capability or an edit/repair loop.
+
+## Files delivered together
+
+**Eleven files: four new, seven replacements.**
+
+New:
+- `server/app/services/inspection_review_workflow.py`
+- `server/tests/test_midrun_review.py`
+- `server/tests/test_midrun_review_http.py`
+- `server/tests/test_midrun_review_cli.py`
+
+Replacements:
+- `server/app/services/grounded_inspection_run.py`
+- `server/app/services/inspection_job.py`
+- `server/app/services/operation_adapters.py`
+- `server/app/services/read_only_executor.py`
+- `server/app/storage/inspection_checkpoint_store.py`
+- `server/app/storage/inspection_schedule_store.py`
+- `server/try_grounded_inspection_run.py`
+
+ZIP: `RobloxAI_Steps19_20_Midrun_Review_v0.15.zip`, **94,135 bytes**. SHA-256: `0876648b977b9b0de46286d8e61f40475fd14aac458bc60a3e8d7475f4c43d95`.
+
+The read-only compatibility checker accepted baseline/candidate bytes, rejected intentional drift and verified the review patch reconstructs all eleven payload files exactly. The ZIP includes the manifest/checker, installation instructions, review patch, local validation evidence and native guide.
+
+## Local verification
+
+- Full Linux/Python 3.12/pytest 9.2.0: **4,525 passed, 2 skipped, 112 passing subtests in 110.25s**.
+- Focused regression: **353 passed, 109 passing subtests in 39.09s**.
+- Warning-strict unittest: **26 tests passed in 9.187s**.
+- `git diff --check` passed; final package bytes match the tested source.
+- Actual Python CLI subprocesses recovered from pending review, approved review, abrupt host loss during S4 and abrupt exit after S4 checkpoint commit. Separate CLI history queries verified fresh request lineage, mixed scheduled completion and preserved accounting. Old approval-phrase replay was refused.
+- Further tests covered both approval preferences, current policy denial, source/class/evidence drift, expiry, durable stop, original deadline/action exhaustion, fake read-as-review completion, missing decision history, a saved graph bypass and read-prefix gaps.
+- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Windows/native v0.15 acceptance is pending.
+
+## Windows and native commands
+
+Install all eleven payload files together over accepted, synced v0.14. The
+new `--review-followup` flag requires `--review-inspection`, which already
+requires deterministic discovery, durable step state and cumulative job limits.
+The follow-up flag is part of the durable intent. Use a NEW job for this mode.
+No schema or Studio plugin change is introduced. The frozen Bridge is unchanged.
+
+The workflow is exactly:
+
+1. S1 inspect the selected hierarchy.
+2. S2 read the first observed ModuleScript in scope.
+3. S3 explicitly review the current S1/S2 report.
+4. S4 read one different, observed ModuleScript within the same scope, after
+   rechecking the current review, policy, budget, stop and prerequisites.
+
+This accepts a report as a workflow prerequisite; it does not grant a read
+capability or authorize Studio writes. Existing policy is still the dispatch
+boundary. The review subject covers the observed prefix, so adding S4 does not
+silently alter the report already reviewed. Unsupported operations/graphs remain
+refused. `require_approval=false` does not erase an explicitly requested review.
+
+## Automated acceptance
+
+From `server`:
+
+```powershell
+rpy -W error::ResourceWarning -m unittest -q tests.test_midrun_review tests.test_midrun_review_http tests.test_midrun_review_cli
+rpy -m pytest -q tests/test_midrun_review.py tests/test_midrun_review_http.py tests/test_midrun_review_cli.py
+rpy -m pytest -q
+```
+
+The 26 new tests use actual Python subprocesses, local HTTP peers and temporary
+SQLite journals. They cover pending/approved review interruption, abrupt host
+loss while S4 awaits a reply, and abrupt exit after S4 checkpoint commit but
+before run finalization. Each resume repeats reads and requires a fresh review.
+They also cover old-phrase replay, missing/tampered decision history, mixed-prefix
+gaps, a saved dependency bypass, changed saved source, class/evidence drift,
+policy denial, both approval preferences, expiration, stop and action/time limits.
+No Ollama installation, GPU, Studio or private script source is required by these
+automated tests. Synthetic tests are not independent Studio identity attestation.
+
+## Native approved-review interruption and fresh review
+
+Use the existing read-only Bridge and a disposable fixture containing at least
+two observed ModuleScripts under ServerScriptService (for example the existing
+Checkpoint and CheckpointTwo). Create/adjust fixtures manually if needed; this
+workflow performs no Studio writes. Keep credentials and decision phrases local.
+
+From `server`, initialize the entire setup in ONE PowerShell:
+
+```powershell
+$followupFolder = Join-Path $env:LOCALAPPDATA "RobloxAI\Inspection"
+New-Item -ItemType Directory -Force -Path $followupFolder | Out-Null
+$followupDb = Join-Path $followupFolder ("midrun-review-" + [guid]::NewGuid().ToString("N") + ".sqlite3")
+$followupArgs = @("--project", "Local Studio Demo", "--root", "ServerScriptService", "--discover-module", "--checkpoint-db", $followupDb, "--cumulative-job-budget", "--durable-step-state", "--review-inspection", "--review-followup", "--interruptible-transports")
+rpy .\try_grounded_inspection_run.py @followupArgs --durable-job --pause-after-review
+```
+
+Pair locally and press Enter. At the FIRST report-review prompt, review the
+metadata and paste its exact current APPROVE phrase. Then, at:
+
+`S3 review checkpoint saved. Press Ctrl+C to interrupt for fresh review on resume, or Enter to continue:`
+
+press **Ctrl+C**. This deliberately interrupts AFTER the first review has been
+approved and committed, before any S4 read. Do not interrupt at the earlier
+review prompt in this particular acceptance scenario.
+
+Resume within the original 900-second job deadline (including setup, review,
+pauses and downtime):
+
+```powershell
+$followupJobId = Read-Host "Paste the NEW interrupted Inspection job ID"
+rpy .\try_grounded_inspection_run.py @followupArgs --resume-job "$followupJobId"
+```
+
+Pair with the fresh local credential. S1/S2 must be read again. Despite the
+previous approval, a NEW review request must appear. Review the current report
+and paste its NEW exact APPROVE phrase. S4 should then read another observed
+module in the same scope.
+
+Expected: completed S1/S2/S3/S4 in plan order, reviewed_steps S3, three current
+read actions, five cumulative job actions, zero model calls and no failure
+codes. `observed_reads` reports source-free operation/target/outcome metadata in
+S1/S2/S4 order. Its S4 target should differ from S2. Review is not counted as a
+Studio action or fabricated read receipt.
+
+## Separate-process readback
+
+In that same PowerShell:
+
+```powershell
+$followupJob = rpy .\try_read_only_executor.py --checkpoint-db "$followupDb" --show-job "$followupJobId" | ConvertFrom-Json
+$oldFollowupRun = rpy .\try_read_only_executor.py --checkpoint-db "$followupDb" --show-run ($followupJob.attempts[0].run_id) | ConvertFrom-Json
+$newFollowupRun = rpy .\try_read_only_executor.py --checkpoint-db "$followupDb" --show-run ($followupJob.attempts[-1].run_id) | ConvertFrom-Json
+$oldFollowupReview = $oldFollowupRun.operation_reviews[0]
+$newFollowupReview = $newFollowupRun.operation_reviews[0]
+$followupJob.attempts | Format-Table ordinal, status, run_id, run_status
+$oldFollowupRun.schedule.steps | Format-Table id, kind, state, started
+$newFollowupRun.schedule.steps | Format-Table id, kind, state, started
+
+$oldFollowupReview.status -eq "approved"
+$newFollowupReview.status -eq "approved"
+$newFollowupReview.request.request_id -ne $oldFollowupReview.request.request_id
+$newFollowupReview.request.supersedes_request_id -eq $oldFollowupReview.request.request_id
+$newFollowupReview.can_authorize_execution -eq $false
+$newFollowupRun.actions_reserved -eq 3
+$followupJob.runtime.actions_reserved -eq 5
+$followupJob.runtime.model_calls -eq 0
+$newFollowupRun.schedule.sequence -eq 8
+@($newFollowupRun.schedule.steps | Where-Object { $_.state -ne "verified" }).Count -eq 0
+$newFollowupRun.discovery_checkpoint.refreshed_from_run_id -eq $oldFollowupRun.run_id
+$newFollowupRun.s2_checkpoint_sha256 -eq $oldFollowupRun.s2_checkpoint_sha256
+$newFollowupRun.discovery_checkpoint.model_plan_sha256 -eq $oldFollowupRun.discovery_checkpoint.model_plan_sha256
+[bool]$newFollowupRun.read_checkpoint_sha256.S4
+```
+
+Expected: interrupted → completed attempts and **fourteen True comparisons**.
+Old S1/S2/S3 should be verified, old S4 pending. The resumed schedule verifies
+all four steps with sequence 8. Historical read rows are S1/S2/S4; S3 is a typed
+review record rather than a third read.
+
+If the first process is instead interrupted while the S3 request is pending,
+the old review should remain pending; the fresh request/approval rules and
+2+3=5 action accounting are the same. Do not erase history to make an expected
+state match a different interruption boundary.
+
+## Recovery semantics and remaining scope
+
+Schema 13 already represents the required records. Mixed read checkpoint prefixes
+can skip S3 only when the original stored schedule and approved review evidence
+validate together. A started, unfinished S4 read may be repeated after fresh
+reads/review because the supported operation is strictly read-only; its original
+action reservation stays charged. An old S4 policy decision is not a successful
+receipt and is never promoted into a completion. Crashes after S4 checkpoint
+commit revalidate that saved source too. Interrupted S4 scenarios reserve three
+reads in each attempt, so their cumulative total is six rather than five.
+
+No saved approval enters a new process's ApprovalService. Existing cancellation,
+intent/configuration checks, original deadlines, ownership, attempt limits and
+lossless-history safeguards remain active. Unsupported graphs and missing or
+damaged review state refuse continuation. Earlier accepted terminal review and
+inspection-only workflows keep their default behavior.
+
+This is one explicit mixed read/report-review chain, not arbitrary mid-run
+questions or generic action-grant recovery. It adds no model-driven edits, write
+transport, test capability or repair loop. Human input prompts retain their
+existing cooperative-stop behavior. v0.14 local-worker cleanup still does not
+prove remote quiescence or abrupt-host process-tree cleanup. Independent Studio
+identity and Step 18's separate native v2 gate remain unresolved. Steps 18–20
+stay open. Windows/native v0.15 acceptance is pending developer execution.
+
