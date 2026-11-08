@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `f0308a39933bf1451a4aad3f5bb95718a93060e3`. All **346** relevant baseline source blobs matched GitHub, including all eleven accepted [v0.14 payload files](INTERRUPTIBLE_TRANSPORTS.md).
 
-**v0.15 local Windows regression is accepted from developer-supplied results. v0.15 source sync and native acceptance remain pending.** The candidate was delivered as one ZIP; assistant source was not pushed. The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
+**v0.15 local Windows regression and native approved-review recovery/readback are accepted from developer-supplied results. v0.15 source sync remains pending.** The candidate was delivered as one ZIP; assistant source was not pushed. The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
 
 ## Concrete behavior and trust boundaries
 
@@ -55,7 +55,7 @@ The read-only compatibility checker accepted baseline/candidate bytes, rejected 
 - `git diff --check` passed; final package bytes match the tested source.
 - Actual Python CLI subprocesses recovered from pending review, approved review, abrupt host loss during S4 and abrupt exit after S4 checkpoint commit. Separate CLI history queries verified fresh request lineage, mixed scheduled completion and preserved accounting. Old approval-phrase replay was refused.
 - Further tests covered both approval preferences, current policy denial, source/class/evidence drift, expiry, durable stop, original deadline/action exhaustion, fake read-as-review completion, missing decision history, a saved graph bypass and read-prefix gaps.
-- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Local Windows regression is accepted as recorded below; v0.15 source sync and native acceptance remain pending.
+- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Local Windows regression and native approved-review recovery/readback are accepted as recorded below; v0.15 source sync remains pending.
 
 ## Windows regression accepted — 8 November 2026
 
@@ -71,7 +71,7 @@ Both the Linux and Windows full runs account for 4,527 ordinary test cases. The 
 
 GitHub main at `de51827cff3c50926db8b6358c7629ea651c7a5b` has not yet received v0.15: the four new payload files are absent and the seven replacement files still match the accepted v0.14 baseline. These are accepted developer-reported local Windows results, not execution of the current GitHub tree. v0.15 source sync remains pending.
 
-**Native v0.15 approved-review interruption/resume and separate-process readback remain pending.** Use the NEW four-step job below: approve the first S3 report, interrupt at the saved-review checkpoint, resume with fresh reads and a new review, then complete S4. Expected current actions 3/cumulative actions 5, zero model calls and fourteen True readback comparisons. No code fix or automated test rerun is requested for this documentation update. Earlier accepted v0.14 evidence is unchanged; Steps 18–20 remain open.
+**Native v0.15 approved-review interruption/resume and separate-process readback are now accepted**, with fresh reads/new review before S4, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. See the native acceptance record below. No code fix or automated test rerun is requested for this documentation update. Earlier accepted v0.14 evidence is unchanged; Steps 18–20 remain open.
 
 ## Windows and native commands
 
@@ -114,6 +114,34 @@ gaps, a saved dependency bypass, changed saved source, class/evidence drift,
 policy denial, both approval preferences, expiration, stop and action/time limits.
 No Ollama installation, GPU, Studio or private script source is required by these
 automated tests. Synthetic tests are not independent Studio identity attestation.
+
+## Native approved-review recovery accepted — 8 November 2026
+
+Native v0.15 approved-review interruption/resume and separate-process readback are accepted from developer-supplied evidence: the prior approval remains historical, fresh S1/S2 reads lead to a NEW review, S4 reads a different observed module, all S1–S4 complete, current actions 3/cumulative actions 5, zero model calls and all fourteen comparisons True.
+
+| Evidence | Recorded value |
+| --- | --- |
+| Job | `16e9e469-8967-4a94-af08-ef4648d96182` |
+| Interrupted attempt | `6505eda2-4d53-4092-bf23-660adcc13b71` |
+| Original run (unfinished) | `9a8e9edf-9313-403b-adc7-315731fe0de4` |
+| Completed attempt | `e257f03c-3c2d-48e1-9a5b-52772e21347d` |
+| Completed run | `7ba8141a-fd57-4406-ab78-b5c5e85225c3` |
+| Completed / reviewed steps | S1, S2, S3, S4 / S3 |
+| S2 / S4 observed script target | ServerScriptService/Checkpoint / ServerScriptService/CheckpointThree |
+| Current / cumulative read actions | 3 / 5 |
+| Model calls / reserved output tokens | 0 / 0 |
+| Model transport reports | empty (deterministic workflow) |
+| Runtime phase / sequence | completed / 11 |
+| Resumed schedule sequence | 8 |
+| Separate CLI assertions | 14 True |
+
+The first S3 report was approved and committed, then the operator interrupted at the saved-review checkpoint before S4. The second attempt refreshed both reads and required a different request with superseding lineage before the follow-up read. Readback confirmed both historical/current reviews approved, different request IDs, predecessor linkage, `can_authorize_execution: false`, all schedule steps verified, matching discovery lineage, matching saved S2 and plan digests, and an S4 checkpoint.
+
+S4 selected another observed ModuleScript within the declared scope; it is not hard-coded to a particular fixture name. No planning, drafting or read failure was reported. The original cumulative deadline remained in effect, and runtime `quiescence_confirmed` remained false.
+
+This accepts the documented mixed read/report-review recovery workflow, not a Studio write capability, independent Studio identity or remote model-quiescence proof. Source and execution remain distinct: **v0.15 source sync is still pending**. At checked main `e4977e98618ec73b00ca5f78a56cebfebf945f4e`, the four new payload paths are absent and seven replacement paths still contain the v0.14 baseline. These Windows/native results describe developer-reported local execution, not execution of that GitHub tree. Sync all eleven delivered files together; no code fix or extra test rerun is requested for this documentation-only update. Earlier v0.14/v0.13 acceptance remains unchanged. Steps 18–20 remain open.
+
+The commands below remain as the reproducible native procedure.
 
 ## Native approved-review interruption and fresh review
 
@@ -223,6 +251,6 @@ transport, test capability or repair loop. Human input prompts retain their
 existing cooperative-stop behavior. v0.14 local-worker cleanup still does not
 prove remote quiescence or abrupt-host process-tree cleanup. Independent Studio
 identity and Step 18's separate native v2 gate remain unresolved. Steps 18–20
-stay open. Local Windows regression is accepted above; v0.15 source sync and native
-approved-review recovery/readback acceptance remain pending.
+stay open. Local Windows regression and native approved-review recovery/readback
+are accepted above; v0.15 source sync remains pending.
 
