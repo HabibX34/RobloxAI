@@ -2,7 +2,7 @@
 
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `03c09fa6f9a75bf325f625d731b81af412d27370`, following accepted [v0.12 scheduling](DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted). All **335** relevant baseline source blobs were verified against the GitHub tree.
 
-**Candidate delivered as a source ZIP; assistant source was not pushed. Windows regression and native v0.13 acceptance remain pending.** This advances the operation-adapter and decision-provenance work in [Batch 2](../STEPS18_20_COMPLETION_PLAN.md). It does not complete general action authorization or the autonomous edit/test/repair loop.
+**v0.13 Windows regression is accepted from developer-supplied results; native interrupted-review/reissue acceptance remains pending.** The source ZIP was installed and synced by the developer; assistant source was not pushed. This advances the operation-adapter and decision-provenance work in [Batch 2](../STEPS18_20_COMPLETION_PLAN.md). It does not complete general action authorization or the autonomous edit/test/repair loop.
 
 ## Concrete workflow
 
@@ -67,9 +67,23 @@ Replacements integrate the grounded controller, intent helper, trusted read exec
 - Focused operation/scheduler/runtime/inspection/orchestrator regression: **315 passed, 66 passing subtests in 32.28s**.
 - Warning-strict unittest: **151 passed in 19.080s**.
 - All **32 added tests** are included in the final full run.
-- Windows regression and native Studio acceptance of v0.13: **pending developer run**.
+- Windows regression of v0.13: **accepted from developer-supplied results below**. Native Studio interrupted-review/reissue acceptance: **pending**.
 
 Real Python HTTP/CLI tests cover approval, rejection, malformed confirmation, expiry, cancellation, changed evidence, failed read, changed saved source on resume, old-decision replay refusal, both approval settings, pending-history readback and migration protections. A child process exits abruptly inside the decision/verified-event transaction; the next owned attempt recovers the SQLite journal, refreshes reads and asks for a new decision. No native Studio, Luau execution or production write was performed here.
+
+## Windows regression accepted — 8 November 2026
+
+The developer reported GitHub up to date and supplied these Windows results:
+
+| Check | Result | Duration |
+| --- | --- | --- |
+| Warning-strict unittest: operation adapters, review HTTP and review CLI | 32 tests passed | 6.889s |
+| Focused pytest: the same three test modules | 32 passed, 13 passing subtests | 7.30s |
+| Full pytest | 4,459 passed, 20 skipped, 66 passing subtests | 133.53s |
+
+All twelve delivered v0.13 source/test files match GitHub commit `e965e8e3e5be913e6502237e24913072c368610c` by Git blob SHA. This verifies synced source bytes; test execution evidence is developer-reported. The Windows and local Linux full runs each account for 4,479 ordinary test cases.
+
+**Native v0.13 interrupted review, fresh request reissue and separate-process readback remain pending.** The latest accepted native milestone remains v0.12 scheduled read recovery. Next run the native check below using a NEW job; expect two reads in each attempt, four cumulative actions, zero model calls and twelve True comparisons. No source fix or automated test rerun is requested for this documentation update. Steps 18–20 remain open.
 
 ## Windows tests
 
