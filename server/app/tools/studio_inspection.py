@@ -99,29 +99,37 @@ class StudioInspector:
 
     def inspect(
         self, target: tuple[str, ...] | list[str], *, max_depth: int = 2,
-        timeout: float = 15.0,
+        timeout: float = 15.0, check_live=None,
     ) -> InspectionReceipt:
         """Inspect a bounded subtree without writing any Studio properties."""
         request = contract.make_request(
             "studio.inspect_hierarchy", target, max_depth=max_depth,
         )
-        return self._read(request, timeout=timeout)
+        return self._read(request, timeout=timeout, check_live=check_live)
 
     def read_script(
-        self, target: tuple[str, ...] | list[str], *, timeout: float = 15.0,
+        self, target: tuple[str, ...] | list[str], *, timeout: float = 15.0, check_live=None,
     ) -> InspectionReceipt:
         """Request editor-source text and verify its returned SHA-256."""
         request = contract.make_request("studio.read_script", target)
-        return self._read(request, timeout=timeout)
+        return self._read(request, timeout=timeout, check_live=check_live)
 
-    def _read(self, request: contract.StudioToolRequest, *, timeout: float) -> InspectionReceipt:
+    def _read(self, request: contract.StudioToolRequest, *, timeout: float, check_live=None) -> InspectionReceipt:
         """Send and await one read; let explicit transport errors propagate."""
         # Reject wrong timeout BEFORE enqueueing; avoid an indefinitely
         # orphaned queued operation if the caller passed bad configuration.
         if type(timeout) not in (int, float) or not 0 < timeout <= 300:
             raise ValueError("timeout must be a number between 0 and 300 seconds")
+        if check_live is not None:
+            if not callable(check_live):
+                raise TypeError('check_live must be callable')
+            check_live()
         request_id = self._bridge.enqueue_read(request)
-        observation = self._bridge.wait_result(request_id, timeout=timeout)
+        if check_live is None:
+            observation = self._bridge.wait_result(request_id, timeout=timeout)
+        else:
+            from app.tools.interruptible_bridge_wait import wait_result
+            observation = wait_result(self._bridge, request_id, timeout=timeout, check_live=check_live)
         # The bridge received the reply through its authenticated local
         # HTTP session. It also calls contract.decode_response(...,
         # expected_request=...) so mismatched or forged data is rejected.

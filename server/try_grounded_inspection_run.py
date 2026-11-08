@@ -64,6 +64,8 @@ def main() -> int:
                         help='Persist dependency step starts and verified checkpoints; requires cumulative job budget')
     parser.add_argument('--review-inspection', action='store_true',
                         help='Add an explicit terminal review of observed discovery/read evidence')
+    parser.add_argument('--interruptible-transports', action='store_true',
+                        help='Withdraw pending reads and stop the owned model HTTP worker on stop/deadline')
     args = parser.parse_args()
     durable = args.durable_job or args.restart_job is not None or args.resume_job is not None or args.answer_questions is not None
     if (args.answer_questions is None) != (args.answers_file is None):
@@ -76,6 +78,8 @@ def main() -> int:
         parser.error("durable jobs require --checkpoint-db")
     if args.cumulative_job_budget and not durable:
         parser.error('--cumulative-job-budget requires a durable job mode')
+    if args.interruptible_transports and not args.cumulative_job_budget:
+        parser.error('--interruptible-transports requires --cumulative-job-budget')
     if args.durable_step_state and not args.cumulative_job_budget:
         parser.error('--durable-step-state requires --cumulative-job-budget')
     if args.review_inspection and (not args.discover_module or not args.durable_step_state):
@@ -110,7 +114,9 @@ def main() -> int:
     def make_model(limit: int, seconds: float) -> OllamaProvider:
         # This run owns each provider instance. The normal chat provider
         # keeps its configured generation settings and timeout.
-        return OllamaProvider(
+        from app.llm.interruptible_ollama import InterruptibleOllamaProvider
+        provider = InterruptibleOllamaProvider if args.interruptible_transports else OllamaProvider
+        return provider(
             base_url=llm["base_url"], model=llm["model"],
             timeout_seconds=min(llm["timeout_seconds"], seconds),
             generation={**config["generation"], "num_predict": limit},
@@ -172,6 +178,7 @@ def main() -> int:
                 runtime_limits=runtime_limits.__dict__ if runtime_limits else None,
                 durable_step_state=args.durable_step_state,
                 review_inspection=args.review_inspection,
+                interruptible_transports=args.interruptible_transports,
                 model_settings=None if args.discover_module else {
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
                     "generation": {**config["generation"], "num_predict": args.tokens_per_call},
@@ -209,6 +216,7 @@ def main() -> int:
             runtime=runtime,
             durable_step_state=args.durable_step_state,
             review_inspection=args.review_inspection,
+            interruptible_transports=args.interruptible_transports,
             review_callback=review_report if args.review_inspection else None,
         )
         result = run.run(
@@ -232,6 +240,7 @@ def main() -> int:
             "reason": result.reason,
             "planning_failure": result.planning_failure,
             "draft_failure": result.draft_failure,
+            **({'model_transport_reports': run.model_transport_reports} if args.interruptible_transports else {}),
             "model_calls": result.model_calls,
             "model_output_tokens_reserved": result.model_output_tokens_reserved,
             "planned_steps": [

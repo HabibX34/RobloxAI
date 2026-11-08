@@ -62,6 +62,8 @@ class _BudgetedModel:
         self.reserved = 0
         self.on_reserve: Callable[[ModelBudgetCheckpoint], None] | None = None
         self.runtime: DurableJobRuntime | None = None
+        self.interruptible = False
+        self.transport_reports = []
 
     def snapshot(self) -> ModelBudgetCheckpoint:
         return ModelBudgetCheckpoint(self.calls, self.reserved, self.total_output_tokens)
@@ -86,12 +88,20 @@ class _BudgetedModel:
         self.calls = allocation.calls
         self.reserved = allocation.output_tokens_reserved
         remaining = self.budget.remaining_seconds()
+        from app.llm.interruptible_ollama import InterruptibleOllamaProvider
         try:
             model = self.make_model(limit, remaining)
             try:
-                result = model.generate(prompt, system=system)
+                if self.interruptible:
+                    if type(model) is not InterruptibleOllamaProvider:
+                        raise TypeError('Interruptible mode requires the owned Ollama worker')
+                    result = model.generate(prompt, system=system, check_live=self.budget.remaining_seconds)
+                else:
+                    result = model.generate(prompt, system=system)
             finally:
                 model.close()
+                if self.interruptible and type(model) is InterruptibleOllamaProvider:
+                    self.transport_reports.append(model.transport_report)
         except Exception as exc:
             self.budget.remaining_seconds()
             raise RunModelError(exc) from exc
@@ -145,6 +155,7 @@ class GroundedInspectionRun:
         runtime: DurableJobRuntime | None = None,
         durable_step_state: bool = False,
         review_inspection: bool = False,
+        interruptible_transports: bool = False,
         review_callback: Callable[[ReportReviewPreview], str] | None = None,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
@@ -152,6 +163,9 @@ class GroundedInspectionRun:
             raise ValueError("Expected positive model token limits, per call <= total <= 65536.")
         self._budget = InspectionJobBudget(policy.settings, cancel_check=cancel_check)
         self._model = _BudgetedModel(self._budget, make_model, total_output_tokens, output_tokens_per_call)
+        if type(interruptible_transports) is not bool or interruptible_transports and runtime is None:
+            raise ValueError('Interruptible transports require the cumulative job runtime')
+        self._model.interruptible = interruptible_transports
         self._runtime = runtime
         if type(durable_step_state) is not bool or durable_step_state and runtime is None:
             raise ValueError('Durable step state requires the cumulative job runtime')
@@ -180,10 +194,15 @@ class GroundedInspectionRun:
             self._review_adapter = ReportReviewAdapter(approvals, review_callback)
         self._executor = TrustedReadOnlyExecutor(
             self._actions, self._orchestrator, policy, inspector, budget=self._budget,
+            interruptible_reads=interruptible_transports,
         )
         self._drafter = GroundedActionService(self._actions, self._orchestrator, self._executor, self._model)
         self._started = False
         self._start_lock = Lock()
+
+    @property
+    def model_transport_reports(self) -> tuple[dict, ...]:
+        return tuple(dict(report) for report in self._model.transport_reports)
 
     def cancel(self) -> None:
         self._executor.cancel()

@@ -29,6 +29,7 @@ def inspection_intent_fingerprint(
     runtime_limits: dict | None = None,
     durable_step_state: bool = False,
     review_inspection: bool = False,
+    interruptible_transports: bool = False,
 ) -> str:
     """Revalidate the operator's current read intent and hash its exact settings."""
     request = contract.make_request("studio.inspect_hierarchy", root, max_depth=depth)
@@ -60,6 +61,10 @@ def inspection_intent_fingerprint(
         raise InspectionCheckpointError('Report review requires deterministic discovery with durable step state.')
     if review_inspection:
         payload['review_inspection'] = True
+    if type(interruptible_transports) is not bool or interruptible_transports and runtime_limits is None:
+        raise InspectionCheckpointError('Interruptible transports require cumulative job limits.')
+    if interruptible_transports:
+        payload['interruptible_transports'] = True
     encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(encoded.encode("ascii")).hexdigest()
 

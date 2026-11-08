@@ -184,6 +184,7 @@ class TrustedReadOnlyExecutor:
         *,
         budget: AutonomyRunBudget | None = None,
         max_records: int = 250,
+        interruptible_reads: bool = False,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         if not isinstance(actions, ActionService) or not isinstance(orchestrator, Orchestrator):
@@ -199,6 +200,9 @@ class TrustedReadOnlyExecutor:
         if clock is not None and not callable(clock):
             raise TypeError("clock must be callable")
 
+        if type(interruptible_reads) is not bool:
+            raise TypeError('interruptible_reads must be bool')
+        self._interruptible_reads = interruptible_reads
         self._actions = actions
         self._orchestrator = orchestrator
         self._policy = policy
@@ -714,10 +718,11 @@ class TrustedReadOnlyExecutor:
             reason: str | None = None
             outcome = "transport_error"
             try:
+                control = {'check_live': self._budget.remaining_seconds} if self._interruptible_reads else {}
                 if action.kind == "studio.inspect_hierarchy":
-                    receipt = self._inspector.inspect(draft_request.target, max_depth=draft_request.max_depth, timeout=timeout)
+                    receipt = self._inspector.inspect(draft_request.target, max_depth=draft_request.max_depth, timeout=timeout, **control)
                 else:
-                    receipt = self._inspector.read_script(draft_request.target, timeout=timeout)
+                    receipt = self._inspector.read_script(draft_request.target, timeout=timeout, **control)
                 if (receipt.request.operation != action.kind or receipt.request.target != action.target
                     or receipt.request.max_depth != draft_request.max_depth
                     or receipt.response.request_id != receipt.request.request_id
@@ -728,7 +733,7 @@ class TrustedReadOnlyExecutor:
                 else:
                     outcome = "reported_error"
                     reason = receipt.error.code if receipt.error is not None else "remote_error"
-            except (StudioBridgeError, contract.StudioProtocolError, ReadExecutionError) as exc:
+            except (StudioBridgeError, contract.StudioProtocolError, ReadExecutionError, AutonomyBudgetError) as exc:
                 # Do not log source text, pairing secrets or untrusted errors.
                 outcome = "transport_error"
                 reason = type(exc).__name__
