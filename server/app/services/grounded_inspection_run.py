@@ -21,6 +21,8 @@ from app.services.autonomy_policy import (
 from app.services.grounded_action_service import GroundedActionService, GroundedDraftError
 from app.services.inspection_job_control import InspectionJobBudget
 from app.services.job_runtime import DurableJobRuntime, JobRuntimeBudgetError
+from app.services.approval_service import ApprovalService
+from app.services.operation_adapters import ReportReviewAdapter, ReportReviewPreview
 from app.services.read_only_executor import (
     InspectionDraftError, InspectionRunResult, NoObservedModuleError, TrustedReadOnlyExecutor,
 )
@@ -113,6 +115,9 @@ class GroundedRunResult:
 class _ModuleDiscoveryPlanner:
     """Build the exact read sequence selected by the operator's CLI flag."""
 
+    def __init__(self, review_inspection=False):
+        self.review_inspection = review_inspection
+
     def create_plan(self, request: str, **_: object) -> DevelopmentPlan:
         return DevelopmentPlan(
             schema_version=1,
@@ -122,6 +127,8 @@ class _ModuleDiscoveryPlanner:
             steps=(
                 PlanStep("S1", "Discover modules", "Inspect the selected subtree.", "inspect", ()),
                 PlanStep("S2", "Read a module", "Read the first observed ModuleScript.", "inspect", ("S1",)),
+                *((PlanStep('S3', 'Review observed report', 'Review the authenticated read report; no write authorization.',
+                             'review', ('S2',)),) if self.review_inspection else ()),
             ),
         )
 
@@ -137,6 +144,8 @@ class GroundedInspectionRun:
         cancel_check: Callable[[], bool] | None = None,
         runtime: DurableJobRuntime | None = None,
         durable_step_state: bool = False,
+        review_inspection: bool = False,
+        review_callback: Callable[[ReportReviewPreview], str] | None = None,
     ) -> None:
         if (type(total_output_tokens) is not int or type(output_tokens_per_call) is not int
                 or not 1 <= output_tokens_per_call <= total_output_tokens <= 65536):
@@ -147,6 +156,10 @@ class GroundedInspectionRun:
         if type(durable_step_state) is not bool or durable_step_state and runtime is None:
             raise ValueError('Durable step state requires the cumulative job runtime')
         self._durable_step_state = durable_step_state
+        if (type(review_inspection) is not bool or review_inspection and (
+                not discover_module or not durable_step_state or not callable(review_callback))):
+            raise ValueError('Report review requires deterministic discovery, durable state and a trusted callback')
+        self._review_inspection = review_inspection
         if runtime is not None:
             self._budget.bind_runtime(runtime)
             usage = runtime.snapshot()
@@ -157,9 +170,14 @@ class GroundedInspectionRun:
             self._model.reserved = usage['output_tokens_reserved']
         self._discover_module = discover_module
         self._planner = Planner(self._model)
-        planner = _ModuleDiscoveryPlanner() if discover_module else self._planner
+        planner = _ModuleDiscoveryPlanner(review_inspection) if discover_module else self._planner
         self._orchestrator = Orchestrator(planner, max_proposals=1)
         self._actions = ActionService(self._orchestrator)
+        self._review_adapter = None
+        if review_inspection:
+            approvals = ApprovalService(self._orchestrator)
+            self._orchestrator.attach_approval_service(approvals)
+            self._review_adapter = ReportReviewAdapter(approvals, review_callback)
         self._executor = TrustedReadOnlyExecutor(
             self._actions, self._orchestrator, policy, inspector, budget=self._budget,
         )
@@ -408,6 +426,7 @@ class GroundedInspectionRun:
                 if select_observed_modules or review_target is not None else (),
                 pause_step=pause_step, pause_saved=pause_saved,
                 durable_step_state=self._durable_step_state,
+                review_adapter=self._review_adapter,
             )
         except JobRuntimeBudgetError as exc:
             return result('budget_exhausted', exc.code)

@@ -62,6 +62,8 @@ def main() -> int:
                         help='Cumulative prompt/system character limit with --cumulative-job-budget')
     parser.add_argument('--durable-step-state', action='store_true',
                         help='Persist dependency step starts and verified checkpoints; requires cumulative job budget')
+    parser.add_argument('--review-inspection', action='store_true',
+                        help='Add an explicit terminal review of observed discovery/read evidence')
     args = parser.parse_args()
     durable = args.durable_job or args.restart_job is not None or args.resume_job is not None or args.answer_questions is not None
     if (args.answer_questions is None) != (args.answers_file is None):
@@ -76,6 +78,8 @@ def main() -> int:
         parser.error('--cumulative-job-budget requires a durable job mode')
     if args.durable_step_state and not args.cumulative_job_budget:
         parser.error('--durable-step-state requires --cumulative-job-budget')
+    if args.review_inspection and (not args.discover_module or not args.durable_step_state):
+        parser.error('--review-inspection requires --discover-module and --durable-step-state')
     if not args.cumulative_job_budget and args.job_input_chars != 262144:
         parser.error('--job-input-chars requires --cumulative-job-budget')
     if not 1 <= args.job_input_chars <= 4194304:
@@ -133,6 +137,18 @@ def main() -> int:
     def pause_after_s1() -> None:
         input("S1 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
+    def review_report(preview):
+        print('OBSERVED READ REPORT REVIEW — no action or write authorization.', flush=True)
+        print('Plan fingerprint:', preview.approval.request.fingerprint, flush=True)
+        print('Observed report digest:', preview.subject_sha256, flush=True)
+        for step, operation, target, digest in preview.observations:
+            print(f'{step}: {operation} {"/".join(target)} | receipt {digest}', flush=True)
+        for step_id, title, description, dependencies in preview.approval.steps:
+            print(f'{step_id}: {title} | {description}', flush=True)
+        print('Approve phrase:', preview.approval.approve_phrase, flush=True)
+        print('Reject phrase:', preview.approval.reject_phrase, flush=True)
+        return input('Paste one exact phrase, or press Ctrl+C to interrupt for fresh review on resume: ')
+
     def pause_after_s2() -> None:
         input("S2 checkpoint saved. Press Ctrl+C to interrupt for resume, or Enter to continue: ")
 
@@ -155,6 +171,7 @@ def main() -> int:
                 discover_module=args.discover_module,
                 runtime_limits=runtime_limits.__dict__ if runtime_limits else None,
                 durable_step_state=args.durable_step_state,
+                review_inspection=args.review_inspection,
                 model_settings=None if args.discover_module else {
                     "base_url": llm["base_url"], "model": llm["model"], "timeout": llm["timeout_seconds"],
                     "generation": {**config["generation"], "num_predict": args.tokens_per_call},
@@ -165,7 +182,7 @@ def main() -> int:
             )
             attempt = cleanup.enter_context(owner.claim(
                 fingerprint, restart_job=args.restart_job, resume_job=args.resume_job,
-                model_planned_resume=not args.discover_module,
+                model_planned_resume=not args.discover_module or args.review_inspection,
                 answer_job=args.answer_questions, answers=answers,
                 module_choice=module_choice,
             ))
@@ -191,6 +208,8 @@ def main() -> int:
             discover_module=args.discover_module,
             runtime=runtime,
             durable_step_state=args.durable_step_state,
+            review_inspection=args.review_inspection,
+            review_callback=review_report if args.review_inspection else None,
         )
         result = run.run(
             goal, project_name=args.project, root=root, depth=args.depth,
@@ -223,7 +242,9 @@ def main() -> int:
             "job_id": attempt.job_id if attempt else None,
             "attempt_id": attempt.attempt_id if attempt else None,
             "run_id": inspection.run_id if inspection else None,
-            "completed_steps": [step.step_id for step in inspection.completions] if inspection else [],
+            "completed_steps": [step.step_id for step in (*inspection.completions, *inspection.operation_completions)] if inspection else [],
+            **({'reviewed_steps': [step.step_id for step in inspection.operation_completions]}
+               if args.review_inspection and inspection else {}),
             "stopped_at": inspection.stopped_at if inspection else None,
             "read_failure": inspection.read_failure if inspection else None,
             "actions_reserved": inspection.budget.actions_reserved if inspection else 0,

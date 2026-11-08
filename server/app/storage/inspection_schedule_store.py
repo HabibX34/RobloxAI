@@ -78,8 +78,9 @@ class InspectionScheduleStoreMixin:
                 raise ValueError('Plan binding differs')
             states = {s.id: {'id': s.id, 'kind': s.kind, 'depends_on': list(s.depends_on),
                              'state': 'pending', 'started': False, 'manifest_fingerprint': None} for s in steps}
-            evidence = {row['step_id']: dict(row) for row in db.execute(
+            evidence = {row['step_id']: {**dict(row), 'evidence_kind': 'inspect'} for row in db.execute(
                 'SELECT * FROM inspection_steps WHERE run_id = ?', (run_id,))}
+            evidence.update(self._review_evidence(db, run_id))
             sequence, previous = 0, None
             active = None
             for event_row in db.execute('SELECT * FROM inspection_schedule_events WHERE run_id = ? ORDER BY sequence', (run_id,)):
@@ -107,6 +108,7 @@ class InspectionScheduleStoreMixin:
                 elif state == 'verified':
                     saved = evidence.get(step['id'])
                     if (active != step['id'] or step['state'] != 'running' or saved is None
+                            or saved['evidence_kind'] != step['kind']
                             or not is_digest(event['manifest_fingerprint']) or reason is not None
                             or event['manifest_fingerprint'] != saved['manifest_fingerprint']
                             or event['recorded_at'] != saved['recorded_at']):
@@ -174,14 +176,16 @@ class InspectionScheduleStoreMixin:
             db.execute('INSERT INTO inspection_schedules VALUES (?, ?, ?)', (
                 run_id, encoded, sha256(encoded.encode('ascii')).hexdigest()))
 
-    def schedule_start(self, run_id, step_id):
-        with self._transaction(write=True, minimum_schema=12, existing_only=True) as db:
+    def schedule_start(self, run_id, step_id, *, kind='inspect'):
+        if kind not in {'inspect', 'review'}:
+            raise _error('No supported operation adapter for this step kind.')
+        with self._transaction(write=True, minimum_schema=13 if kind == 'review' else 12, existing_only=True) as db:
             self._require_schedule_live(db, run_id)
             state = self._schedule_read(db, run_id)
             if state is None:
                 raise _error('Schedule is unavailable.')
             candidate = next((s for s in state['steps'] if s['state'] != 'verified'), None)
-            if (candidate is None or candidate['id'] != step_id or candidate['kind'] != 'inspect'
+            if (candidate is None or candidate['id'] != step_id or candidate['kind'] != kind
                     or candidate['state'] != 'pending'
                     or any(s['state'] == 'running' for s in state['steps'])
                     or not all(next(s for s in state['steps'] if s['id'] == dep)['state'] == 'verified'
@@ -210,6 +214,7 @@ class InspectionScheduleStoreMixin:
             return
         if result.status == 'completed':
             current = {s.step_id: s.manifest_fingerprint for s in result.completions}
+            current.update({s.step_id: s.manifest_fingerprint for s in result.operation_completions})
             if (len(current) != len(state['steps'])
                     or any(s['state'] != 'verified' or current.get(s['id']) != s['manifest_fingerprint']
                            for s in state['steps'])):

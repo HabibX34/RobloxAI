@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 
 from app.storage.inspection_runtime_store import InspectionRuntimeStoreMixin
 from app.storage.inspection_schedule_store import InspectionScheduleStoreMixin
+from app.storage.inspection_operation_review_store import InspectionOperationReviewStoreMixin
 
 if TYPE_CHECKING:
     from app.services.action_service import ActionBatch
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
 
 
 _APPLICATION_ID = 0x52414943  # RAIC, dedicated to the inspection checkpoint database.
-_SCHEMA_VERSION = 12
+_SCHEMA_VERSION = 13
 _MAX_RESUME_PLAN_CHARS = 262144
 
 
@@ -85,7 +86,7 @@ class InspectionJobStopped(InspectionCheckpointError):
     """A committed operator stop fences additional checkpoint work."""
 
 
-class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleStoreMixin):
+class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleStoreMixin, InspectionOperationReviewStoreMixin):
     """Store historical evidence references independently of chat and authority."""
 
     def __init__(self, path: str | Path) -> None:
@@ -151,6 +152,12 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
                             version = 11
                         if version == 11 and target >= 12:
                             self._upgrade_schedules(db)
+                            version = 12
+                        if version == 12 and target >= 13:
+                            self._upgrade_operation_reviews(db)
+                            version = 13
+                        if version == 13 and target < 13:
+                            self._downgrade_operation_reviews(db)
                             version = 12
                         if version == 12 and target < 12:
                             self._downgrade_schedules(db)
@@ -865,6 +872,9 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
             """, (job_id,))
             entries = [dict(row) for row in attempts]
             for entry in entries:
+                reviews = self._operation_reviews(db, entry['run_id']) if entry['run_id'] is not None else []
+                if reviews:
+                    entry['operation_reviews'] = reviews
                 choice = self._module_choice(db, entry['attempt_id'], job['intent_fingerprint'])
                 if choice is not None:
                     entry['operator_module_choice'] = {
@@ -1122,6 +1132,9 @@ class InspectionCheckpointStore(InspectionRuntimeStoreMixin, InspectionScheduleS
             schedule = self._schedule_public(db, run_id)
             if schedule is not None:
                 result['schedule'] = schedule
+            operation_reviews = self._operation_reviews(db, run_id)
+            if operation_reviews:
+                result['operation_reviews'] = operation_reviews
             result["job_state"] = None
             result["read_decisions"] = []
             version = db.execute("PRAGMA user_version").fetchone()[0]
