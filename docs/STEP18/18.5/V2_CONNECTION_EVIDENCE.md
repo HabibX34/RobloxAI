@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Second native attempt — 9 November 2026: diagnostic status required
+
+Experiment `b91f21cd-b856-4868-9c06-aee7617b3180`, receipt SHA256 `3ec5121307cc3d10057512d12ebbd3f2f9a669980b5f88bd63572b16bb6875dd`, again paired the read Bridge and reached the configured host-window expiry (20,042 ms), with no committed V2 pair, IDLE sequence 0 and both journals empty. The source-free audit agrees; restart probing was not attempted, and neither experiment has an operator record. All five native scenarios correctly remain missing. This is a second retained incomplete attempt, not a passing native case. Accepted Windows/source-sync results remain unchanged.
+
+**Next diagnostic:** obtain the exact status displayed by the separate `RobloxAI | CONNECTION ONLY` V2 widget when Pair once was clicked, or establish that the widget is absent. READY/DISABLED, local credential validation, a pairing refusal/expiry and no installed widget require different follow-ups. Do not prescribe another identical retry, extend the window or alter the protocol based solely on this receipt. Credentials, headers and private script source must be excluded from the diagnostic text. No runtime source change is justified yet.
+
 ## Native attempt — 9 November 2026: read peer paired, V2 unpaired
 
 Developer supplied source-free receipt for experiment `c0aec742-b4c8-4d6f-98d3-70932f35fbd1` (receipt SHA256 `32f1c432eeaef77c4f28441e09895a1ae0fd5eb23010217e946232e2a25fc3ea`). Reviewed disabled/enabled copy hashes matched. The read-only Bridge paired and the configured 20-second host window expired (20,039 ms), but **no V2 pairing was committed**: `v2_pair_observed: false`, `max_idle_sequence: 0`, empty journals and `unresolved: 0`. Restart probing was correctly not attempted on empty journals. This is retained **incomplete setup/connection evidence**, not native IDLE/timeout acceptance. The receipt does not establish why pairing was absent; the generated file alone does not install a Studio plugin, and an uninstalled/disabled/spent peer, late pairing or an unsuccessful request are possibilities to distinguish using the actual widget status.
