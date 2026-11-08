@@ -1,8 +1,12 @@
 # Steps 19–20: review-dependent inspection and recovery v0.15
 
+## Source-sync confirmation — 9 November 2026
+
+The earlier pending source-sync item is resolved. GitHub commit `b6d5940fc80d5829cc29f1bde8fe525f0439718d` matches all eleven v0.15 payload paths and all six v0.16 connection-evidence paths; all 356 relevant server/plugin source blobs match the tested candidate after LF normalization. The developer also supplied the accepted v0.16 Windows full regression: 4,535 passed, 20 skipped, 146 passing subtests in 171.27s. Existing v0.15 native approved-review interruption/resume/readback acceptance is unchanged. Step 18's separate native V2 connection gate remains open; see [the current connection guide](../STEP18/18.5/V2_CONNECTION_EVIDENCE.md).
+
 Prepared 8 November 2026 (Asia/Riyadh) against GitHub `f0308a39933bf1451a4aad3f5bb95718a93060e3`. All **346** relevant baseline source blobs matched GitHub, including all eleven accepted [v0.14 payload files](INTERRUPTIBLE_TRANSPORTS.md).
 
-**v0.15 local Windows regression and native approved-review recovery/readback are accepted from developer-supplied results. v0.15 source sync remains pending.** The candidate was delivered as one ZIP; assistant source was not pushed. The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
+**v0.15 local Windows regression and native approved-review recovery/readback are accepted from developer-supplied results. v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026).** The candidate was delivered as one ZIP; assistant source was not pushed. The accepted v0.14 source sync is verified. This advances the shared operation/prerequisite and decision-recovery work in Batch 2; Steps 18–20 remain open.
 
 ## Concrete behavior and trust boundaries
 
@@ -55,7 +59,7 @@ The read-only compatibility checker accepted baseline/candidate bytes, rejected 
 - `git diff --check` passed; final package bytes match the tested source.
 - Actual Python CLI subprocesses recovered from pending review, approved review, abrupt host loss during S4 and abrupt exit after S4 checkpoint commit. Separate CLI history queries verified fresh request lineage, mixed scheduled completion and preserved accounting. Old approval-phrase replay was refused.
 - Further tests covered both approval preferences, current policy denial, source/class/evidence drift, expiry, durable stop, original deadline/action exhaustion, fake read-as-review completion, missing decision history, a saved graph bypass and read-prefix gaps.
-- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Local Windows regression and native approved-review recovery/readback are accepted as recorded below; v0.15 source sync remains pending.
+- These tests used synthetic local HTTP peers and temporary journals. No native Studio, Luau execution, production write or independent Studio identity attestation occurred here. Local Windows regression and native approved-review recovery/readback are accepted as recorded below; v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026).
 
 ## Windows regression accepted — 8 November 2026
 
@@ -69,7 +73,7 @@ The developer supplied these local Windows results:
 
 Both the Linux and Windows full runs account for 4,527 ordinary test cases. The subprocess tests exercise mixed read/review crash recovery with synthetic peers; this is separate from native Studio acceptance.
 
-GitHub main at `de51827cff3c50926db8b6358c7629ea651c7a5b` has not yet received v0.15: the four new payload files are absent and the seven replacement files still match the accepted v0.14 baseline. These are accepted developer-reported local Windows results, not execution of the current GitHub tree. v0.15 source sync remains pending.
+GitHub main at `de51827cff3c50926db8b6358c7629ea651c7a5b` has not yet received v0.15: the four new payload files are absent and the seven replacement files still match the accepted v0.14 baseline. These are accepted developer-reported local Windows results, not execution of the current GitHub tree. v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026).
 
 **Native v0.15 approved-review interruption/resume and separate-process readback are now accepted**, with fresh reads/new review before S4, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. See the native acceptance record below. No code fix or automated test rerun is requested for this documentation update. Earlier accepted v0.14 evidence is unchanged; Steps 18–20 remain open.
 
@@ -252,5 +256,5 @@ existing cooperative-stop behavior. v0.14 local-worker cleanup still does not
 prove remote quiescence or abrupt-host process-tree cleanup. Independent Studio
 identity and Step 18's separate native v2 gate remain unresolved. Steps 18–20
 stay open. Local Windows regression and native approved-review recovery/readback
-are accepted above; v0.15 source sync remains pending.
+are accepted above; v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026).
 
