@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Third native attempt — 9 November 2026
+
+Experiment `c5f49f50-7123-44df-a39e-97cf3d44b4ab` recorded read pairing and host expiry at 20,034 ms. V2 pairing stayed false, IDLE sequence stayed at zero, both journals were empty, and the restart probe was skipped. Native acceptance remains pending. This receipt contains no widget status for the third run, so the earlier disabled-widget finding cannot establish which copy was loaded this time.
+
+Check the widget with the host stopped. Reload the local V2 peer, clear both fields, and click **Pair once**. The disabled copy displays `DISABLED. No request made.` The enabled copy displays `Enter the private token and canonical challenge.` with empty inputs. Both checks stop locally before a request or one-shot pairing is consumed. Record the exact status and, if observed, the status from the third timed attempt. Preserve all three receipts.
+
 ## Confirmed setup finding — 9 November 2026: disabled installed peer
 
 The developer supplied a V2 widget screenshot showing **`DISABLED. No request made.`** after the pairing action. The reviewed peer emits this exact status when `ENABLE_CONNECTION_PEER` is false, before credential validation or HTTP dispatch. This identifies a concrete blocker in the installed peer for the observed attempts, rather than demonstrating a broken V2 transport. Generating an enabled `.lua` lab copy does not replace/reload an already installed disabled plugin. The native gate is still incomplete.
