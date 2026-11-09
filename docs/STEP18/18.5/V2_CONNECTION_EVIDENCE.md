@@ -1,5 +1,13 @@
 # Step 18 connection-only evidence v0.16
 
+## First successful native timeout host receipt — 9 November 2026
+
+The developer supplied `idle_timeout` experiment `50aecada-2b90-4464-a495-ff2d44f55c04`. The read Bridge and V2 peer both paired. The host observed IDLE through sequence 13 and expired at 20,029 ms. The correlation journal retained one unresolved `unknown` row with sequence 13, the prototype journal was empty, and the same-directory restart probe refused before opening a listener. These fields satisfy the host-side timeout and quarantine checks. The operator record is the next step before the scenario can count toward coverage for manual review.
+
+The live plugin setup used the single verified enabled `.lua` peer. The `.lua` is plain Luau source. The `.rbxmx` reviewed earlier wraps the same Luau in Roblox XML with Script properties and formatting differences. This run establishes successful pairing with the verified Lua copy. The earlier disabled status and the duplicate archive entries remain separate observations.
+
+Review the exact `50aecada-2b90-4464-a495-ff2d44f55c04.host.json` receipt in the native evidence directory. Enter actual Studio UI, permission and timeout observations, then run `--report`. The four additional scenarios are `v2_disconnect`, `read_disconnect`, `peer_unload`, and `pending_expiry`. Native gate acceptance remains pending.
+
 ## Fresh PowerShell install correction — 9 November 2026
 
 The install attempt stopped because `$gatePeer` had no value in the current PowerShell session. Both the hash check and copy failed before installation. The guide now contains a complete block that creates a fresh staging directory, generates and verifies the enabled source, and installs it in the local Plugins folder. It accepts an identical installed file and stops on a conflicting file. The lab generator produced the expected SHA-256 in a fresh temporary directory. Confirm READY in Studio after installation.
