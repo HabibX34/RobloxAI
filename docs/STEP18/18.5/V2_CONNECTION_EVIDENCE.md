@@ -1,5 +1,13 @@
 # Step 18 connection-only evidence v0.16
 
+## Fourth native attempt and field correction — 9 November 2026
+
+Experiment `937a46fe-c114-4d7b-9b6c-a2203c24972f` recorded a read pair, host expiry at 20,026 ms, zero V2 IDLE events and empty journals. The accompanying widget screenshot shows `DISABLED. No request made.` The running handler took its disabled branch before HTTP dispatch. The earlier saved plugin export contains enabled source. The screenshot establishes the current runtime branch, while the file comparison establishes the saved bytes.
+
+Use the textbox placeholders to identify the credentials. The screenshot shows **Host pair challenge** above **Private local v2 token**. Enter the fresh V2 PAIR CHALLENGE in the challenge field and the fresh PRIVATE V2 TOKEN in the token field. Port 8769 is fixed in the peer.
+
+Resolve the loaded copy before arming another host window. Disable or set aside the older local V2 peer copies, close Studio, and place the verified enabled `.lua` lab copy in the local Plugins folder. Use a distinct filename and reload Studio with only that V2 peer enabled. Check for READY, then click Pair once with both fields empty. The expected local response is `Enter the private token and canonical challenge.` Retain the four host receipts. Native acceptance remains pending.
+
 ## Studio plugin file comparison — 9 November 2026
 
 The developer supplied the saved Studio plugin file. Its Roblox XML contains one Script with `Disabled = false`. The embedded Luau sets `ENABLE_CONNECTION_PEER = true` and matches the reviewed enabled lab source after ignoring indentation and blank lines. The saved Script name still ends in `_Disabled`. The enable flag in its source controls the widget's pairing branch.
@@ -16,7 +24,7 @@ Check the widget with the host stopped. Reload the local V2 peer, clear both fie
 
 The developer supplied a V2 widget screenshot showing **`DISABLED. No request made.`** after the pairing action. The reviewed peer emits this exact status when `ENABLE_CONNECTION_PEER` is false, before credential validation or HTTP dispatch. This identifies a concrete blocker in the installed peer for the observed attempts, rather than demonstrating a broken V2 transport. Generating an enabled `.lua` lab copy does not replace/reload an already installed disabled plugin. The native gate is still incomplete.
 
-The screenshot also shows the first textbox holding the port number. That textbox is **PrivateToken**, not a port setting: it must contain the fresh PRIVATE V2 TOKEN. The second textbox is PairChallenge and must contain the fresh V2 PAIR CHALLENGE. Port 8769 is fixed by the reviewed peer. Even after enabling the right installed copy, a port number in PrivateToken would fail local credential validation.
+Use the textbox placeholders to identify the credentials. The screenshot shows **Host pair challenge** above **Private local v2 token**. Enter the fresh V2 PAIR CHALLENGE in the challenge field and the fresh PRIVATE V2 TOKEN in the token field. Port 8769 is fixed in the peer.
 
 **Concrete fix:** leave the repository's disabled source unchanged. Install the exact generated enabled lab copy (not the disabled repository file), disable the old installed V2 copy, and reload/open the single intended V2 widget. It must show READY before another host window is armed. The existing read-only Bridge remains separate. Roblox's documented local-plugin workflow is to paste the reviewed plugin source into a temporary Script in ServerStorage, select it and use Plugins → Save as Local Plugin, then remove the authoring Script; use the local plugin thereafter. Do not publish the lab plugin or press Play to run the authoring Script. Reference: https://create.roblox.com/docs/studio/plugins .
 
