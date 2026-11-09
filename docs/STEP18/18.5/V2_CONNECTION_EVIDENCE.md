@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Studio plugin file comparison — 9 November 2026
+
+The developer supplied the saved Studio plugin file. Its Roblox XML contains one Script with `Disabled = false`. The embedded Luau sets `ENABLE_CONNECTION_PEER = true` and matches the reviewed enabled lab source after ignoring indentation and blank lines. The saved Script name still ends in `_Disabled`. The enable flag in its source controls the widget's pairing branch.
+
+The earlier screenshot captured the disabled branch. Confirm the current loaded instance in Studio with the host stopped. Reload the local V2 peer, open **V2 Connection Only**, and check for READY. Clicking **Pair once** with both fields empty should display `Enter the private token and canonical challenge.` This verifies the enabled handler before starting a new timed experiment. If the widget displays `DISABLED. No request made.`, inspect which installed V2 copy supplied the toolbar button. Keep the read-only Bridge separate. Native pairing and IDLE evidence remain pending.
+
 ## Third native attempt — 9 November 2026
 
 Experiment `c5f49f50-7123-44df-a39e-97cf3d44b4ab` recorded read pairing and host expiry at 20,034 ms. V2 pairing stayed false, IDLE sequence stayed at zero, both journals were empty, and the restart probe was skipped. Native acceptance remains pending. This receipt contains no widget status for the third run, so the earlier disabled-widget finding cannot establish which copy was loaded this time.
