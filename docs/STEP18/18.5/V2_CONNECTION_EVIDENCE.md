@@ -1,5 +1,50 @@
 # Step 18 connection-only evidence v0.16
 
+## Fresh PowerShell install correction — 9 November 2026
+
+The install attempt stopped because `$gatePeer` had no value in the current PowerShell session. Both the hash check and copy failed before installation. The guide now contains a complete block that creates a fresh staging directory, generates and verifies the enabled source, and installs it in the local Plugins folder. It accepts an identical installed file and stops on a conflicting file. The lab generator produced the expected SHA-256 in a fresh temporary directory. Confirm READY in Studio after installation.
+
+Close Studio and paste the entire block from the repository's `server` directory.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+
+    $pluginDir = Join-Path $env:LOCALAPPDATA 'Roblox\Plugins'
+    if (-not (Test-Path -LiteralPath $pluginDir -PathType Container)) {
+        $pluginDir = Read-Host 'Enter the local Plugins folder Studio uses'
+    }
+    if (-not (Test-Path -LiteralPath $pluginDir -PathType Container)) {
+        throw 'Studio Plugins folder does not exist.'
+    }
+
+    $stageDir = Join-Path $env:LOCALAPPDATA ('RobloxAI\PeerInstall-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+    $gatePeer = Join-Path $stageDir 'RobloxAI_V2_Connection_Peer_Lab.lua'
+
+    rpy .\try_v2_connection_peer_source.py --make-lab-copy "$gatePeer"
+    if ($LASTEXITCODE -ne 0) { throw 'Could not generate the enabled peer.' }
+
+    $expected = '38201b9a0886aa22e82475f2908730f1fd7660bdfb25c28ae953f0829f0af90d'
+    if ((Get-FileHash -LiteralPath $gatePeer -Algorithm SHA256).Hash -ne $expected) {
+        throw 'Generated peer hash does not match the reviewed lab copy.'
+    }
+
+    $installedPeer = Join-Path $pluginDir 'RobloxAI_V2_Connection_Peer_Lab_Verified.lua'
+    if (Test-Path -LiteralPath $installedPeer) {
+        if ((Get-FileHash -LiteralPath $installedPeer -Algorithm SHA256).Hash -ne $expected) {
+            throw "Move the conflicting file out of the Plugins folder, then rerun: $installedPeer"
+        }
+    } else {
+        [System.IO.File]::Copy($gatePeer, $installedPeer, $false)
+    }
+
+    Write-Host "Verified peer: $installedPeer"
+}
+```
+
+Reopen Studio with the verified V2 peer enabled. Confirm READY and click Pair once with both fields empty. The enabled handler displays `Enter the private token and canonical challenge.`
+
 ## Fourth native attempt and field correction — 9 November 2026
 
 Experiment `937a46fe-c114-4d7b-9b6c-a2203c24972f` recorded a read pair, host expiry at 20,026 ms, zero V2 IDLE events and empty journals. The accompanying widget screenshot shows `DISABLED. No request made.` The running handler took its disabled branch before HTTP dispatch. The earlier saved plugin export contains enabled source. The screenshot establishes the current runtime branch, while the file comparison establishes the saved bytes.
