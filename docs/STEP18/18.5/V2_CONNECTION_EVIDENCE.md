@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Native timeout is eligible for manual review — 9 November 2026
+
+The developer saved a Studio operator record for experiment `50aecada-2b90-4464-a495-ff2d44f55c04` on Studio `0.746.0.7461269`. The coverage report now lists `idle_timeout` as eligible with no incomplete reasons and includes the disabled-peer observation. The four missing scenarios are `v2_disconnect`, `read_disconnect`, `peer_unload`, and `pending_expiry`. The pending-request and late-reply fields in this operator record are declarations attached to the timeout case. Each fault has its own host receipt and operator observations.
+
+Next exercise `v2_disconnect`. Reload Studio to reset the one-shot peer, use a fresh journal and the same native evidence directory, then pair both channels and wait for positive IDLE. Click the V2 widget's Disconnect button before the host deadline with the read Bridge still paired. The host receipt should show `end_reason: peer_or_protocol_closed`, `window_expired_observed: false`, a positive IDLE sequence and restart refusal before the listener. Complete a separate operator review for that receipt. Native gate acceptance is pending.
+
 ## First successful native timeout host receipt — 9 November 2026
 
 The developer supplied `idle_timeout` experiment `50aecada-2b90-4464-a495-ff2d44f55c04`. The read Bridge and V2 peer both paired. The host observed IDLE through sequence 13 and expired at 20,029 ms. The correlation journal retained one unresolved `unknown` row with sequence 13, the prototype journal was empty, and the same-directory restart probe refused before opening a listener. These fields satisfy the host-side timeout and quarantine checks. The operator record is the next step before the scenario can count toward coverage for manual review.
