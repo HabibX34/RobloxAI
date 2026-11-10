@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Two native scenarios eligible for manual review — 10 November 2026
+
+The latest coverage report lists `idle_timeout` (sequence 13) and `v2_disconnect` (sequence 4) as eligible with operator records and no incomplete reasons. It includes the disabled-peer observation. The two incomplete V2 disconnect attempts remain in the report alongside the eligible experiment. The remaining scenarios are `read_disconnect`, `peer_unload`, and `pending_expiry`.
+
+For `read_disconnect`, reload the one-shot V2 widget and use a fresh journal with the same native evidence directory. Pair the read Bridge, arm, and pair V2. After positive IDLE, click **Disconnect** in the **read-only Bridge** before the host deadline. The expected host evidence includes `read_connection_lost: true`, `end_reason: read_binding_lost`, positive IDLE, and restart refusal before listener. Save a separate operator record for that receipt. Native gate acceptance remains pending.
+
 ## Native V2 disconnect host checks passed — 10 November 2026
 
 Experiment `a3d08cd4-686d-4e8e-afaa-a7b5a2ffc1b1` recorded both peers paired and IDLE through sequence 4. The host closed at 16,850 ms with `peer_or_protocol_closed`, `window_expired_observed: false` and `read_connection_lost: false`. The widget showed `Disconnected locally. Reload for a separately armed new session.` The correlation journal retained one unresolved `unknown` row and the restart probe refused before a listener. This meets the host-side V2 disconnect checks. Save the separate operator record and run the report. The next fault after review is `read_disconnect` using the read Bridge's Disconnect button with V2 already paired and IDLE.
