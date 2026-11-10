@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Native peer unload operator review saved — 11 November 2026
+
+The developer saved the Studio operator record for `peer_unload` experiment `3bd8223a-619e-43b2-a860-25c63a841293` on Studio `0.747.0.7471481`. The prior report recorded IDLE sequence 25 and listed `operator_observations_missing` as its only incomplete reason. The new declaration records the unload and no late-reply revival. Re-run the local coverage report to confirm four eligible scenarios and `pending_expiry` as the sole missing case.
+
+The current `--scenario pending_expiry` option labels the capture. The final case needs a native poll or probe that is observably in flight when the window expires, plus a no-revival observation after the pending request resolves. A controlled response delay would make the timing reproducible.
+
 ## Native peer unload host checks passed — 11 November 2026
 
 Experiment `174d8eef-abd4-44cf-82d9-7f982fbc6e9c` recorded both peers paired and IDLE through sequence 5. The read Bridge remained paired and the host expired at 20,022 ms. The correlation journal retained one unresolved `unknown` row and the same-directory restart probe refused before a listener. This meets the host checks for `peer_unload`. The operator record must supply the observed unload while the host window was active and whether the old paired state returned. If the widget behavior was uncertain, record an inconclusive observation. Pending expiry remains a separate scenario.
