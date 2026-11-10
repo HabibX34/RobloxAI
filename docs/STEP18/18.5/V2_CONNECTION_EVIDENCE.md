@@ -1,5 +1,9 @@
 # Step 18 connection-only evidence v0.16
 
+## Native peer unload host checks passed — 11 November 2026
+
+Experiment `174d8eef-abd4-44cf-82d9-7f982fbc6e9c` recorded both peers paired and IDLE through sequence 5. The read Bridge remained paired and the host expired at 20,022 ms. The correlation journal retained one unresolved `unknown` row and the same-directory restart probe refused before a listener. This meets the host checks for `peer_unload`. The operator record must supply the observed unload while the host window was active and whether the old paired state returned. If the widget behavior was uncertain, record an inconclusive observation. Pending expiry remains a separate scenario.
+
 ## Three native scenarios eligible for manual review — 10 November 2026
 
 The latest report counts `idle_timeout`, `v2_disconnect` and `read_disconnect`. The read-disconnect case has IDLE sequence 5, a saved Studio operator declaration and no incomplete reasons. The disabled-peer observation is present. `peer_unload` and `pending_expiry` remain.
