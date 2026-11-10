@@ -1,5 +1,9 @@
 # Step 18 connection-only evidence v0.16
 
+## Native read disconnect host checks passed — 10 November 2026
+
+Experiment `7cb1c46e-ebf9-44bf-b2c0-88a05a8db3b1` paired both peers and reached IDLE sequence 5. The host recorded `read_connection_lost: true` and closed at 10,895 ms with `read_binding_lost`. The host window had time remaining. The correlation journal retained one unresolved `unknown` row and restart refused before a listener. This satisfies the host checks for `read_disconnect`. Save the operator review for this receipt and run the coverage report. The following cases are `peer_unload` and `pending_expiry`.
+
 ## Two native scenarios eligible for manual review — 10 November 2026
 
 The latest coverage report lists `idle_timeout` (sequence 13) and `v2_disconnect` (sequence 4) as eligible with operator records and no incomplete reasons. It includes the disabled-peer observation. The two incomplete V2 disconnect attempts remain in the report alongside the eligible experiment. The remaining scenarios are `read_disconnect`, `peer_unload`, and `pending_expiry`.
