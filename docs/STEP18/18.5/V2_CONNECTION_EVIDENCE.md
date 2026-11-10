@@ -1,5 +1,11 @@
 # Step 18 connection-only evidence v0.16
 
+## Three native scenarios eligible for manual review — 10 November 2026
+
+The latest report counts `idle_timeout`, `v2_disconnect` and `read_disconnect`. The read-disconnect case has IDLE sequence 5, a saved Studio operator declaration and no incomplete reasons. The disabled-peer observation is present. `peer_unload` and `pending_expiry` remain.
+
+For `peer_unload`, enable **Plugin Debugging Enabled** in the Studio settings and locate the verified V2 peer under `PluginDebugService` before arming. Use a fresh journal and the shared native evidence directory. Pair both peers and wait for positive IDLE, then right-click the verified V2 peer and select **Reload Plugin** to unload that instance while keeping the read Bridge paired. Reopen the V2 widget if it closes and observe whether the prior PAIRED/IDLE state returns. Let the host finish its own window and retain the receipt. The operator review records actual unload and no-revival observations. The host can expire normally in this case. [Roblox local plugin reload documentation](https://create.roblox.com/docs/studio/plugins).
+
 ## Native read disconnect host checks passed — 10 November 2026
 
 Experiment `7cb1c46e-ebf9-44bf-b2c0-88a05a8db3b1` paired both peers and reached IDLE sequence 5. The host recorded `read_connection_lost: true` and closed at 10,895 ms with `read_binding_lost`. The host window had time remaining. The correlation journal retained one unresolved `unknown` row and restart refused before a listener. This satisfies the host checks for `read_disconnect`. Save the operator review for this receipt and run the coverage report. The following cases are `peer_unload` and `pending_expiry`.
