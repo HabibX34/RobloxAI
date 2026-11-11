@@ -1,5 +1,13 @@
 # Step 18 connection-only evidence v0.17
 
+## Windows v0.17 full regression passed — 11 November 2026
+
+The developer reports the full Windows project suite completed with **4,547 passed, 20 skipped and 149 passing subtests in 180.29 seconds**. This follows the targeted v0.17 result of 12 tests and 3 subtests passing. The totals add the expected 12 tests and 3 subtests to the accepted v0.16 Windows baseline.
+
+The five native connection scenarios already have eligible host/operator evidence, including the controlled pending-expiry run and the supplied `Reply arrived after expiry.` widget screenshot. The aggregate has no missing scenarios and is `ready_for_manual_gate_review`. Windows v0.17 regression validation and connection evidence collection are now complete.
+
+The existing report still has `native_gate_accepted: false`. Overall Step 18 acceptance remains pending. The next development scope is a bounded command/result transport foundation with explicit target/source binding, policy and approval integration, durable uncertainty handling and mutation-time failure decisions. Its implementation and native acceptance require their own validation.
+
 ## All five native connection scenarios covered — 11 November 2026
 
 The developer saved the `pending_expiry` Studio operator record for experiment `fe0b3b39-4696-4ed6-b921-7d5dfaa8e670` on Studio `0.747.0.7471481`. It binds to host receipt digest `822afc65a5dc0f708ea87a42f53ac92d075f026ec6ab747da226f520b08bb886`, matching the earlier host capture and delay diagnostic. The record declares an observed pending request and no late-reply revival. The supplied screenshot shows the widget message `Reply arrived after expiry.`.
