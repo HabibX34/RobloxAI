@@ -32,7 +32,13 @@ def serve(args):
     # New experiment directories only. Never reuse, delete or resolve history.
     if next(journals.iterdir(),None) is not None:
         raise ConnectionEvidenceError('new_empty_journal_directory_required')
-    session=ConnectionEvidenceSession(journals,args.scenario)
+    delay_pending_reply=getattr(args,'delay_pending_reply',False)
+    if delay_pending_reply:
+        from app.services.v2_pending_expiry import PendingExpirySession
+        session=PendingExpirySession(journals,args.scenario,
+                                    notify=lambda message: print(message,flush=True))
+    else:
+        session=ConnectionEvidenceSession(journals,args.scenario)
     with session:
         interrupted=False
         try:
@@ -63,6 +69,12 @@ def serve(args):
         write_new(evidence/(session.id+'.host.json'),receipt)
         print('CLOSED. Source-free host receipt (operator review is separate):',flush=True)
         emit(receipt)
+        if delay_pending_reply:
+            print('Listeners closed. Waiting for the held reply to finish. Observe the Studio widget.',flush=True)
+            diagnostic=session.complete_delay(receipt)
+            write_new(evidence/(session.id+'.pending.json'),diagnostic)
+            print('PENDING EXPIRY DIAGNOSTIC. Socket result requires separate Studio observations.',flush=True)
+            emit(diagnostic)
     return 0
 
 
@@ -101,7 +113,11 @@ def main(argv=None):
     parser.add_argument('--journal-dir',type=Path)
     parser.add_argument('--evidence-dir',type=Path)
     parser.add_argument('--scenario',choices=SCENARIOS)
+    parser.add_argument('--delay-pending-reply',action='store_true',
+                        help='hold the second authenticated IDLE reply across expiry in the pending_expiry lab')
     args=parser.parse_args(argv)
+    if args.delay_pending_reply and (not args.serve or args.scenario!='pending_expiry'):
+        parser.error('--delay-pending-reply requires --serve --scenario pending_expiry')
     if args.serve:
         if not all((args.journal_dir,args.evidence_dir,args.scenario)):
             parser.error('--serve requires --journal-dir, --evidence-dir and --scenario')
