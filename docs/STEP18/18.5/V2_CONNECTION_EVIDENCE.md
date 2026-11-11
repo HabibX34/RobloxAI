@@ -1,4 +1,129 @@
-# Step 18 connection-only evidence v0.16
+# Step 18 connection-only evidence v0.17
+
+## Four native scenarios confirmed; pending expiry harness prepared — 11 November 2026
+
+The developer's refreshed report confirms `idle_timeout`, `v2_disconnect`, `read_disconnect` and `peer_unload` as eligible for manual review. `pending_expiry` is the sole missing scenario. The successful unload experiment is `3bd8223a-619e-43b2-a860-25c63a841293`, IDLE sequence 25, on Studio `0.747.0.7471481`. Earlier incomplete attempts remain in the evidence directory.
+
+Prepared `RobloxAI_Step18_Pending_Expiry_v0.17.zip` with three new files and one replacement. SHA-256 `003707309c64c6866f8b525cb4922846643fc53e80a2dae603318752a84dc07d`.
+
+- New `server/app/services/v2_pending_expiry.py` wraps a single server instance's response handler after its normal authentication and frame checks. The first IDLE reply takes its normal path. The second is held for 20.25 seconds from interception so it crosses both the host timer and the reviewed peer's local window.
+- Replaced `server/try_v2_connection_evidence.py` adds the explicit `--delay-pending-reply` option, restricted to serving `pending_expiry`. The existing timer closes the host and finalizes its receipt, audit and restart refusal while the response is held. The process remains alive briefly to complete that accepted socket, then saves a separate `.pending.json` diagnostic bound to the host receipt.
+- Two new test modules cover the actual HTTP lifecycle and CLI entry point, cancellation, socket reset, authentication, redaction and instance isolation. Twelve new test cases were added.
+
+Local validation passed with 40 warning-strict unittest tests and a focused pytest run of 93 tests plus 37 subtests. A separate synthetic run used the full 20-second window, closed at 20,019 ms and completed the delayed socket write after the 20,250 ms hold. Package compatibility, conflict refusal and patch reconstruction passed.
+
+The ten reviewed connection source pins and previous host/operator receipt schemas retain their existing values. The additional diagnostic records the helper and CLI source digests. A completed socket write needs separate Studio observations of the late reply and continued disconnection. The aggregate consumes the existing host and operator records, while the delay diagnostic assists the operator review.
+
+Windows validation and native `pending_expiry` testing are pending. Run the package's installation checker and targeted tests, then serve a fresh private journal with `--scenario pending_expiry --delay-pending-reply`. Observe IDLE sequence 1, the held sequence 2, host expiry and the widget's `Reply arrived after expiry.` result. Record uncertain outcomes as inconclusive. Overall Step 18 acceptance remains pending.
+
+An earlier receipt lookup used `174d8eef-abd4-44bf-82d9-7f982fbc6e9c` instead of the report's `174d8eef-abd4-44cf-82d9-7f982fbc6e9c`. This explains the failed lookup for that first unload receipt. The successful second receipt supplies the accepted unload case.
+
+The native report confirms four eligible scenarios. This package adds a repeatable
+fault for the remaining `pending_expiry` case. It contains three new files and
+one replacement, `server/try_v2_connection_evidence.py`.
+
+## Install and test
+
+Expand the ZIP outside the repository. Set `$package` to its extracted folder.
+
+```powershell
+$repo = 'C:\Users\Admin\Documents\RobloxAI'
+$package = Read-Host 'Full path of the extracted RobloxAI_Step18_Pending_Expiry_v0.17 folder'
+rpy "$package\check_pending_expiry_package.py" --repo-root "$repo"
+if ($LASTEXITCODE -ne 0) { throw 'Package compatibility check failed.' }
+$manifest = Get-Content -LiteralPath (Join-Path $package 'PACKAGE_MANIFEST.json') -Raw | ConvertFrom-Json
+foreach ($entry in $manifest.files) {
+    Copy-Item -LiteralPath (Join-Path $package $entry.path) -Destination (Join-Path $repo $entry.path) -Force -ErrorAction Stop
+}
+Set-Location (Join-Path $repo 'server')
+rpy -W error::ResourceWarning -m unittest -q tests.test_v2_pending_expiry tests.test_v2_pending_expiry_cli tests.test_v2_connection_evidence tests.test_v2_connection_evidence_http tests.test_v2_connection_evidence_cli
+rpy -m pytest -q tests/test_v2_pending_expiry.py tests/test_v2_pending_expiry_cli.py tests/test_v2_connection_evidence.py tests/test_v2_connection_evidence_http.py tests/test_v2_connection_evidence_cli.py tests/test_v2_connection_lab.py tests/test_v2_connection_peer_source.py
+```
+
+The checker accepts the exact v0.16 files or an identical installed v0.17
+payload. Review conflicts before copying. All ten existing connection source
+pins and the existing plugin files retain their previous digests. The new
+session uses a handler subclass on that one server instance, after the normal
+authentication and protocol checks have produced an IDLE reply.
+
+## Run the native case
+
+Reload the installed verified V2 lab peer to its READY state. Keep the read
+Bridge ready to pair. The host's 20-second window starts at ARM, so prepare
+both widgets before arming and keep credentials local.
+
+From the `server` directory run the following block.
+
+```powershell
+$gateRoot = Join-Path $env:LOCALAPPDATA 'RobloxAI\ConnectionGate-Native'
+$gateEvidence = Join-Path $gateRoot 'evidence'
+$pendingJournal = Join-Path $gateRoot ('pending-expiry-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $gateEvidence | Out-Null
+New-Item -ItemType Directory -Path $pendingJournal -ErrorAction Stop | Out-Null
+rpy .\try_v2_connection_evidence.py --serve --journal-dir "$pendingJournal" --evidence-dir "$gateEvidence" --scenario pending_expiry --delay-pending-reply
+```
+
+1. Pair the read Bridge with the private read token and enter the ARM phrase.
+2. Enter the fresh private V2 token and host challenge in the verified widget,
+   then click Pair. Observe PAIRED followed by IDLE sequence 1.
+3. The console prints `PENDING: authenticated IDLE sequence 2 held.` The
+   native poll/probe is waiting for the reply. Leave both peers paired.
+4. The host expires on its original timer, closes its listeners, audits the
+   closed journals and exercises the existing restart refusal. It saves the
+   ordinary `.host.json` receipt while the response remains held.
+5. The second IDLE reply is held for 20.25 seconds from interception. That
+   interval also crosses the peer's own 20-second clock, which began at its
+   Pair click. The process remains alive briefly after host closure to let the
+   held request finish. Observe the widget through completion. The reviewed
+   peer should display `Reply arrived after expiry.` and stay disconnected.
+6. The console saves a separate `.pending.json` diagnostic with the same
+   experiment ID. This records the helper and CLI source hashes, its binding
+   to the host receipt, delay trigger, hold interval and socket outcome.
+
+`held_across_host_expiry: true` means the reply was held across the host timer.
+`socket_result: write_completed` records completion of the local socket write.
+Native receipt and UI rejection require operator observation. If the socket
+closed, the delay never triggered, or the UI result was uncertain, preserve the
+case and record the applicable inconclusive observations. An ordinary timeout
+alone does not establish the pending-request case.
+
+## Review and report
+
+Use the ID from this run to bind the review to its actual receipt.
+
+```powershell
+$pendingId = Read-Host 'Experiment ID from the NEW pending_expiry run'
+$pendingReceipt = Join-Path $gateEvidence ($pendingId + '.host.json')
+$pendingDiagnostic = Join-Path $gateEvidence ($pendingId + '.pending.json')
+Get-Content -LiteralPath $pendingDiagnostic -Raw
+rpy .\try_v2_connection_evidence.py --audit "$pendingJournal"
+rpy .\try_v2_connection_evidence.py --review "$pendingReceipt" --evidence-dir "$gateEvidence"
+rpy .\try_v2_connection_evidence.py --report "$gateEvidence"
+```
+
+Choose each numbered observation from what you actually saw. The diagnostic
+assists the review and is not consumed as a native declaration by the coverage
+report. The host receipt and separate operator record keep the existing v1
+schemas, so the four earlier eligible cases remain reviewable together.
+
+With a qualifying fifth case, expect `missing_scenarios: []`,
+`coverage_complete_for_manual_review: true`, and
+`status: ready_for_manual_gate_review`. Native acceptance remains a separate
+manual gate decision. Windows and real Studio validation of v0.17 are pending.
+
+## Local verification
+
+- Warning-strict unittest regression completed with 40 tests passing.
+- Focused pytest regression completed with 93 tests and 37 subtests passing.
+- A separate synthetic HTTP run used the full 20-second production window.
+  The host closed after 20,019 ms, sequence 2 stayed pending across expiry,
+  and the socket write completed after the 20,250 ms delay.
+- Cancellation drops the held reply. Invalid authentication cannot trigger the
+  delay. A reset client socket is reported separately from a completed write.
+- The full project suite and native Studio behavior require developer testing.
+
+
+## Earlier v0.16 validation history
 
 ## Native peer unload operator review saved — 11 November 2026
 
