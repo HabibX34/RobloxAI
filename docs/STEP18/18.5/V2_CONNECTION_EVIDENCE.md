@@ -1,5 +1,15 @@
 # Step 18 connection-only evidence v0.17
 
+## Native pending expiry host capture passed — 11 November 2026
+
+The developer ran v0.17 on Windows and reported `12 passed, 3 subtests passed in 5.88s`, with GitHub up to date. The diagnostic's helper and CLI source digests match the delivered v0.17 package.
+
+Experiment `fe0b3b39-4696-4ed6-b921-7d5dfaa8e670` paired both channels and held authenticated IDLE sequence 2. The host expired after 20,020 ms with the read Bridge still paired, finalized one unresolved `unknown` correlation row and refused same-directory restart before a listener. The separate diagnostic binds to host receipt digest `822afc65a5dc0f708ea87a42f53ac92d075f026ec6ab747da226f520b08bb886`, records a 20,250 ms hold across host expiry and reports `socket_result: write_completed`.
+
+This satisfies the pending-expiry host and delay checks. The widget outcome has not yet been supplied. The remaining review must record the actual native pending request, the late reply's effect on the widget and continued disconnection. A completed socket write alone cannot establish the native UI outcome. Save the separate operator record for this exact experiment, then refresh the aggregate report. Four scenarios are currently confirmed eligible. A qualifying operator record can complete the five-scenario coverage for manual gate review.
+
+The full project suite has not been reported for v0.17. Overall native gate acceptance remains pending.
+
 ## Four native scenarios confirmed; pending expiry harness prepared — 11 November 2026
 
 The developer's refreshed report confirms `idle_timeout`, `v2_disconnect`, `read_disconnect` and `peer_unload` as eligible for manual review. `pending_expiry` is the sole missing scenario. The successful unload experiment is `3bd8223a-619e-43b2-a860-25c63a841293`, IDLE sequence 25, on Studio `0.747.0.7471481`. Earlier incomplete attempts remain in the evidence directory.
