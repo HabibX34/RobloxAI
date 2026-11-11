@@ -1,5 +1,25 @@
 # Step 18 connection-only evidence v0.17
 
+## All five native connection scenarios covered — 11 November 2026
+
+The developer saved the `pending_expiry` Studio operator record for experiment `fe0b3b39-4696-4ed6-b921-7d5dfaa8e670` on Studio `0.747.0.7471481`. It binds to host receipt digest `822afc65a5dc0f708ea87a42f53ac92d075f026ec6ab747da226f520b08bb886`, matching the earlier host capture and delay diagnostic. The record declares an observed pending request and no late-reply revival. The supplied screenshot shows the widget message `Reply arrived after expiry.`.
+
+The refreshed aggregate confirms all five required scenarios eligible, `missing_scenarios: []`, `disabled_peer_observation_present: true`, `coverage_complete_for_manual_review: true` and `status: ready_for_manual_gate_review`.
+
+| Scenario | Eligible experiment | Host IDLE sequence |
+| --- | --- | --- |
+| `idle_timeout` | `50aecada-2b90-4464-a495-ff2d44f55c04` | 13 |
+| `v2_disconnect` | `a3d08cd4-686d-4e8e-afaa-a7b5a2ffc1b1` | 4 |
+| `read_disconnect` | `7cb1c46e-ebf9-44bf-b2c0-88a05a8db3b1` | 5 |
+| `peer_unload` | `3bd8223a-619e-43b2-a860-25c63a841293` | 25 |
+| `pending_expiry` | `fe0b3b39-4696-4ed6-b921-7d5dfaa8e670` | 2 |
+
+Three earlier incomplete attempts remain in the report. Each required scenario has a separate eligible experiment, so those historical attempts do not prevent complete coverage.
+
+The pending-expiry chain now includes the authenticated held reply, expiry at 20,020 ms, the 20,250 ms delay diagnostic, closed-journal quarantine and restart refusal, the operator declaration, and the late-expiry widget screenshot. This completes the connection evidence collection milestone. The next gate is manual review of the actual retained evidence and its stated limits. Host receipt hashes establish consistency, while Studio peer identity and the no-revival interval remain operator observations.
+
+The aggregate continues to report `native_gate_accepted: false`, `independently_attested: false` and `atomic_crash_fence_proven: false`. Overall Step 18 acceptance remains pending. Subsequent command/result transport requires its own scope and review, with target/source binding, policy and approval integration, durable uncertainty handling and mutation-time failure decisions. The latest Windows v0.17 test result is 12 tests and 3 subtests passing. A v0.17 full project result has not yet been supplied.
+
 ## Native pending expiry host capture passed — 11 November 2026
 
 The developer ran v0.17 on Windows and reported `12 passed, 3 subtests passed in 5.88s`, with GitHub up to date. The diagnostic's helper and CLI source digests match the delivered v0.17 package.
