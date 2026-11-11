@@ -1,5 +1,21 @@
 # Step 18 connection-only evidence v0.17
 
+## Durable offer/result rehearsal v0.18 prepared — 11 November 2026
+
+Following the validated v0.17 connection evidence and Windows regression, the next bounded increment is prepared as `RobloxAI_Step18_Exchange_Rehearsal_v0.18.zip`. SHA-256 `124bb08710890c3ec230eb06171485785df357b49480b5dfd5b8a14f994693c8`. It contains seven new source/test files and zero replacements.
+
+The operational helpers are isolated under `server/lab_checks`. They exercise an actual loopback HTTP exchange with a synthetic peer and the fixed public proposal fixture. The existing design validator and binding algorithm are reused. The outer rehearsal protocol has separate routes, fresh context/transaction labels, one contiguous sequence counter, private header credentials, bounded input and four concurrent handlers.
+
+The new source-free journal commits offer intent before returning offer bytes and commits receipt/result observations before returning acknowledgements. Context and fingerprint mismatches, sequence replay/gaps, contradictory result digests, timeouts and lost replies terminate the exchange conservatively. Closing retains `unknown` and quarantine. Any prior event blocks a new exchange before a listener starts. The closed-journal audit preserves bytes and refuses active owners, sidecars, unsupported schemas and invalid histories.
+
+The package adds 38 tests, including real HTTP and CLI subprocess tests, commit failures, lost acknowledgements, concurrent requests, redaction and workers killed after offer/receipt/result commits. Linux validation passed with **4,603 passed, 2 skipped and 214 passing subtests in 156.90 seconds**. The focused compatibility subset passed **262 tests and 102 subtests**. Warning-strict unittest passed all **38 new tests**. Package compatibility, conflicting-target refusal and patch reconstruction passed.
+
+The application isolation and pure-offline import guards are retained and passing. All existing v0.17 source/test files and the ten native connection pins retain their accepted bytes. The rehearsal labels for `read_binding` and capability are synthetic. Binding them to current authenticated read evidence and trusted policy/approval records is the next integration step. Native offer delivery and editor callbacks require subsequent implementation and review. The five-scenario connection report remains ready for manual gate review, with overall Step 18 acceptance pending.
+
+Windows v0.18 validation is pending. The new default CLI is disabled. Its explicit self-test pairs its own synthetic peer on an OS-assigned loopback port and creates only the dedicated private rehearsal journal. It requires no Studio pairing or model. A normal run returns four audited events, `peer_reported_outcome: proposed_observed`, `state: unknown` and `quarantined: true`. Reusing the same journal must refuse.
+
+The installation and diagnostic commands are in [V2_EXCHANGE_REHEARSAL.md](V2_EXCHANGE_REHEARSAL.md).
+
 ## Windows v0.17 full regression passed — 11 November 2026
 
 The developer reports the full Windows project suite completed with **4,547 passed, 20 skipped and 149 passing subtests in 180.29 seconds**. This follows the targeted v0.17 result of 12 tests and 3 subtests passing. The totals add the expected 12 tests and 3 subtests to the accepted v0.16 Windows baseline.
