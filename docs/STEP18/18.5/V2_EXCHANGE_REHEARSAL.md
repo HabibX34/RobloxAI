@@ -1,5 +1,9 @@
 # Step 18 offer and result rehearsal v0.18
 
+## Windows pytest success reported for v0.18 — 12 November 2026
+
+The developer reports completion and all pytest checks passing for v0.18. Exact test totals and elapsed time were not supplied, so this checkpoint records the reported success without assigning counts. The separate rehearsal, closed-journal audit and same-journal restart-refusal outputs have not yet been captured in the conversation. Those source-free results are the remaining validation evidence for this increment. The rehearsal continues to use its synthetic peer and public fixture. Overall Step 18 acceptance remains pending.
+
 This increment implements durable exchange semantics beneath the future native
 command transport. It uses actual HTTP with a synthetic peer and the public
 fixture already defined by the existing design reference. Windows v0.17 and
@@ -142,6 +146,6 @@ callbacks and independent readback require subsequent implementation and review.
 
 ## Local validation
 
-Linux verification completed with 4,603 passed, 2 skipped and 214 passing subtests in 156.90 seconds. The focused compatibility run completed with 262 tests and 102 subtests passing. Warning-strict unittest passed all 38 new tests. Commit faults, lost acknowledgements, concurrent requests, malformed input, killed workers and restart quarantine are covered. Package compatibility, patch reconstruction and conflicting-target refusal passed. Windows v0.18 validation is pending.
+Linux verification completed with 4,603 passed, 2 skipped and 214 passing subtests in 156.90 seconds. The focused compatibility run completed with 262 tests and 102 subtests passing. Warning-strict unittest passed all 38 new tests. Commit faults, lost acknowledgements, concurrent requests, malformed input, killed workers and restart quarantine are covered. Package compatibility, patch reconstruction and conflicting-target refusal passed. Windows pytest success is reported above. Rehearsal, audit and restart-refusal evidence remains to be captured.
 
 Package SHA-256 `124bb08710890c3ec230eb06171485785df357b49480b5dfd5b8a14f994693c8`.
