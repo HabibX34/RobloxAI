@@ -8,6 +8,8 @@ This batch verifies v0.18 source parity with the developer's new upstream sync, 
 dependencies and setup/chat/test commands, fixes the active profile's missing
 output-token limit and Windows Lua checkout bytes, and adds regression CI.
 Local Windows regression passed **4,601 tests and 214 subtests**, with 20 skips.
+The [four-environment CI matrix](evidence/2026-11-15/github-ci-success.json)
+also passed: Windows 4,621 tests and Ubuntu 4,619 tests per Python version.
 The supplied [historical audit reports](reference_reports/README.md) are
 retained unchanged. Steps 18â€“20 remain in progress; native connection evidence
 is ready for manual review and general write acceptance remains open.

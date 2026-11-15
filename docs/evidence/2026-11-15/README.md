@@ -19,10 +19,13 @@ no model or Studio connection.
 | [github-ci-http-followup.json](github-ci-http-followup.json) | Runtime fixes passed three jobs; the incomplete-request test needed a Windows reset expectation |
 | [github-ci-v2-header-followup.json](github-ci-v2-header-followup.json) | Windows 3.11 passed; the older V2 malformed-header helper needed complete-request writes |
 | [github-ci-marker-followup.json](github-ci-marker-followup.json) | Three jobs passed; Windows 3.11 exposed incomplete synthetic readiness publication |
+| [github-ci-success.json](github-ci-success.json) | All four full-suite jobs passed on the final implementation revision |
 | [windows-full-suite-before-marker.txt](windows-full-suite-before-marker.txt) | Passing runtime suite before atomic readiness publication |
-| [windows-full-suite.txt](windows-full-suite.txt) | Full regression after HTTP rejection and deterministic test fixes |
+| [windows-full-suite.txt](windows-full-suite.txt) | Full local regression after HTTP, deterministic test and atomic readiness fixes |
 
 Final result: **4,601 passed, 20 skipped, 214 subtests passed in 197.64s**.
+Hosted Windows Python 3.11/3.14 each passed 4,621 tests; Ubuntu Python 3.11/3.14
+each passed 4,619 with 2 skips. All four jobs passed 214 subtests.
 
 Commands run from `server` using `.venv/Scripts/python.exe`:
 

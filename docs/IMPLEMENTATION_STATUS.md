@@ -51,6 +51,12 @@ after LF correction: **68 passed, 4 skipped**. Final full Windows regression:
 [development log](DEVELOPMENT_LOG.md) and
 [retained output](evidence/2026-11-15/windows-full-suite.txt).
 
+Hosted CI passed all four full-suite jobs on implementation commit
+`1858538b091e25abe466de91fa1cf3fa68c12963`: Windows Python 3.11/3.14 each
+passed **4,621 tests**, and Ubuntu Python 3.11/3.14 each passed **4,619 tests
+with 2 skips**. Every job passed 214 subtests.
+[Successful CI record](evidence/2026-11-15/github-ci-success.json)
+
 The real chat startup/context/exit smoke also passed with a new private SQLite
 database, one conversation and zero messages; the tracked historical database
 was unchanged. [Smoke report](evidence/2026-11-15/chat-smoke.json)
