@@ -1,5 +1,9 @@
 # Step 18 connection-only evidence v0.17
 
+## Windows pytest success reported for v0.18 — 12 November 2026
+
+The developer reports completion and all pytest checks passing for v0.18. Exact test totals and elapsed time were not supplied, so this checkpoint records the reported success without assigning counts. The separate rehearsal, closed-journal audit and same-journal restart-refusal outputs have not yet been captured in the conversation. Those source-free results are the remaining validation evidence for this increment. The rehearsal continues to use its synthetic peer and public fixture. Overall Step 18 acceptance remains pending.
+
 ## Durable offer/result rehearsal v0.18 prepared — 11 November 2026
 
 Following the validated v0.17 connection evidence and Windows regression, the next bounded increment is prepared as `RobloxAI_Step18_Exchange_Rehearsal_v0.18.zip`. SHA-256 `124bb08710890c3ec230eb06171485785df357b49480b5dfd5b8a14f994693c8`. It contains seven new source/test files and zero replacements.
