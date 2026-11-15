@@ -6,6 +6,7 @@
 #          durable journal must prevent new transaction after lock release.
 # ============================================================================
 from pathlib import Path
+from uuid import uuid4
 import pytest
 
 from app.services.scoped_crash_drill import (
@@ -82,3 +83,38 @@ def test_no_real_studio_transport_imported_or_connected():
     assert 'LocalStudioBridgeServer' not in src
     assert 'queue_reviewed_from_local_cli' not in src
     assert 'script_source' not in src
+
+
+def test_ready_marker_is_invisible_until_complete_write_is_synced(tmp_path, monkeypatch):
+    from app.services import scoped_crash_drill as drill
+    ready = tmp_path / 'READY_SYNTHETIC_ONLY'
+    staged = tmp_path / 'READY_SYNTHETIC_ONLY.pending'
+    identity = str(uuid4())
+    expected = (identity + '\nprepared\n').encode('ascii')
+    synced = []
+    fsync, publish = drill.os.fsync, drill.os.replace
+    def sync(descriptor):
+        assert not ready.exists()
+        assert staged.read_bytes() == expected
+        fsync(descriptor)
+        synced.append(True)
+    def rename(source, destination):
+        assert synced == [True]
+        assert not ready.exists()
+        assert Path(source).read_bytes() == expected
+        publish(source, destination)
+    monkeypatch.setattr(drill.os, 'fsync', sync)
+    monkeypatch.setattr(drill.os, 'replace', rename)
+    drill._publish_ready_marker(tmp_path, identity, 'prepared')
+    assert ready.read_bytes() == expected
+    assert not staged.exists()
+
+
+def test_existing_staged_marker_is_retained_and_never_published(tmp_path):
+    from app.services import scoped_crash_drill as drill
+    staged = tmp_path / 'READY_SYNTHETIC_ONLY.pending'
+    staged.write_bytes(b'incomplete retained evidence')
+    with pytest.raises(FileExistsError):
+        drill._publish_ready_marker(tmp_path, str(uuid4()), 'prepared')
+    assert staged.read_bytes() == b'incomplete retained evidence'
+    assert not (tmp_path / 'READY_SYNTHETIC_ONLY').exists()

@@ -141,3 +141,22 @@ The helper now sends each complete fixture in one write and retains exact
 The V2 runtime and all ten connection pins are unchanged. Focused V2 HTTP,
 session, binding and evidence checks: **116 passed, 1 skipped, 25 subtests**
 (6.39s). [Retained matrix](evidence/2026-11-15/github-ci-v2-header-followup.json)
+
+The [next matrix](https://github.com/HabibX34/RobloxAI/actions/runs/43739365582)
+passed both Ubuntu jobs and Windows 3.14. Windows 3.11 exposed a genuine
+synthetic crash-drill readiness race: the parent polled the ready filename,
+which became visible before the worker finished writing/flushing its marker.
+Killing at that instant preserved the journal but left an incomplete marker.
+Readiness now uses an exclusive staging file, complete write, flush/fsync and
+atomic same-directory publication. Partial staging is retained rather than
+published or cleared. Journal state, lifetime lock, forced child termination
+and reentry-quarantine checks are unchanged. Two new tests guard publication
+order and retained staging conflicts. Focused real process-kill/OS-lock/audit/
+recovery checks: **167 passed, 2 skipped** (7.98s).
+[Retained matrix](evidence/2026-11-15/github-ci-marker-followup.json)
+
+**Full local regression after atomic readiness:** 4,601 passed, 20 skipped,
+214 subtests passed in 197.64s. This includes the completed V2 HTTP helper
+correction and all new crash-marker tests. The current evidence file replaces
+no historical result; the earlier passing runtime suite remains under
+`windows-full-suite-before-marker.txt`.

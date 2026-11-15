@@ -1,15 +1,15 @@
 # ROBLOXAI documentation
 
-## Current development — 15 November 2026
+## Current development â€” 15 November 2026
 
 Start with [implementation status](IMPLEMENTATION_STATUS.md), the dated
 [development log](DEVELOPMENT_LOG.md) and [validation evidence](evidence/2026-11-15/README.md).
 This batch verifies v0.18 source parity with the developer's new upstream sync, adds pinned
 dependencies and setup/chat/test commands, fixes the active profile's missing
 output-token limit and Windows Lua checkout bytes, and adds regression CI.
-Local Windows regression passed **4,599 tests and 214 subtests**, with 20 skips.
+Local Windows regression passed **4,601 tests and 214 subtests**, with 20 skips.
 The supplied [historical audit reports](reference_reports/README.md) are
-retained unchanged. Steps 18–20 remain in progress; native connection evidence
+retained unchanged. Steps 18â€“20 remain in progress; native connection evidence
 is ready for manual review and general write acceptance remains open.
 
 The archive below is a historical snapshot. Current issues and the status/log
@@ -27,7 +27,7 @@ Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotte
 
 ## Workflow guides
 
-- [Full Steps 18–20 completion plan, delivery batches and acceptance gates](STEPS18_20_COMPLETION_PLAN.md)
+- [Full Steps 18â€“20 completion plan, delivery batches and acceptance gates](STEPS18_20_COMPLETION_PLAN.md)
 - [Step 18.5 protocol and validation history](STEP18/18.5/README.md)
 - [Step 19 read-only inspection and durable restart](STEP19/STEP19_INSPECTION_RUN.md)
 - [Step 20 model-planned resume and Windows validation](STEP20/STEP20_MODEL_PLANNED_RESUME.md)
@@ -38,18 +38,18 @@ Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotte
 | --- | --- | --- | --- |--------------------------------------------------------------------------------------------------------------------------------------------| ---: |
 | Roadmap | [#3](https://github.com/HabibX34/RobloxAI/issues/3) | Open | Roadmap | [RobloxAI implementation steps and autonomy policy](open_issues/Roadmap_issue-003.md)                                                      | 0 |
 | 1 | [#4](https://github.com/HabibX34/RobloxAI/issues/4) | Closed | Completed | [Context Manager v0.1](closed_issues/Step_01_issue-004_context-manager-v0-1.md)                                                            | 0 |
-| 2 | [#5](https://github.com/HabibX34/RobloxAI/issues/5) | Closed | Completed | [ChatService ↔ Context Manager integration](closed_issues/Step_02_issue-005_chatservice-context-manager-integration.md)                    | 0 |
+| 2 | [#5](https://github.com/HabibX34/RobloxAI/issues/5) | Closed | Completed | [ChatService â†” Context Manager integration](closed_issues/Step_02_issue-005_chatservice-context-manager-integration.md)                    | 0 |
 | 3 | [#6](https://github.com/HabibX34/RobloxAI/issues/6) | Closed | Completed | [Activate Context Manager in the CLI](closed_issues/Step_03_issue-006_activate-context-manager-in-the-cli.md)                              | 0 |
-| 4 | [#7](https://github.com/HabibX34/RobloxAI/issues/7) | Closed | Completed | [Planner v0.1 — validated JSON proposals](closed_issues/Step_04_issue-007_planner-v0-1-validated-json-proposals.md)                        | 0 |
-| 5 | [#8](https://github.com/HabibX34/RobloxAI/issues/8) | Closed | Completed | [Planner v0.2 — project-aware /plan CLI](closed_issues/Step_05_issue-008_planner-v0-2-project-aware-plan-cli.md)                           | 0 |
-| 6 | [#9](https://github.com/HabibX34/RobloxAI/issues/9) | Closed | Completed | [Orchestrator v0.1 — proposals and read-only reviews](closed_issues/Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md) | 0 |
-| 7 | [#10](https://github.com/HabibX34/RobloxAI/issues/10) | Closed | Completed | [Approval System v0.1 — explicit plan review](closed_issues/Step_07_issue-010_approval-system-v0-1-explicit-plan-review.md)                | 0 |
-| 8 | [#11](https://github.com/HabibX34/RobloxAI/issues/11) | Closed | Completed | [Orchestrator v0.2 — review lifecycle integration](closed_issues/Step_08_issue-011_orchestrator-v0-2-review-lifecycle-integration.md)      | 0 |
-| 9 | [#12](https://github.com/HabibX34/RobloxAI/issues/12) | Closed | Completed | [Trusted Action System v0.1 — validated drafts](closed_issues/Step_09_issue-012_trusted-action-system-v0-1-validated-drafts.md)            | 0 |
+| 4 | [#7](https://github.com/HabibX34/RobloxAI/issues/7) | Closed | Completed | [Planner v0.1 â€” validated JSON proposals](closed_issues/Step_04_issue-007_planner-v0-1-validated-json-proposals.md)                        | 0 |
+| 5 | [#8](https://github.com/HabibX34/RobloxAI/issues/8) | Closed | Completed | [Planner v0.2 â€” project-aware /plan CLI](closed_issues/Step_05_issue-008_planner-v0-2-project-aware-plan-cli.md)                           | 0 |
+| 6 | [#9](https://github.com/HabibX34/RobloxAI/issues/9) | Closed | Completed | [Orchestrator v0.1 â€” proposals and read-only reviews](closed_issues/Step_06_issue-009_orchestrator-v0-1-proposals-and-read-only-reviews.md) | 0 |
+| 7 | [#10](https://github.com/HabibX34/RobloxAI/issues/10) | Closed | Completed | [Approval System v0.1 â€” explicit plan review](closed_issues/Step_07_issue-010_approval-system-v0-1-explicit-plan-review.md)                | 0 |
+| 8 | [#11](https://github.com/HabibX34/RobloxAI/issues/11) | Closed | Completed | [Orchestrator v0.2 â€” review lifecycle integration](closed_issues/Step_08_issue-011_orchestrator-v0-2-review-lifecycle-integration.md)      | 0 |
+| 9 | [#12](https://github.com/HabibX34/RobloxAI/issues/12) | Closed | Completed | [Trusted Action System v0.1 â€” validated drafts](closed_issues/Step_09_issue-012_trusted-action-system-v0-1-validated-drafts.md)            | 0 |
 | 10 | [#13](https://github.com/HabibX34/RobloxAI/issues/13) | Closed | Completed | [Action-Level Authorization v0.1](closed_issues/Step_10_issue-013_action-level-authorization-v0-1.md)                                      | 0 |
 | 11 | [#14](https://github.com/HabibX34/RobloxAI/issues/14) | Closed | Completed | [Trusted Studio tool interface and versioned contracts](closed_issues/Step_11_issue-014_trusted-studio-tool-interface-and-versioned-contracts.md) | 0 |
 | 12 | [#15](https://github.com/HabibX34/RobloxAI/issues/15) | Closed | Completed | [Autonomy and risk policy from settings.toml](closed_issues/Step_12_issue-015_autonomy-and-risk-policy-from-settings-toml.md)              | 0 |
-| 13 | [#16](https://github.com/HabibX34/RobloxAI/issues/16) | Closed | Completed | [Roblox Studio plugin ↔ local server bridge](closed_issues/Step_13_issue-016_roblox-studio-plugin-local-server-bridge.md)                  | 0 |
+| 13 | [#16](https://github.com/HabibX34/RobloxAI/issues/16) | Closed | Completed | [Roblox Studio plugin â†” local server bridge](closed_issues/Step_13_issue-016_roblox-studio-plugin-local-server-bridge.md)                  | 0 |
 | 14 | [#17](https://github.com/HabibX34/RobloxAI/issues/17) | Closed | Completed | [Live read-only hierarchy and script inspection](closed_issues/Step_14_issue-017_live-read-only-hierarchy-and-script-inspection.md)        | 0 |
 | 15 | [#18](https://github.com/HabibX34/RobloxAI/issues/18) | Closed | Completed | [Read-only executor and step prerequisite verification](closed_issues/Step_15_issue-018_read-only-executor-and-step-prerequisite-verification.md) | 0 |
 | 16 | [#19](https://github.com/HabibX34/RobloxAI/issues/19) | Closed | Completed | [Grounded model-to-action drafting and iterative inspection](closed_issues/Step_16_issue-019_grounded-model-to-action-drafting-and-iterative-inspection.md) | 0 |
@@ -76,12 +76,12 @@ Issue #3 is the master roadmap. Step 21 maps to #2 and Step 22 maps to #1. Dotte
 
 - Step 20 v0.10 durable operator stop is accepted on Windows: 4,344 full-suite passes, 20 skips and 23 passing subtests; native stop after S1, cancelled history readback, preserved S1-only evidence and restart refusal all verified. This does not claim instant transport abortion. Broader decision and write recovery remain open. [Native acceptance](STEP20/DURABLE_JOB_STOP.md#native-durable-stop-and-restart-refusal-accepted)
 
-- Steps 19–20 v0.11 shared runtime is accepted in its bounded scope: opt-in cumulative reservations, owned lifecycle history and a job deadline including downtime. Linux verification passed 4,400 tests with 2 skips and 39 passing subtests. Windows regression is now accepted: 4,382 passed, 20 skipped and 39 passing subtests in 124.80s; native paired Studio recovery/readback is now accepted with current-run actions 2, cumulative actions 3, zero model calls and all five comparisons True. [Accepted evidence](STEP20/SHARED_JOB_RUNTIME.md#native-shared-runtime-recovery-and-readback-accepted)
+- Steps 19â€“20 v0.11 shared runtime is accepted in its bounded scope: opt-in cumulative reservations, owned lifecycle history and a job deadline including downtime. Linux verification passed 4,400 tests with 2 skips and 39 passing subtests. Windows regression is now accepted: 4,382 passed, 20 skipped and 39 passing subtests in 124.80s; native paired Studio recovery/readback is now accepted with current-run actions 2, cumulative actions 3, zero model calls and all five comparisons True. [Accepted evidence](STEP20/SHARED_JOB_RUNTIME.md#native-shared-runtime-recovery-and-readback-accepted)
 
-- Steps 19–20 v0.12 dependency scheduler/durable step state is accepted in its bounded read-only scope: Windows regression 4,427 passed, 20 skipped and 53 passing subtests; native old S1 verified/S2 pending, fresh resumed S1/S2 verified, current actions 2/cumulative actions 3, zero model calls and all ten readback comparisons True. [Acceptance record](STEP20/DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted)
+- Steps 19â€“20 v0.12 dependency scheduler/durable step state is accepted in its bounded read-only scope: Windows regression 4,427 passed, 20 skipped and 53 passing subtests; native old S1 verified/S2 pending, fresh resumed S1/S2 verified, current actions 2/cumulative actions 3, zero model calls and all ten readback comparisons True. [Acceptance record](STEP20/DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted)
 
-- Steps 19–20 v0.13 operation-adapter/report-review milestone is accepted in its bounded read-only scope. It reuses ApprovalService, persists pending/decided provenance and reissues review after fresh reads. Linux regression passed 4,477 tests with 2 skips and 66 passing subtests; Windows regression is accepted: 4,459 passed, 20 skipped and 66 passing subtests (133.53s). Native interrupted-review/reissue/readback is accepted: fresh request lineage, all S1/S2/S3 verified, current actions 2/cumulative actions 4, zero model calls and twelve True comparisons. [Guide and commands](STEP20/OPERATION_REVIEW.md)
+- Steps 19â€“20 v0.13 operation-adapter/report-review milestone is accepted in its bounded read-only scope. It reuses ApprovalService, persists pending/decided provenance and reissues review after fresh reads. Linux regression passed 4,477 tests with 2 skips and 66 passing subtests; Windows regression is accepted: 4,459 passed, 20 skipped and 66 passing subtests (133.53s). Native interrupted-review/reissue/readback is accepted: fresh request lineage, all S1/S2/S3 verified, current actions 2/cumulative actions 4, zero model calls and twelve True comparisons. [Guide and commands](STEP20/OPERATION_REVIEW.md)
 
-- Steps 19–20 v0.14 interruptible read/model wait candidate is delivered as 11 files. Frozen Bridge pins are preserved; cancellation withdraws read tickets and stops the local model worker without claiming remote quiescence. Linux regression: 4,499 passed, 2 skipped, 84 passing subtests. Local Windows regression is accepted: 4,481 passed, 20 skipped, 84 passing subtests (149.17s). Native compatibility is accepted: S1/S2 complete, current/cumulative actions 2, zero model calls and four True comparisons. GitHub source sync is verified at `f0308a39933bf1451a4aad3f5bb95718a93060e3`. [Implementation and commands](STEP20/INTERRUPTIBLE_TRANSPORTS.md)
+- Steps 19â€“20 v0.14 interruptible read/model wait candidate is delivered as 11 files. Frozen Bridge pins are preserved; cancellation withdraws read tickets and stops the local model worker without claiming remote quiescence. Linux regression: 4,499 passed, 2 skipped, 84 passing subtests. Local Windows regression is accepted: 4,481 passed, 20 skipped, 84 passing subtests (149.17s). Native compatibility is accepted: S1/S2 complete, current/cumulative actions 2, zero model calls and four True comparisons. GitHub source sync is verified at `f0308a39933bf1451a4aad3f5bb95718a93060e3`. [Implementation and commands](STEP20/INTERRUPTIBLE_TRANSPORTS.md)
 
-- Steps 19–20 v0.15 review-dependent inspection/recovery candidate is delivered as 11 files. A fresh report review gates a further scoped read; pending/approved decisions and S4 crash boundaries require fresh evidence/review on recovery. Linux regression: 4,525 passed, 2 skipped, 112 passing subtests. Local Windows regression is accepted: 4,507 passed, 20 skipped and 112 passing subtests (162.27s). Native approved-review recovery is accepted: fresh review before S4, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. v0.15 source sync remains pending. [Implementation and commands](STEP20/MIDRUN_REVIEW.md)
+- Steps 19â€“20 v0.15 review-dependent inspection/recovery candidate is delivered as 11 files. A fresh report review gates a further scoped read; pending/approved decisions and S4 crash boundaries require fresh evidence/review on recovery. Linux regression: 4,525 passed, 2 skipped, 112 passing subtests. Local Windows regression is accepted: 4,507 passed, 20 skipped and 112 passing subtests (162.27s). Native approved-review recovery is accepted: fresh review before S4, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. v0.15 source sync remains pending. [Implementation and commands](STEP20/MIDRUN_REVIEW.md)

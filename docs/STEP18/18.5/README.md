@@ -1,18 +1,18 @@
-# RobloxAI — Step 18.5 engineering reference
+# RobloxAI â€” Step 18.5 engineering reference
 
 **Status reconciled:** 2026-11-15 (Asia/Riyadh); historical evidence dates retained.
 **Repository:** `HabibX34/RobloxAI`, `main`
 **Current integration baseline:** `8017afb25fe21bb51c8348f4100f40172cc435b1`, including all seven v0.18 files.
-**Current local Windows regression:** **4,599 passed / 20 skipped / 214 subtests**, 196.70s. Synthetic exchange, separate audit and restart refusal are captured in the [15 November evidence](../../evidence/2026-11-15/README.md). Earlier 4,246-pass connection-peer acceptance remains a historical milestone.
-**Next native gate:** all five connection scenarios are eligible for manual review, with `native_gate_accepted: false`. Trusted current read/policy/approval binding and a separately reviewed native command/editor transport remain open. See [current status](../../IMPLEMENTATION_STATUS.md), the [exchange guide](V2_EXCHANGE_REHEARSAL.md) and the [Steps 18–20 plan](../../STEPS18_20_COMPLETION_PLAN.md).
+**Current local Windows regression:** **4,601 passed / 20 skipped / 214 subtests**, 197.64s. Synthetic exchange, separate audit and restart refusal are captured in the [15 November evidence](../../evidence/2026-11-15/README.md). Earlier 4,246-pass connection-peer acceptance remains a historical milestone.
+**Next native gate:** all five connection scenarios are eligible for manual review, with `native_gate_accepted: false`. Trusted current read/policy/approval binding and a separately reviewed native command/editor transport remain open. See [current status](../../IMPLEMENTATION_STATUS.md), the [exchange guide](V2_EXCHANGE_REHEARSAL.md) and the [Steps 18â€“20 plan](../../STEPS18_20_COMPLETION_PLAN.md).
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 
 ## Read these references
 
-- [Progress and validation history](VALIDATION_HISTORY.md) — milestones H1 through I3, Windows observations, source fingerprints, evidence limitations.
-- [Architecture and security boundaries](SECURITY_AND_ARCHITECTURE.md) — channels, sessions, approvals, locks, watchdogs, recovery/quarantine and prohibitions.
-- [Next engineering stages and reproducibility](ROADMAP_AND_HANDOFF.md) — current gap, proposed sequence, acceptance gates, Windows commands, how to maintain this record.
+- [Progress and validation history](VALIDATION_HISTORY.md) â€” milestones H1 through I3, Windows observations, source fingerprints, evidence limitations.
+- [Architecture and security boundaries](SECURITY_AND_ARCHITECTURE.md) â€” channels, sessions, approvals, locks, watchdogs, recovery/quarantine and prohibitions.
+- [Next engineering stages and reproducibility](ROADMAP_AND_HANDOFF.md) â€” current gap, proposed sequence, acceptance gates, Windows commands, how to maintain this record.
 
 ## Current project state (precise)
 
@@ -49,22 +49,22 @@ Never collapse these levels into a single claim that the system is production-sa
 
 ## Important source map
 
-- `server/app/tools/studio_bridge.py` — read-only Bridge.
-- `server/app/tools/scoped_cas_transport.py` — legacy scoped lab v1 channel.
-- `server/app/services/studio_session_continuity.py` — plugin-reported continuity model (not platform attestation).
-- `server/app/services/scoped_session_boundary_model.py` — I1.
-- `server/app/services/scoped_epoch_envelope_model.py` — I2.
-- `server/app/services/scoped_v2_wire_contract.py` — I3A.
-- `server/app/tools/scoped_v2_shadow_transport.py`, `server/try_scoped_v2_shadow.py`, `studio_plugin/RobloxAI_Scoped_V2_Shadow_Disabled.lua` — I3B Phase 1.
-- `server/app/services/scoped_v2_shadow_continuity.py` — I3B Phase 2.
-- `server/app/services/scoped_v2_shadow_binding.py` — I3C accepted offline.
-- `server/app/services/readonly_bridge_snapshot.py` — I3D host-bound, read-only session snapshot adapter.
-- `server/app/services/scoped_v2_host_role_correlation.py` — I3E offline read/shadow session correlation; shadow remains idle-only.
+- `server/app/tools/studio_bridge.py` â€” read-only Bridge.
+- `server/app/tools/scoped_cas_transport.py` â€” legacy scoped lab v1 channel.
+- `server/app/services/studio_session_continuity.py` â€” plugin-reported continuity model (not platform attestation).
+- `server/app/services/scoped_session_boundary_model.py` â€” I1.
+- `server/app/services/scoped_epoch_envelope_model.py` â€” I2.
+- `server/app/services/scoped_v2_wire_contract.py` â€” I3A.
+- `server/app/tools/scoped_v2_shadow_transport.py`, `server/try_scoped_v2_shadow.py`, `studio_plugin/RobloxAI_Scoped_V2_Shadow_Disabled.lua` â€” I3B Phase 1.
+- `server/app/services/scoped_v2_shadow_continuity.py` â€” I3B Phase 2.
+- `server/app/services/scoped_v2_shadow_binding.py` â€” I3C accepted offline.
+- `server/app/services/readonly_bridge_snapshot.py` â€” I3D host-bound, read-only session snapshot adapter.
+- `server/app/services/scoped_v2_host_role_correlation.py` â€” I3E offline read/shadow session correlation; shadow remains idle-only.
 - **I3F synchronized source/test paths (on `main`):** `server/app/services/scoped_v2_lifecycle_fault_model.py`, `server/tests/test_scoped_v2_lifecycle_fault_model.py`, `server/tests/test_scoped_v2_lifecycle_fault_injection.py`, `server/tests/test_step18_5i3f_static_guard.py`.
-- `server/app/services/scoped_v2_fault_coverage_report.py`, `server/try_scoped_v2_fault_coverage.py` — I3G symbolic coverage only.
-- `server/offline_checks/` — combined candidate's synthetic execution harness, reviewed source inventory and read-only acceptance checker; application services never import it.
-- `server/try_step18_5i_acceptance.py` — combined offline report, exit 0 only when source integrity and all fixed offline checks pass.
-- `studio_plugin/RobloxAI_Scoped_CAS_Lab_H22.lua` — reviewed legacy H2.2 Lua candidate.
+- `server/app/services/scoped_v2_fault_coverage_report.py`, `server/try_scoped_v2_fault_coverage.py` â€” I3G symbolic coverage only.
+- `server/offline_checks/` â€” combined candidate's synthetic execution harness, reviewed source inventory and read-only acceptance checker; application services never import it.
+- `server/try_step18_5i_acceptance.py` â€” combined offline report, exit 0 only when source integrity and all fixed offline checks pass.
+- `studio_plugin/RobloxAI_Scoped_CAS_Lab_H22.lua` â€” reviewed legacy H2.2 Lua candidate.
 
 **Security note:** No private local backup/journal files, bearer tokens, local pairing secrets, full Studio source payloads, or machine-specific incident artifacts are included here. Keep those in the local private roots. See [Security boundaries](SECURITY_AND_ARCHITECTURE.md).
 

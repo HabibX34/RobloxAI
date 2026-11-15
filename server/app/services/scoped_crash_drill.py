@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5F1 ISOLATED CROSS-PROCESS CRASH DRILL
 # File: server/app/services/scoped_crash_drill.py
-# Version: 0.1.0
+# Version: 0.1.1 (atomic synthetic readiness publication)
 # Purpose: Kill a subprocess after fsynced synthetic scoped journal transitions
 #          and verify kernel lock release WITHOUT clearing journal quarantine.
 # Security: NO Studio, NO backups, NO policy receipts, NO writes, NO retries.
@@ -88,6 +88,23 @@ def _scenario_check(target: str, scenario: str) -> None:
         raise CrashDrillError('unknown_synthetic_failure_point')
 
 
+def _publish_ready_marker(run: Path, txid: str, scenario: str) -> None:
+    """Expose readiness only after the entire marker has been flushed.
+
+    The parent kills on the final filename's appearance. Creating that file
+    before writing allowed termination between open/write/fsync on Windows.
+    Stage exclusively in the same private run directory, flush, then publish
+    with an atomic rename. Failed/partial staging remains diagnostic evidence.
+    """
+    staged = run / 'READY_SYNTHETIC_ONLY.pending'
+    ready = run / 'READY_SYNTHETIC_ONLY'
+    with staged.open('x', encoding='ascii', newline='\n') as stream:
+        stream.write(txid + '\n' + scenario + '\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(staged, ready)
+
+
 def child_run(*, root: str | Path, run_id: str, target: str, scenario: str) -> None:
     """Worker: make journal entries under lock, signal ready, await parent kill.
 
@@ -128,11 +145,7 @@ def child_run(*, root: str | Path, run_id: str, target: str, scenario: str) -> N
             'queued', 'delivered', 'plugin_succeeded', 'plugin_failed'} else '')
     if journal.history(txid)[-1]['state'] != scenario:
         raise CrashDrillError('synthetic_journal_was_not_flushed')
-    ready = run / 'READY_SYNTHETIC_ONLY'
-    with ready.open('x', encoding='ascii') as f:
-        f.write(txid + '\n' + scenario + '\n')
-        f.flush()
-        os.fsync(f.fileno())
+    _publish_ready_marker(run, txid, scenario)
     # If the parent does not kill, worker eventually exits in failure state.
     time.sleep(45)
     os._exit(88)

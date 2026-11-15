@@ -1,6 +1,6 @@
-# RobloxAI — full completion plan for Steps 18–20
+# RobloxAI â€” full completion plan for Steps 18â€“20
 
-## Development checkpoint — 15 November 2026
+## Development checkpoint â€” 15 November 2026
 
 The [current status](IMPLEMENTATION_STATUS.md) and [development log](DEVELOPMENT_LOG.md)
 track work after the historical plan below. All five native connection
@@ -8,7 +8,7 @@ scenarios were reported eligible for manual review on 11 November; the report
 still has `native_gate_accepted: false`. Seven v0.18 exchange files documented
 on GitHub but initially missing from `main` were located locally. During this
 batch, `main` advanced to `8017afb` with all seven files; they match the tested
-local package. Final Windows regression passed **4,599 tests and 214 subtests**
+local package. Final Windows regression passed **4,601 tests and 214 subtests**
 with 20 skips. Explicit synthetic rehearsal/audit/restart-refusal
 evidence is [retained](evidence/2026-11-15/README.md).
 
@@ -22,11 +22,11 @@ Updated 9 November 2026 (Asia/Riyadh). Planning baseline: current GitHub issues 
 
 **All three stages remain open.** This is a delivery plan, not a claim of new runtime capability. Source development and offline tests do not enable Studio writes.
 
-## Current checkpoint — 9 November 2026
+## Current checkpoint â€” 9 November 2026
 
 Windows offline v0.16 is accepted: 28 warning-strict unittest passes (5.546s), 28 focused pytest passes with 34 subtests (5.68s), and full regression **4,535 passed / 20 skipped / 146 subtests (171.27s)**. Default recorder is disabled with no listeners/files. GitHub **v0.15 and v0.16 source sync is verified** at `b6d5940fc80d5829cc29f1bde8fe525f0439718d`: all 356 relevant server/plugin source blobs match the tested candidate after LF normalization, including both payloads and unchanged connection dependencies. Developer configuration files are outside that equality claim. Next: the documented native paired IDLE/timeout experiment and retained fault evidence. Native V2 acceptance, command/result transport and broader operation/test/repair integration remain open; no general Studio writes are enabled.
 
-## Delivery history — 8 November 2026
+## Delivery history â€” 8 November 2026
 
 The [v0.11 shared runtime milestone](STEP20/SHARED_JOB_RUNTIME.md) delivers the cumulative resource/lifecycle foundation within Batch 2: twelve source/test files, schema 11, owned reservations before dispatch and a deadline including downtime. Final Linux verification passed 4,400 tests with 2 skips and 39 passing subtests; Windows regression is accepted: 4,382 passed, 20 skipped and 39 passing subtests in 124.80s. Native paired Studio recovery/readback is accepted: interrupted then completed attempts, current actions 2, cumulative actions 3, zero model calls and all five readback comparisons True. General scheduling, broader decision/approval recovery and uncertain-write reconciliation are still remaining work. This does not close Batch 2 or any stage.
 
@@ -36,7 +36,7 @@ The [v0.12 scheduler/step-state milestone](STEP20/DEPENDENCY_SCHEDULER.md) adds 
 
 ### Accepted milestone: v0.13 operation adapters and report review
 
-The [v0.13 milestone](STEP20/OPERATION_REVIEW.md) adds concrete read/report-review adapters, a fixed inspect/read/review workflow and schema-13 pending/decided provenance using the existing ApprovalService. Recovery refreshes evidence and issues a new context-bound request; no saved approval becomes a grant. All twelve source/test files are delivered together. Final Linux verification passed 4,477 tests with 2 skips and 66 passing subtests; Windows regression is accepted from developer-supplied results: 32 warning-strict unittest passes (6.889s), 32 focused pytest passes with 13 passing subtests (7.30s), and 4,459 full-suite passes with 20 skips and 66 passing subtests (133.53s). Native interrupted-review/reissue and separate-process readback are accepted from developer-supplied evidence: interrupted → completed attempts, refreshed S1/S2 reads, newly issued S3 request linked to the prior pending request, explicit approval of the new request, current actions 2/cumulative actions 4, zero model calls, schedule sequence 6, all three resumed steps verified and all twelve comparisons True. Broader operation adapters, mid-run decisions and action authorization recovery remain open. Accepted v0.12 evidence is unchanged.
+The [v0.13 milestone](STEP20/OPERATION_REVIEW.md) adds concrete read/report-review adapters, a fixed inspect/read/review workflow and schema-13 pending/decided provenance using the existing ApprovalService. Recovery refreshes evidence and issues a new context-bound request; no saved approval becomes a grant. All twelve source/test files are delivered together. Final Linux verification passed 4,477 tests with 2 skips and 66 passing subtests; Windows regression is accepted from developer-supplied results: 32 warning-strict unittest passes (6.889s), 32 focused pytest passes with 13 passing subtests (7.30s), and 4,459 full-suite passes with 20 skips and 66 passing subtests (133.53s). Native interrupted-review/reissue and separate-process readback are accepted from developer-supplied evidence: interrupted â†’ completed attempts, refreshed S1/S2 reads, newly issued S3 request linked to the prior pending request, explicit approval of the new request, current actions 2/cumulative actions 4, zero model calls, schedule sequence 6, all three resumed steps verified and all twelve comparisons True. Broader operation adapters, mid-run decisions and action authorization recovery remain open. Accepted v0.12 evidence is unchanged.
 
 ### Accepted milestone: v0.14 interruptible read/model waits
 
@@ -44,21 +44,21 @@ The [v0.14 candidate](STEP20/INTERRUPTIBLE_TRANSPORTS.md) advances Step 19-B wit
 
 ### Windows/native recovery and source sync accepted: v0.15 review-dependent inspection and recovery
 
-The [v0.15 candidate](STEP20/MIDRUN_REVIEW.md) extends report review into a current prerequisite for another scoped read. All eleven files are delivered together, with no schema or plugin change. Recovery repeats reads and reissues review after pending/approved decisions, unfinished S4 dispatch and committed S4 checkpoint crashes. Typed decisions do not become action grants; current policy, evidence, budget/deadline and stop checks remain mandatory. Local full regression: 4,525 passed, 2 skipped, 112 passing subtests (110.25s); focused: 353 passed, 109 subtests (39.09s); warning-strict unittest: all 26 new tests passed (9.187s). Package compatibility/drift/patch checks passed. Local Windows regression is accepted: 26 warning-strict unittest passes (13.987s), 26 focused passes with 28 subtests (14.14s), and 4,507 full-suite passes with 20 skips and 112 subtests (162.27s). Native v0.15 approved-review interruption/resume and separate-process readback are accepted from developer-supplied evidence: the prior approval remains historical, fresh S1/S2 reads lead to a NEW review, S4 reads a different observed module, all S1–S4 complete, current actions 3/cumulative actions 5, zero model calls and all fourteen comparisons True. v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026). The accepted v0.14 source is synced at `f0308a39933bf1451a4aad3f5bb95718a93060e3`; earlier acceptance is unchanged. Broader questions, operation types, action grants, write reconciliation and test/repair iteration remain open.
+The [v0.15 candidate](STEP20/MIDRUN_REVIEW.md) extends report review into a current prerequisite for another scoped read. All eleven files are delivered together, with no schema or plugin change. Recovery repeats reads and reissues review after pending/approved decisions, unfinished S4 dispatch and committed S4 checkpoint crashes. Typed decisions do not become action grants; current policy, evidence, budget/deadline and stop checks remain mandatory. Local full regression: 4,525 passed, 2 skipped, 112 passing subtests (110.25s); focused: 353 passed, 109 subtests (39.09s); warning-strict unittest: all 26 new tests passed (9.187s). Package compatibility/drift/patch checks passed. Local Windows regression is accepted: 26 warning-strict unittest passes (13.987s), 26 focused passes with 28 subtests (14.14s), and 4,507 full-suite passes with 20 skips and 112 subtests (162.27s). Native v0.15 approved-review interruption/resume and separate-process readback are accepted from developer-supplied evidence: the prior approval remains historical, fresh S1/S2 reads lead to a NEW review, S4 reads a different observed module, all S1â€“S4 complete, current actions 3/cumulative actions 5, zero model calls and all fourteen comparisons True. v0.15 source sync is verified at `b6d5940fc80d5829cc29f1bde8fe525f0439718d` (9 November 2026). The accepted v0.14 source is synced at `f0308a39933bf1451a4aad3f5bb95718a93060e3`; earlier acceptance is unchanged. Broader questions, operation types, action grants, write reconciliation and test/repair iteration remain open.
 
 ### Windows offline accepted; native V2 pending: v0.16 connection-only evidence recorder
 
-The [Step 18 v0.16 evidence package](STEP18/18.5/V2_CONNECTION_EVIDENCE.md) addresses the next native V2 connection gate before command/result transport and edit/verify/repair integration. Six new source/test files wrap the unchanged connection-only host and peer, retain the 20-second window, capture source-free host facts, audit closed journals without modification, verify the existing restart refusal before listeners and keep operator declarations separate. No existing source/schema/plugin is replaced. Missing, empty, synthetic and inconclusive evidence remains incomplete; even complete declared coverage never automatically accepts the gate. Final Linux regression: **4,553 passed, 2 skipped, 146 subtests (88.00s)**; combined focused: **192 passed, 34 subtests (8.12s)**; warning-strict unittest: **28 passed (2.883s)**. Package compatibility/drift/patch reconstruction checks passed. Windows offline v0.16 is accepted as recorded above; native V2 acceptance remains pending. The ten unchanged connection dependencies match GitHub reference `850113d56f0173e938c4a59191c933b2cb6f1de9`; integration is over accepted local v0.15, whose source sync is now verified as recorded above. Earlier Windows/native read/review acceptance remains unchanged. Next: native paired IDLE/timeout and separately retained fault evidence, then a reviewed command/result transport with target/source/policy/approval/uncertainty boundaries. All Steps 18–20 remain open.
+The [Step 18 v0.16 evidence package](STEP18/18.5/V2_CONNECTION_EVIDENCE.md) addresses the next native V2 connection gate before command/result transport and edit/verify/repair integration. Six new source/test files wrap the unchanged connection-only host and peer, retain the 20-second window, capture source-free host facts, audit closed journals without modification, verify the existing restart refusal before listeners and keep operator declarations separate. No existing source/schema/plugin is replaced. Missing, empty, synthetic and inconclusive evidence remains incomplete; even complete declared coverage never automatically accepts the gate. Final Linux regression: **4,553 passed, 2 skipped, 146 subtests (88.00s)**; combined focused: **192 passed, 34 subtests (8.12s)**; warning-strict unittest: **28 passed (2.883s)**. Package compatibility/drift/patch reconstruction checks passed. Windows offline v0.16 is accepted as recorded above; native V2 acceptance remains pending. The ten unchanged connection dependencies match GitHub reference `850113d56f0173e938c4a59191c933b2cb6f1de9`; integration is over accepted local v0.15, whose source sync is now verified as recorded above. Earlier Windows/native read/review acceptance remains unchanged. Next: native paired IDLE/timeout and separately retained fault evidence, then a reviewed command/result transport with target/source/policy/approval/uncertainty boundaries. All Steps 18â€“20 remain open.
 
 ## 1. Current accepted position
 
 | Stage | Accepted work | Remaining stage-wide gap |
 | --- | --- | --- |
-| 18 — trusted write boundary | Policy/preview/backup foundations; documented disposable CAS laboratory work; exact-scope locks/audit and uncertainty handling foundations; combined 18.5I offline acceptance; v2 protocol reference, synthetic session/durable-intent prototype and host correlation; Windows offline connection-peer acceptance | Native connection-only v2 acceptance; reviewed command/result transport; mutation-time trust/failure decision; integrated policy-bound write transactions and recovery; supported live write acceptance |
-| 19 — autonomous run loop | Native authenticated-plugin-reported hierarchy/script reads; model-planned and deterministic discovery runs; dependency order, read receipts, bounded output reservations; checkpoint integration, durable operator stop, accepted cumulative runtime recovery and dependency scheduler/step-state integration; bounded read/report-review adapters with native fresh-request recovery | General operation scheduler; integrated authorized edits and verification; test/diagnose/replan loop; full input/output/time/action/retry accounting; in-flight cancellation behavior; end-to-end acceptance |
-| 20 — durable jobs/recovery | SQLite inspection history, jobs/attempt ownership, fresh read recovery through later steps, cumulative model reservations, question/answer provenance, explicit selected-module continuation, schema 10 durable operator stop; schema 11 cumulative runtime and native readback; schema 12 atomic receipt/step-state checkpoints and fresh scheduled recovery; schema 13 pending/approved report-review provenance with native fresh request reissue/readback | General job persistence, decision review across operation types, stale grant rejection/reissue, uncertain provider/write reconciliation and complete crash/migration acceptance |
+| 18 â€” trusted write boundary | Policy/preview/backup foundations; documented disposable CAS laboratory work; exact-scope locks/audit and uncertainty handling foundations; combined 18.5I offline acceptance; v2 protocol reference, synthetic session/durable-intent prototype and host correlation; Windows offline connection-peer acceptance | Native connection-only v2 acceptance; reviewed command/result transport; mutation-time trust/failure decision; integrated policy-bound write transactions and recovery; supported live write acceptance |
+| 19 â€” autonomous run loop | Native authenticated-plugin-reported hierarchy/script reads; model-planned and deterministic discovery runs; dependency order, read receipts, bounded output reservations; checkpoint integration, durable operator stop, accepted cumulative runtime recovery and dependency scheduler/step-state integration; bounded read/report-review adapters with native fresh-request recovery | General operation scheduler; integrated authorized edits and verification; test/diagnose/replan loop; full input/output/time/action/retry accounting; in-flight cancellation behavior; end-to-end acceptance |
+| 20 â€” durable jobs/recovery | SQLite inspection history, jobs/attempt ownership, fresh read recovery through later steps, cumulative model reservations, question/answer provenance, explicit selected-module continuation, schema 10 durable operator stop; schema 11 cumulative runtime and native readback; schema 12 atomic receipt/step-state checkpoints and fresh scheduled recovery; schema 13 pending/approved report-review provenance with native fresh request reissue/readback | General job persistence, decision review across operation types, stale grant rejection/reissue, uncertain provider/write reconciliation and complete crash/migration acceptance |
 
-Latest accepted local Windows regression: **4,507 passed, 20 skipped, 112 passing subtests** for v0.15 (162.27s); [Windows acceptance and source-sync status](STEP20/MIDRUN_REVIEW.md#windows-regression-accepted--8-november-2026). v0.15 source sync remains pending; v0.14 source sync is verified at `f0308a39933bf1451a4aad3f5bb95718a93060e3`. Latest native recovery acceptance: [v0.15 approved-review interruption/resume/readback](STEP20/MIDRUN_REVIEW.md#native-approved-review-recovery-accepted--8-november-2026), with a fresh request after prior approval, S1–S4 complete, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. Earlier native compatibility acceptance: [v0.14 two-read smoke/readback](STEP20/INTERRUPTIBLE_TRANSPORTS.md#native-read-only-compatibility-accepted--8-november-2026), with S1/S2 complete, current/cumulative actions 2, zero model calls and four True comparisons. Prior native recovery acceptance: [v0.13 interrupted-review/reissue/readback](STEP20/OPERATION_REVIEW.md#native-interrupted-review-and-readback-accepted--8-november-2026), with fresh request lineage, current actions 2/cumulative actions 4, zero model calls and twelve True comparisons. Earlier v0.12 evidence remains accepted: its [native scheduled recovery/readback](STEP20/DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted) is accepted with all ten comparisons True. Earlier v0.11 evidence remains accepted separately. See [shared runtime Windows acceptance](STEP20/SHARED_JOB_RUNTIME.md#windows-regression-accepted--8-november-2026). Its [native recovery/readback](STEP20/SHARED_JOB_RUNTIME.md#native-shared-runtime-recovery-and-readback-accepted) is accepted with cumulative actions 3 versus current-run actions 2, zero model calls and verified lineage. The prior v0.10 native stop after S1, cancelled history readback and stopped-job restart refusal remain accepted separately; see [durable stop acceptance](STEP20/DURABLE_JOB_STOP.md#native-durable-stop-and-restart-refusal-accepted).
+Latest accepted local Windows regression: **4,507 passed, 20 skipped, 112 passing subtests** for v0.15 (162.27s); [Windows acceptance and source-sync status](STEP20/MIDRUN_REVIEW.md#windows-regression-accepted--8-november-2026). v0.15 source sync remains pending; v0.14 source sync is verified at `f0308a39933bf1451a4aad3f5bb95718a93060e3`. Latest native recovery acceptance: [v0.15 approved-review interruption/resume/readback](STEP20/MIDRUN_REVIEW.md#native-approved-review-recovery-accepted--8-november-2026), with a fresh request after prior approval, S1â€“S4 complete, current actions 3/cumulative actions 5, zero model calls and fourteen True comparisons. Earlier native compatibility acceptance: [v0.14 two-read smoke/readback](STEP20/INTERRUPTIBLE_TRANSPORTS.md#native-read-only-compatibility-accepted--8-november-2026), with S1/S2 complete, current/cumulative actions 2, zero model calls and four True comparisons. Prior native recovery acceptance: [v0.13 interrupted-review/reissue/readback](STEP20/OPERATION_REVIEW.md#native-interrupted-review-and-readback-accepted--8-november-2026), with fresh request lineage, current actions 2/cumulative actions 4, zero model calls and twelve True comparisons. Earlier v0.12 evidence remains accepted: its [native scheduled recovery/readback](STEP20/DEPENDENCY_SCHEDULER.md#windows-regression-and-native-scheduled-recovery-accepted) is accepted with all ten comparisons True. Earlier v0.11 evidence remains accepted separately. See [shared runtime Windows acceptance](STEP20/SHARED_JOB_RUNTIME.md#windows-regression-accepted--8-november-2026). Its [native recovery/readback](STEP20/SHARED_JOB_RUNTIME.md#native-shared-runtime-recovery-and-readback-accepted) is accepted with cumulative actions 3 versus current-run actions 2, zero model calls and verified lineage. The prior v0.10 native stop after S1, cancelled history readback and stopped-job restart refusal remain accepted separately; see [durable stop acceptance](STEP20/DURABLE_JOB_STOP.md#native-durable-stop-and-restart-refusal-accepted).
 
 Important limits:
 - The combined 18.5I milestone is complete in its offline scope. It does not complete Step 18 or implement a live writer.
@@ -68,7 +68,7 @@ Important limits:
 - Durable stop prevents further supported job progress but does not claim instantaneous abortion of an already blocking transport call. Its receipt retains `quiescence_confirmed: false`.
 - Persisted question answers, selected-module choices and stop records are not execution grants.
 
-## 2. Step 18 — trusted write dispatcher and policy enforcement
+## 2. Step 18 â€” trusted write dispatcher and policy enforcement
 
 ### 18-A. Finish the connection-only native gate
 
@@ -108,7 +108,7 @@ Recovery first inspects under ownership/locking, classifies observations and pre
 
 **Step 18 closes only when:** the declared supported write path enforces policy, prerequisites, target state, backup, authorization, stop, audit, verification and recoverable partial failure; both approval settings are tested; native evidence and the trust limitations satisfy the issue criteria. A disposable lab success alone does not close the production gate.
 
-## 3. Step 19 — autonomous orchestration with safe iteration
+## 3. Step 19 â€” autonomous orchestration with safe iteration
 
 ### 19-A. Generalize the accepted inspection controller
 
@@ -122,7 +122,7 @@ Enforce shared limits for elapsed time, prompt/context usage, model output reser
 
 Check stop/deadline before dispatch and before accepting replies/checkpoints. Add active transport cancellation where supported, bounded host cleanup and explicit unresolved-call status where it is not. Demonstrate that late results cannot restart work or grant authority. Do not relabel the current cooperative stop as proven instant transport abortion.
 
-### 19-C. Integrate inspect → plan → act → verify
+### 19-C. Integrate inspect â†’ plan â†’ act â†’ verify
 
 Route every operation through its existing trusted executor. Revalidate scope, current target state, policy and any required review immediately before dispatch. Writes depend on the accepted Step 18 transport.
 
@@ -136,7 +136,7 @@ Collect bounded failure evidence, diagnose, propose a revised plan and rerun gat
 
 **Step 19 closes only when:** a native supported workflow inspects, plans, performs an authorized bounded change, verifies it, consumes real test results and demonstrates bounded diagnosis/repair. Also verify failure, scope change, resource exhaustion and cancellation in both approval modes. Report intended, dispatched and verified work distinctly.
 
-## 4. Step 20 — durable jobs, checkpoints and recovery
+## 4. Step 20 â€” durable jobs, checkpoints and recovery
 
 ### 20-A. Generalize durable records
 
@@ -182,7 +182,7 @@ These are work batches, not renumbered stages or claims of completion.
 | 6 | Integrate general act/verify/test/diagnose/replan and durable recovery | Full supported loop, bounded retries, valid external authority and restart reconciliation |
 | 7 | Cross-stage acceptance and closure review | Separate completion evidence for #21, #22 and #23; no closure from test counts alone |
 
-Batch 2 can progress while native gate 3 awaits the developer's Studio observations. Batches 4–6 must respect the preceding write gates. Each batch should deliver its implementation, adapters, tests, migration changes where needed and usage guidance together.
+Batch 2 can progress while native gate 3 awaits the developer's Studio observations. Batches 4â€“6 must respect the preceding write gates. Each batch should deliver its implementation, adapters, tests, migration changes where needed and usage guidance together.
 
 ## 6. Development speed and validation policy
 
@@ -192,7 +192,7 @@ Batch 2 can progress while native gate 3 awaits the developer's Studio observati
 - Group native scenarios into a single clear checklist with explicit expected results. Keep each experiment's journal and source fingerprints.
 - Update issue main bodies and add dated comments after each delivered batch or supplied validation result. Update docs directly on GitHub as requested.
 - Record actual counts, platform/skips and evidence type. Do not predict a passed count as acceptance.
-- Keep Steps 21–28 visible; do not absorb all memory, UI, playtest tooling, observability and release work into these three stages.
+- Keep Steps 21â€“28 visible; do not absorb all memory, UI, playtest tooling, observability and release work into these three stages.
 
 ## 7. Current validation commands
 

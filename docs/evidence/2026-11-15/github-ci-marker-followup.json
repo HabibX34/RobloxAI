@@ -1,0 +1,49 @@
+{
+  "schema": "robloxai-ci-validation-v1",
+  "run_id": 43739365582,
+  "source_head": "1ec81ecd04d0419952c618bc07519230268158d9",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43739365582",
+  "jobs": [
+    {
+      "job_id": 132888906398,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 135.34
+    },
+    {
+      "job_id": 132888906575,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "failure",
+      "failed": 1,
+      "passed": 4618,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 272.69
+    },
+    {
+      "job_id": 132888906580,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 138.29
+    },
+    {
+      "job_id": 132888906582,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4619,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 260.33
+    }
+  ],
+  "finding": "Both Ubuntu jobs and Windows 3.14 passed. Windows 3.11 exposed a synthetic crash-drill readiness race: the parent killed a worker after its ready filename appeared but before the marker was complete. Readiness is now staged, flushed and fsynced before atomic publication; journal/lock/quarantine behavior is preserved."
+}

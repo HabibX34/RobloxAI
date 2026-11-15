@@ -1,4 +1,4 @@
-# Windows evidence — 15 November 2026
+# Windows evidence â€” 15 November 2026
 
 Captured from this checkout with isolated CPython 3.14.4 and pinned
 dependencies. The rehearsal peer is synthetic; diagnostic commands started
@@ -18,9 +18,11 @@ no model or Studio connection.
 | [github-ci-initial.json](github-ci-initial.json) | Initial matrix results, including the two Windows failures and their diagnoses |
 | [github-ci-http-followup.json](github-ci-http-followup.json) | Runtime fixes passed three jobs; the incomplete-request test needed a Windows reset expectation |
 | [github-ci-v2-header-followup.json](github-ci-v2-header-followup.json) | Windows 3.11 passed; the older V2 malformed-header helper needed complete-request writes |
+| [github-ci-marker-followup.json](github-ci-marker-followup.json) | Three jobs passed; Windows 3.11 exposed incomplete synthetic readiness publication |
+| [windows-full-suite-before-marker.txt](windows-full-suite-before-marker.txt) | Passing runtime suite before atomic readiness publication |
 | [windows-full-suite.txt](windows-full-suite.txt) | Full regression after HTTP rejection and deterministic test fixes |
 
-Final result: **4,599 passed, 20 skipped, 214 subtests passed in 196.70s**.
+Final result: **4,601 passed, 20 skipped, 214 subtests passed in 197.64s**.
 
 Commands run from `server` using `.venv/Scripts/python.exe`:
 
