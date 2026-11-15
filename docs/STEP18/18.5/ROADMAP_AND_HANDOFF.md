@@ -1,6 +1,6 @@
-# Step 18.5 â€” Current checkpoint and next gates
+# Step 18.5 — Current checkpoint and next gates
 
-## Current checkpoint â€” 15 November 2026
+## Current checkpoint — 15 November 2026
 
 The seven v0.18 files are synced upstream at `8017afb` and match the tested
 package. Explicit Windows synthetic offer/receipt/result, closed audit and
@@ -10,11 +10,11 @@ Five native connection scenarios are eligible for manual review; the gate
 remains unaccepted. Next is trusted current read/policy/approval binding and
 the separately reviewed native mutation contract. See
 [current status](../../IMPLEMENTATION_STATUS.md) and
-[development log](../../DEVELOPMENT_LOG.md). Steps 18â€“20 remain open.
+[development log](../../DEVELOPMENT_LOG.md). Steps 18–20 remain open.
 
 ### Historical connection-peer checkpoint
 
-The latest accepted checkpoint for this workstream is [connection-peer Windows offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): 4,246 passed / 20 skipped at that recorded run. Host binding/correlation was accepted earlier. Supervised disposable Studio validation of the connection-only peer remains pending. This stage has no command, lease or mutation support. The [full Steps 18â€“20 completion plan](../../STEPS18_20_COMPLETION_PLAN.md) connects this gate to general job execution and recovery. Earlier checkpoint notes below preserve history.
+The latest accepted checkpoint for this workstream is [connection-peer Windows offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): 4,246 passed / 20 skipped at that recorded run. Host binding/correlation was accepted earlier. Supervised disposable Studio validation of the connection-only peer remains pending. This stage has no command, lease or mutation support. The [full Steps 18–20 completion plan](../../STEPS18_20_COMPLETION_PLAN.md) connects this gate to general job execution and recovery. Earlier checkpoint notes below preserve history.
 
 **Combined I accepted:** developer-reported Windows **3,962 passed / 18 skipped in 103.54s**, with an exactly matching candidate report and source synced in `8c47784`. See [Acceptance](I_WINDOWS_ACCEPTANCE.md). The prior I3G checkpoint below is historical.
 
@@ -22,7 +22,7 @@ As of the evidence received **5 November 2026 (Asia/Riyadh)**, I3G is accepted o
 
 ## Combined Step 18.5I candidate
 
-All I1â€“I3G files and the remaining offline acceptance tools are delivered together. See [Offline completion](I_OFFLINE_COMPLETION.md) for inventory, scope, local validation and the completion checklist. The existing Bridge, shadow, I3F/I3G and Lua files retain their reviewed bytes.
+All I1–I3G files and the remaining offline acceptance tools are delivered together. See [Offline completion](I_OFFLINE_COMPLETION.md) for inventory, scope, local validation and the completion checklist. The existing Bridge, shadow, I3F/I3G and Lua files retain their reviewed bytes.
 
 The new command checks source fingerprints, runs the 71-case symbolic phase matrix, runs all 4,096 length-three symbolic schedules and executes 76 real-class synthetic scenarios. These are three distinct evidence categories. It does not connect to Studio, read private journals, run pytest, change sources or start a listener.
 

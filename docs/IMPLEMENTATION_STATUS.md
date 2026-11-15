@@ -71,14 +71,14 @@ audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
 
 | Workstream | Current position | Remaining acceptance |
 | --- | --- | --- |
-| Steps 1â€“17 | Closed on GitHub; context, chat, plans, review, inspection and preview foundations exist | Preserve regression coverage |
+| Steps 1–17 | Closed on GitHub; context, chat, plans, review, inspection and preview foundations exist | Preserve regression coverage |
 | [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
 | [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
 | [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
-| Steps 21â€“28 | Open backlog: summaries, deletion, retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
+| Steps 21–28 | Open backlog: summaries, deletion, retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
 
 New rehearsal evidence is synthetic. It does not accept the native gate,
-enable general Studio writes or close Steps 18â€“20. The historical connection
+enable general Studio writes or close Steps 18–20. The historical connection
 report remains `native_gate_accepted: false`. Reviewed canonical connection
 source pins and installed plugins are unchanged.
 
@@ -93,7 +93,7 @@ source pins and installed plugins are unchanged.
    and record mutation-time trust/crash assumptions. Implement a separately
    versioned, default-disabled editor candidate against that concrete contract.
    Preserve uncertainty where an atomic fence remains unproven.
-3. **Steps 19â€“20 integration:** extend the accepted operation adapters and
+3. **Steps 19–20 integration:** extend the accepted operation adapters and
    durable scheduler; route edits through the accepted Step 18 boundary.
    Revalidate decisions against fresh evidence, ownership and budgets.
    Coordinate test/diagnosis/repair with Step 24; a peer result claim cannot
@@ -108,6 +108,6 @@ local full-suite results, native evidence where required and a dated docs entry.
 ## Source context
 
 - [Development log](DEVELOPMENT_LOG.md)
-- [Steps 18â€“20 completion plan](STEPS18_20_COMPLETION_PLAN.md)
+- [Steps 18–20 completion plan](STEPS18_20_COMPLETION_PLAN.md)
 - [Supplied historical reports](reference_reports/README.md)
 - [GitHub roadmap](https://github.com/HabibX34/RobloxAI/issues/3)

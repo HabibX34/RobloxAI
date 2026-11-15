@@ -1,4 +1,4 @@
-# Windows evidence â€” 15 November 2026
+# Windows evidence — 15 November 2026
 
 Captured from this checkout with isolated CPython 3.14.4 and pinned
 dependencies. The rehearsal peer is synthetic; diagnostic commands started
