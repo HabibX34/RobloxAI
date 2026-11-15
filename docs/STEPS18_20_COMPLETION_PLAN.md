@@ -1,5 +1,23 @@
 # RobloxAI — full completion plan for Steps 18–20
 
+## Development checkpoint — 15 November 2026
+
+The [current status](IMPLEMENTATION_STATUS.md) and [development log](DEVELOPMENT_LOG.md)
+track work after the historical plan below. All five native connection
+scenarios were reported eligible for manual review on 11 November; the report
+still has `native_gate_accepted: false`. Seven v0.18 exchange files documented
+on GitHub but initially missing from `main` were located locally. During this
+batch, `main` advanced to `8017afb` with all seven files; they match the tested
+local package. Final Windows regression passed **4,595 tests and 214 subtests**
+with 20 skips. Explicit synthetic rehearsal/audit/restart-refusal
+evidence is [retained](evidence/2026-11-15/README.md).
+
+This batch also makes setup/testing repeatable and gives chat private storage.
+Next comes current read evidence and trusted policy/approval binding, then the
+reviewed native mutation contract and operation/recovery integration. It does
+not close a stage or enable general Studio writes. Dated results below retain
+their historical meaning.
+
 Updated 9 November 2026 (Asia/Riyadh). Planning baseline: current GitHub issues [#21](https://github.com/HabibX34/RobloxAI/issues/21), [#22](https://github.com/HabibX34/RobloxAI/issues/22), [#23](https://github.com/HabibX34/RobloxAI/issues/23), current workflow guides and developer-supplied Windows/native evidence. Historical issue entries and archived issue Markdown retain their original dates; use the current issues and linked acceptance records for present status.
 
 **All three stages remain open.** This is a delivery plan, not a claim of new runtime capability. Source development and offline tests do not enable Studio writes.

@@ -1,0 +1,1 @@
+REFUSED. Preserve the rehearsal journal and use a fresh private directory for a new test.

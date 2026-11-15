@@ -351,19 +351,18 @@ def print_help() -> None:
 # CLI entry point
 # ============================================================
 
-def main() -> None:
+def main(database_path: str | Path | None = None) -> None:
     """Initialize RobloxAI's dependencies and process CLI commands."""
 
     # Load the selected model and merged model-generation settings.
     config = load_config()
     llm = config["llm"]
 
-    # Keep production conversation data outside the automated tests.
-    database_path = (
-        Path(__file__).resolve().parent
-        / "data"
-        / "robloxai.db"
-    )
+    # Retain the legacy developer entrypoint's path for compatibility.
+    # The supported robloxai.py launcher supplies a private user-data path
+    # instead, so a new chat cannot modify the tracked historical database.
+    if database_path is None:
+        database_path = Path(__file__).resolve().parent / "data" / "robloxai.db"
 
     # Conversation messages and project memories share one SQLite file.
     store = ConversationStore(database_path)

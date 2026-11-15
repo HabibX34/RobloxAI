@@ -1,0 +1,97 @@
+# Current implementation status
+
+Updated **15 November 2026, Asia/Riyadh**. Inspected GitHub baseline:
+[`585f766`](https://github.com/HabibX34/RobloxAI/commit/585f766316c0ada8fd35401a49a8522ab1232a06).
+Use this page for the current batch; dated issue archives and supplied audit
+reports retain their historical meaning.
+`main` advanced during validation to
+[`8017afb`](https://github.com/HabibX34/RobloxAI/commit/8017afb25fe21bb51c8348f4100f40172cc435b1),
+which is the integration base for the pull request.
+
+## Delivered development batch
+
+1. Verified the seven v0.18 rehearsal implementation/test files against the
+   supplied package. They were initially missing from GitHub; the developer
+   synced the same files to `main` during this batch. All seven match the
+   tested local files after CRLF normalization, and the package SHA-256 matches
+   issue #21. Before edits, all 358 baseline Python/Lua/PowerShell files matched
+   the developer checkout.
+   [Source manifest](evidence/2026-11-15/source-sync.json)
+2. Declared runtime/test dependencies with transitive version pins; added
+   pytest configuration and Windows setup/test scripts. A new CPython 3.14
+   environment installed successfully and passed `pip check`.
+3. Added `server/robloxai.py` and `scripts/start.ps1` around the existing chat.
+   New history uses private user storage outside Git. `--check` validates
+   imports and context settings without opening a database, calling a model
+   or connecting to Studio. Existing history is not migrated.
+4. Fixed the selected `step20-validation` profile: its missing `num_predict`
+   caused context-manager startup to raise `KeyError`. The output reservation
+   is now explicitly 1,200 tokens against its 8,192-token context window.
+5. Enforced LF checkout bytes for Lua. Two existing full-repository plugin
+   generation checks failed on Windows CRLF copies; both passed after this
+   correction. Reviewed LF source hashes remain unchanged.
+6. Added Windows/Ubuntu Python 3.11/3.14 CI, corrected the root README,
+   retained both supplied reports and recorded source-free local evidence.
+
+Focused validation: **61 tests and 65 subtests passed** on Windows, CPython
+3.14.4. The restored 38-test rehearsal suite also passed with resource warnings
+treated as errors on the existing CPython 3.15 environment. Plugin regression
+after LF correction: **68 passed, 4 skipped**. Final full Windows regression:
+**4,595 passed, 20 skipped, 214 subtests passed in 197.71s**. See the
+[development log](DEVELOPMENT_LOG.md) and
+[retained output](evidence/2026-11-15/windows-full-suite.txt).
+
+The real chat startup/context/exit smoke also passed with a new private SQLite
+database, one conversation and zero messages; the tracked historical database
+was unchanged. [Smoke report](evidence/2026-11-15/chat-smoke.json)
+
+The explicit synthetic rehearsal returned its offer and receipt/result
+acknowledgements. Its separate closed audit recorded four events,
+`state: unknown`, `quarantined: true` and `peer_reported_outcome: proposed_observed`.
+Restart returned exit code 1; the journal hash stayed identical before/after
+audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
+
+## Numbered roadmap
+
+| Workstream | Current position | Remaining acceptance |
+| --- | --- | --- |
+| Steps 1–17 | Closed on GitHub; context, chat, plans, review, inspection and preview foundations exist | Preserve regression coverage |
+| [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
+| [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
+| [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
+| Steps 21–28 | Open backlog: summaries, deletion, retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
+
+New rehearsal evidence is synthetic. It does not accept the native gate,
+enable general Studio writes or close Steps 18–20. The historical connection
+report remains `native_gate_accepted: false`. Reviewed canonical connection
+source pins and installed plugins are unchanged.
+
+## Next implementation sequence
+
+1. **Step 18 trusted binding:** connect the exchange foundation to current
+   authenticated `HostReadBinding` evidence and registered plan/action,
+   preview, policy and approval records. Bind exact target/class/source hashes,
+   context, expiry, ownership and revocation. Test both approval settings and
+   reject stale scope, replay, source conflicts and expired authority.
+2. **Native contract and acceptance:** review retained connection evidence
+   and record mutation-time trust/crash assumptions. Implement a separately
+   versioned, default-disabled editor candidate against that concrete contract.
+   Preserve uncertainty where an atomic fence remains unproven.
+3. **Steps 19–20 integration:** extend the accepted operation adapters and
+   durable scheduler; route edits through the accepted Step 18 boundary.
+   Revalidate decisions against fresh evidence, ownership and budgets.
+   Coordinate test/diagnosis/repair with Step 24; a peer result claim cannot
+   replace independent verification.
+4. **Product/API work:** implement the general API lifecycle and schemas on
+   stable services, then memory controls and the plugin UI. Optional C++
+   inference remains a separate, unimplemented component.
+
+These are remaining deliverables. Each batch needs code, negative/fault tests,
+local full-suite results, native evidence where required and a dated docs entry.
+
+## Source context
+
+- [Development log](DEVELOPMENT_LOG.md)
+- [Steps 18–20 completion plan](STEPS18_20_COMPLETION_PLAN.md)
+- [Supplied historical reports](reference_reports/README.md)
+- [GitHub roadmap](https://github.com/HabibX34/RobloxAI/issues/3)

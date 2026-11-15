@@ -1,2 +1,11 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Generated/reviewed plugin candidates are byte-compared with LF output.
+# Keep their checkout bytes consistent on Windows as well as Linux.
+*.lua text eol=lf
+
+# Preserve supplied historical reports and raw console evidence exactly.
+docs/reference_reports/ARCHITECTURE_AUDIT_2026-10-21.md -text -whitespace
+docs/reference_reports/RobloxAI_Full_Implementation_Report_2026-11-05.md -text -whitespace
+docs/evidence/**/*.txt -text -whitespace

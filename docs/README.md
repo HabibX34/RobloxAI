@@ -1,4 +1,21 @@
-# ROBLOXAI GitHub issue archive
+# ROBLOXAI documentation
+
+## Current development — 15 November 2026
+
+Start with [implementation status](IMPLEMENTATION_STATUS.md), the dated
+[development log](DEVELOPMENT_LOG.md) and [validation evidence](evidence/2026-11-15/README.md).
+This batch verifies v0.18 source parity with the developer's new upstream sync, adds pinned
+dependencies and setup/chat/test commands, fixes the active profile's missing
+output-token limit and Windows Lua checkout bytes, and adds regression CI.
+Local Windows regression passed **4,595 tests and 214 subtests**, with 20 skips.
+The supplied [historical audit reports](reference_reports/README.md) are
+retained unchanged. Steps 18–20 remain in progress; native connection evidence
+is ready for manual review and general write acceptance remains open.
+
+The archive below is a historical snapshot. Current issues and the status/log
+links above contain later developments.
+
+## GitHub issue archive
 
 Captured on 6 November 2026 in Asia/Riyadh from [HabibX34/RobloxAI](https://github.com/HabibX34/RobloxAI).
 

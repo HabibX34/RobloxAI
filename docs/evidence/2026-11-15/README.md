@@ -1,0 +1,33 @@
+# Windows evidence — 15 November 2026
+
+Captured from this checkout with isolated CPython 3.14.4 and pinned
+dependencies. The rehearsal peer is synthetic; diagnostic commands started
+no model or Studio connection.
+
+| File | Meaning |
+| --- | --- |
+| [source-sync.json](source-sync.json) | Baseline comparison and seven restored package fingerprints |
+| [exchange-disabled-default.json](exchange-disabled-default.json) | Default has no listener or journal effects |
+| [exchange-self-test.json](exchange-self-test.json) | Actual loopback HTTP exchange with its own synthetic peer |
+| [exchange-audit.json](exchange-audit.json) | Separate-process read-only audit of the closed journal |
+| [exchange-restart-refusal.txt](exchange-restart-refusal.txt) | Same-directory launch refused, exit code 1 |
+| [exchange-validation.json](exchange-validation.json) | Matching reports and unchanged journal hashes |
+| [chat-smoke.json](chat-smoke.json) | Real CLI startup/context/exit; private SQLite data; historical database unchanged |
+| [windows-full-suite-initial.txt](windows-full-suite-initial.txt) | First regression; two Windows Lua line-ending failures identified |
+| [windows-full-suite.txt](windows-full-suite.txt) | Full regression after LF checkout correction |
+
+Final result: **4,595 passed, 20 skipped, 214 subtests passed in 197.71s**.
+
+Commands run from `server` using `.venv/Scripts/python.exe`:
+
+```powershell
+.\.venv\Scripts\python.exe -B .\try_v2_exchange_rehearsal.py
+.\.venv\Scripts\python.exe -B .\try_v2_exchange_rehearsal.py --self-test --journal-dir '<new private off-Git directory>'
+.\.venv\Scripts\python.exe -B .\try_v2_exchange_rehearsal.py --audit '<same directory>'
+.\.venv\Scripts\python.exe -B .\try_v2_exchange_rehearsal.py --self-test --journal-dir '<same directory>'
+```
+
+The final command refuses. The retained journal remains quarantined after its
+peer-reported outcome. Hash equality checks byte preservation; it does not
+attest native Studio state. Historical native connection evidence and manual
+acceptance remain separate from these Windows synthetic results.

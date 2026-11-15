@@ -1,0 +1,15 @@
+{
+  "schema": "robloxai-v018-local-validation-v1",
+  "platform": "win32",
+  "python": "3.14.4",
+  "simulation_only": true,
+  "studio_connected": false,
+  "events": 4,
+  "state": "unknown",
+  "quarantined": true,
+  "audit_matches_self_test": true,
+  "restart_exit_code": 1,
+  "journal_sha256_before_audit": "f1acd29082582f96b8a100ccb877394091a7a9018789e4c90833af25d75a3618",
+  "journal_sha256_after_audit": "f1acd29082582f96b8a100ccb877394091a7a9018789e4c90833af25d75a3618",
+  "journal_sha256_after_refusal": "f1acd29082582f96b8a100ccb877394091a7a9018789e4c90833af25d75a3618"
+}

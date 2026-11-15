@@ -1,66 +1,88 @@
-> **Step 18.5 reference:** [Architecture, offline validation history, safety boundaries, and next stages](docs/STEP18/18.5/README.md). This reference distinguishes tested offline models from unverified live Roblox Studio behavior.
+# RobloxAI
 
-[Documentation index and issue archive](docs/README.md)
+RobloxAI is a local AI development assistant for Roblox projects. This checkout
+supports persistent chat, bounded context, structured planning, authenticated
+Studio inspection and opt-in development diagnostics. The full edit, test and
+repair workflow is still being implemented.
 
-# RobloxAI — Backend MVP scaffold
+Start with the [current status](docs/IMPLEMENTATION_STATUS.md) and
+[development log](docs/DEVELOPMENT_LOG.md). The [documentation index](docs/README.md)
+also contains the numbered issue archive and historical acceptance evidence.
 
+## Windows setup
 
-## 1. Prerequisites
-
-- Windows 10/11
-- Python 3.11 or newer
-- Ollama installed and running
-- at least one model available locally
-
-Check Ollama from PowerShell:
-
-```powershell
-ollama ps
-Invoke-RestMethod http://localhost:11434/api/tags
-```
-
-## 2. Install
-
-Open PowerShell:
+Use Python 3.11 or newer and run these commands from the repository root.
+Select the actual Python executable explicitly; launcher registration and MSYS
+installations can select a different environment.
 
 ```powershell
-cd \server
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+.\scripts\setup.ps1 -PythonExe 'C:\Path\To\Python\python.exe'
+.\scripts\start.ps1 -Check
+.\scripts\test.ps1
 ```
 
-Edit `.env` only if your Ollama address or model name differs.
+Setup creates `server/.venv`, installs pinned runtime/test dependencies, runs
+`pip check` and checks configuration. `-RuntimeOnly` installs runtime dependencies
+without pytest. Checks and automated tests need no running Ollama model or
+Studio session. Synthetic HTTP tests use loopback sockets and temporary journals.
 
-## 3. Run
+## Chat and planning
 
-
-Open `http://127.0.0.1:8000/docs` in your browser.
-
-## 4. Test health endpoints
-
-
-
-## 5. Test chat
+For model requests, install and run Ollama. Use `ollama list` to check that the
+model selected by `llm.active_profile` in `config/settings.toml` exists locally.
+Model names and output/context limits are defined in `config/models.toml`.
 
 ```powershell
-$body = @{
-    message = "Explain how a Roblox ModuleScript differs from a Script."
-    project_context = ""
-} | ConvertTo-Json -Depth 5
-
-Invoke-RestMethod `
-    -Uri "http://127.0.0.1:8000/api/chat" `
-    -Method Post `
-    -ContentType "application/json" `
-    -Body $body `
-    -TimeoutSec 240
+.\scripts\start.ps1
 ```
 
+Use `/help`, `/context`, `/plan <request>` and `/exit`. Plans are proposals;
+this chat entrypoint does not dispatch Studio changes. Ctrl+C also closes the
+foreground chat and its provider session.
 
-## Current API
+New history defaults to `%LOCALAPPDATA%\RobloxAI\chat\robloxai.db` on Windows.
+Set `ROBLOXAI_DATA_DIR` or choose an absolute directory explicitly:
 
+```powershell
+.\scripts\start.ps1 -DataDir 'C:\PrivateData\RobloxAI\chat'
+```
 
-## Next milestones
+The launcher refuses data directories inside Git checkouts. It does not move
+or replace existing databases. The older `server/test_chat_service.py` developer
+entrypoint retains its historical `server/data/robloxai.db` default; use the
+new launcher for private user storage.
 
+## Other platforms and direct commands
+
+The checkout is the current runtime layout; there is no supported wheel
+distribution. Configuration and reviewed source inventories remain relative
+to that layout.
+
+```sh
+cd server
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python robloxai.py --check
+.venv/bin/python -m pytest -q
+.venv/bin/python robloxai.py
+```
+
+Linux history defaults to `$XDG_DATA_HOME/robloxai/chat/robloxai.db`, or
+`~/.local/share/robloxai/chat/robloxai.db` when that variable is absent.
+
+## Studio development
+
+Follow each diagnostic's documented setup and acceptance boundaries:
+
+- [Read-only inspection and durable restart](docs/STEP19/STEP19_INSPECTION_RUN.md)
+- [Connection-only v2 evidence](docs/STEP18/18.5/V2_CONNECTION_EVIDENCE.md)
+- [Durable offer/result rehearsal](docs/STEP18/18.5/V2_EXCHANGE_REHEARSAL.md)
+- [Steps 18–20 integration plan](docs/STEPS18_20_COMPLETION_PLAN.md)
+
+Standalone lab plugins and their permissions are separate from the chat CLI.
+General Studio writes, the complete plugin UI and the general backend HTTP API
+remain unfinished. `server/app/main.py` and the API route scaffolds do not yet
+serve the previously advertised `/api/chat` or port-8000 documentation page.
+
+The GitHub workflow runs synthetic regression on Windows/Ubuntu with Python
+3.11/3.14. Native Studio acceptance is a separate evidence gate.

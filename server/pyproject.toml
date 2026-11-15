@@ -1,0 +1,7 @@
+# ROBLOXAI is currently run from its checkout: configuration and reviewed
+# source inventories depend on that layout. This is test configuration,
+# not a declaration that the unfinished API is an installable application.
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["."]
