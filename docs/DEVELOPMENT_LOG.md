@@ -120,3 +120,13 @@ The final post-fix regression is retained separately in
 passed in 196.70s. All ten reviewed connection source pins still match.
 The changes are additional fixes on PR #30; the first CI run is not reported
 as green. Fresh matrix validation is tracked on the pull request.
+
+The [next CI run](https://github.com/HabibX34/RobloxAI/actions/runs/43737683471)
+passed Windows Python 3.14 (4,619 tests, 214 subtests) and both Ubuntu jobs
+(4,617 tests, 2 skips, 214 subtests each). Windows Python 3.11 passed 4,618
+tests and failed the new incomplete drip-fed request test: after the cleanup
+deadline Windows reset that intentionally unfinished request. The test had
+incorrectly demanded a delivered 404. It now accepts bounded disconnection
+only before any HTTP status is received; a 200 response still fails. Ordinary
+complete-body rejection continues to require a 404. The runtime source did
+not need another change. [Retained matrix](evidence/2026-11-15/github-ci-http-followup.json)

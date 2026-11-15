@@ -173,18 +173,27 @@ def test_drip_fed_rejected_body_cannot_extend_absolute_drain_deadline(transport)
     started = time.monotonic()
     try:
         sent = 0
-        while time.monotonic() - started < 2:
-            ready, _, _ = select.select([connection.sock], [], [], 0.06)
-            if ready:
-                break
-            connection.send(b'x')
-            sent += 1
+        status, disconnected = None, False
+        try:
+            while time.monotonic() - started < 2:
+                ready, _, _ = select.select([connection.sock], [], [], 0.06)
+                if ready:
+                    break
+                connection.send(b'x')
+                sent += 1
+            response = connection.getresponse()
+            status = response.status
+            response.read()
+        except (ConnectionError, http.client.RemoteDisconnected):
+            # After the absolute cleanup deadline, a deliberately incomplete
+            # sender can race connection teardown. Windows may reset instead
+            # of delivering the error body; either outcome must reject work.
+            disconnected = True
         # Some input arrived, but rejection did not wait for all 4 KiB or
         # reset its total wait budget whenever another byte appeared.
         assert 1 <= sent < 20
-        response = connection.getresponse()
-        assert response.status == 404
-        response.read()
+        assert status == 404 or (status is None and disconnected)
+        assert time.monotonic() - started < 2
         assert not transport.coordinator.status().paired
     finally:
         connection.close()
