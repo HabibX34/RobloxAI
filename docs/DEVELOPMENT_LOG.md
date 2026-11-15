@@ -130,3 +130,14 @@ incorrectly demanded a delivered 404. It now accepts bounded disconnection
 only before any HTTP status is received; a 200 response still fails. Ordinary
 complete-body rejection continues to require a 404. The runtime source did
 not need another change. [Retained matrix](evidence/2026-11-15/github-ci-http-followup.json)
+
+The following [matrix run](https://github.com/HabibX34/RobloxAI/actions/runs/43738453930)
+passed Windows 3.11 (4,619 tests, 214 subtests) and both Ubuntu jobs. Windows
+3.14 passed 4,618 tests and hit the same early-close/reset race in the older
+V2 malformed-header test helper. It sent headers and body separately while
+the reviewed V2 server could reject framing before the second send.
+The helper now sends each complete fixture in one write and retains exact
+400/403/404 assertions. Separate incomplete-socket timeout/overload tests remain.
+The V2 runtime and all ten connection pins are unchanged. Focused V2 HTTP,
+session, binding and evidence checks: **116 passed, 1 skipped, 25 subtests**
+(6.39s). [Retained matrix](evidence/2026-11-15/github-ci-v2-header-followup.json)

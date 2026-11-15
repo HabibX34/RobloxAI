@@ -17,6 +17,7 @@ no model or Studio connection.
 | [windows-full-suite-before-ci.txt](windows-full-suite-before-ci.txt) | Passing local regression after LF correction, before CI follow-up |
 | [github-ci-initial.json](github-ci-initial.json) | Initial matrix results, including the two Windows failures and their diagnoses |
 | [github-ci-http-followup.json](github-ci-http-followup.json) | Runtime fixes passed three jobs; the incomplete-request test needed a Windows reset expectation |
+| [github-ci-v2-header-followup.json](github-ci-v2-header-followup.json) | Windows 3.11 passed; the older V2 malformed-header helper needed complete-request writes |
 | [windows-full-suite.txt](windows-full-suite.txt) | Full regression after HTTP rejection and deterministic test fixes |
 
 Final result: **4,599 passed, 20 skipped, 214 subtests passed in 196.70s**.

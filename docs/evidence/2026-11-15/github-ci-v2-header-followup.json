@@ -1,0 +1,49 @@
+{
+  "schema": "robloxai-ci-validation-v1",
+  "run_id": 43738453930,
+  "source_head": "4b73cfe140598c09360128cb487d1bdb1446500b",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43738453930",
+  "jobs": [
+    {
+      "job_id": 132886159784,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 133.64
+    },
+    {
+      "job_id": 132886160030,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4619,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 200.09
+    },
+    {
+      "job_id": 132886160034,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "failure",
+      "failed": 1,
+      "passed": 4618,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 285.84
+    },
+    {
+      "job_id": 132886160066,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 122.72
+    }
+  ],
+  "finding": "Windows 3.14 encountered WinError 10053 in the existing malformed Content-Type V2 header test. Its helper sent headers and body separately while the pinned server could reject immediately. The helper now sends each complete fixture in one write and keeps strict HTTP-status checks; V2 runtime and all source pins remain unchanged."
+}

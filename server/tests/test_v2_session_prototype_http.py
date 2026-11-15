@@ -23,13 +23,23 @@ def server(tmp_path):
     host.close();j.close()
 
 
-def request(host,path,body,headers=(),method='POST'):
-    conn=http.client.HTTPConnection('127.0.0.1',host.port,timeout=3);raw=json.dumps(body).encode()
-    try:
-        conn.putrequest(method,path,skip_host=True)
-        for k,v in [('Host',f'127.0.0.1:{host.port}'),('Content-Type','application/json'),('Content-Length',str(len(raw))),*headers]:conn.putheader(k,v)
-        conn.endheaders(raw);r=conn.getresponse();return r.status,json.loads(r.read()),r.getheader('X-RobloxAI-Session')
-    finally:conn.close()
+def request(host,path,body,headers=(),method='POST',*,raw=None):
+    """Send a complete fixture in one write, retaining duplicate headers.
+
+    These cases assert exact HTTP rejection statuses, not fragmented-input
+    teardown behavior. A header-first/body-second send can race the pinned
+    server's early rejection and reset on Windows. Slow-body and overload
+    behavior remain separately exercised below with raw incomplete sockets.
+    """
+    raw = json.dumps(body).encode() if raw is None else raw
+    fields = [('Host',f'127.0.0.1:{host.port}'),('Accept-Encoding','identity'),
+              ('Content-Type','application/json'),('Content-Length',str(len(raw))),*headers]
+    head = f'{method} {path} HTTP/1.1\r\n' + ''.join(f'{k}: {v}\r\n' for k,v in fields) + '\r\n'
+    with socket.create_connection(('127.0.0.1',host.port),timeout=3) as connection:
+        connection.sendall(head.encode('latin-1') + raw)
+        with http.client.HTTPResponse(connection,method=method) as response:
+            response.begin()
+            return response.status,json.loads(response.read()),response.getheader('X-RobloxAI-Session')
 
 
 def paired(host,c):
@@ -87,11 +97,8 @@ def test_default_and_self_test_cli(tmp_path):
 @pytest.mark.parametrize('raw',[b'{"protocol":1,"protocol":2}',b' '*4097,b'['*1200+b']'*1200],ids=['duplicate-json','oversize-body','deep-json'])
 def test_real_http_malformed_body(server,raw):
     host,c=server;t,h=c.local_pairing_material()
-    conn=http.client.HTTPConnection('127.0.0.1',host.port,timeout=3)
-    try:
-        conn.request('POST','/v2/pair',raw,{'Content-Type':'application/json','X-RobloxAI-Token':t})
-        r=conn.getresponse();r.read();assert r.status==400
-    finally:conn.close()
+    status,_,_=request(host,'/v2/pair',None,[('X-RobloxAI-Token',t)],raw=raw)
+    assert status==400
 
 
 def test_handler_pool_refuses_overload_without_extra_worker(server):
