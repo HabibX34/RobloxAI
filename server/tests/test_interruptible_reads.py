@@ -12,6 +12,7 @@ import sys
 from threading import Event
 import time
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 from app.services.autonomy_policy import AutonomyBudgetError
@@ -141,13 +142,27 @@ class ReadControlHTTPTests(unittest.TestCase):
                 self.assertFalse(bridge._tickets)
 
     def test_controlled_job_deadline_discards_pending_read(self):
-        with self.owner.claim(self.intent) as attempt:
+        # Expire only after a read ticket exists. A real one-second deadline
+        # can elapse during pairing/setup on a loaded Windows runner, which
+        # correctly reserves zero actions but never tests ticket withdrawal.
+        now = [1000]
+        with self.owner.claim(self.intent) as attempt, patch.object(
+                self.store, '_runtime_now', side_effect=lambda: now[0]):
             runtime = DurableJobRuntime(self.store, attempt.attempt_id, JobRuntimeLimits(seconds=1))
             with self.connected() as (bridge, server, session):
                 controller = GroundedInspectionRun(self.policy, StudioInspector(bridge), lambda *_: None,
                     runtime=runtime, discover_module=True, interruptible_transports=True)
-                result = controller.run(peer.GOAL, project_name='Local', root=peer.ROOT,
-                    checkpoint_store=self.store, job_attempt_id=attempt.attempt_id)
+                enqueue = bridge.enqueue_read
+                tickets = []
+                def expire_after_enqueue(*args, **kwargs):
+                    ticket = enqueue(*args, **kwargs)
+                    tickets.append(ticket)
+                    now[0] = 1001
+                    return ticket
+                with patch.object(bridge, 'enqueue_read', side_effect=expire_after_enqueue):
+                    result = controller.run(peer.GOAL, project_name='Local', root=peer.ROOT,
+                        checkpoint_store=self.store, job_attempt_id=attempt.attempt_id)
+                self.assertEqual(len(tickets), 1)
                 self.assertEqual((result.status, result.reason), ('budget_exhausted', 'job_deadline_exhausted'))
                 self.assertFalse(bridge._tickets)
                 self.assertFalse(bridge._pending)

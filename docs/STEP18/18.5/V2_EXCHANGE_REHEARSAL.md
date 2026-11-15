@@ -13,8 +13,8 @@ quarantined, and same-directory restart refused with exit 1. Journal bytes
 were unchanged by audit and refusal. All 38 rehearsal tests passed with
 resource warnings treated as errors. Combined launcher/existing CLI/rehearsal
 checks passed 61 tests and 65 subtests on isolated CPython 3.14.
-Final Windows regression passed **4,595 tests and 214 subtests**, with 20 skips
-in 197.71s, after correcting Lua checkout line endings.
+Final Windows regression passed **4,599 tests and 214 subtests**, with 20 skips
+in 196.70s, after correcting Lua checkout line endings.
 [Evidence and commands](../../evidence/2026-11-15/README.md) and
 [development record](../../DEVELOPMENT_LOG.md).
 

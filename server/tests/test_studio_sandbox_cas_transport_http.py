@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import http.client
 import json
+import select
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -113,6 +115,79 @@ def test_real_loopback_poll_rejects_replay(transport):
 def test_http_has_no_write_or_queue_endpoints(transport, route):
     code, data = request(transport, route, {"source": "return 99"})
     assert code == 404 and data["code"] == "unknown_route"
+
+
+def split_rejected_request(transport, length):
+    """Send headers separately to expose an early-close/unread-body race."""
+    connection = http.client.HTTPConnection("127.0.0.1", transport.port, timeout=3)
+    connection.putrequest("POST", "/queue")
+    connection.putheader("Content-Type", "application/json")
+    connection.putheader("Content-Length", str(length))
+    connection.endheaders()
+    return connection
+
+
+def test_small_split_body_is_drained_before_unknown_route_reply(transport):
+    payload = b'{"source":"inert test text"}'
+    connection = split_rejected_request(transport, len(payload))
+    try:
+        # Closing before the second send can abort a Windows connection before
+        # the caller receives its 404. The bounded drain must allow this split.
+        ready, _, _ = select.select([connection.sock], [], [], 0.03)
+        assert not ready
+        connection.send(payload)
+        response = connection.getresponse()
+        assert response.status == 404
+        assert json.loads(response.read())["code"] == "unknown_route"
+        assert not transport.coordinator.status().paired
+    finally:
+        connection.close()
+
+
+def test_rejection_drain_does_not_wait_forever_for_missing_body(transport):
+    connection = split_rejected_request(transport, cas.MAX_JSON_BYTES)
+    started = time.monotonic()
+    try:
+        response = connection.getresponse()
+        assert response.status == 404
+        response.read()
+        assert time.monotonic() - started < 2
+    finally:
+        connection.close()
+
+
+def test_rejection_drain_refuses_oversize_lengths_without_reading(transport):
+    connection = split_rejected_request(transport, cas.MAX_JSON_BYTES + 1)
+    started = time.monotonic()
+    try:
+        response = connection.getresponse()
+        assert response.status == 404
+        response.read()
+        assert time.monotonic() - started < 2
+    finally:
+        connection.close()
+
+
+def test_drip_fed_rejected_body_cannot_extend_absolute_drain_deadline(transport):
+    connection = split_rejected_request(transport, cas.MAX_JSON_BYTES)
+    started = time.monotonic()
+    try:
+        sent = 0
+        while time.monotonic() - started < 2:
+            ready, _, _ = select.select([connection.sock], [], [], 0.06)
+            if ready:
+                break
+            connection.send(b'x')
+            sent += 1
+        # Some input arrived, but rejection did not wait for all 4 KiB or
+        # reset its total wait budget whenever another byte appeared.
+        assert 1 <= sent < 20
+        response = connection.getresponse()
+        assert response.status == 404
+        response.read()
+        assert not transport.coordinator.status().paired
+    finally:
+        connection.close()
 
 
 def test_pair_rejects_cross_site_origin(transport):

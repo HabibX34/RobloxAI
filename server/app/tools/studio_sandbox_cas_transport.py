@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | ISOLATED AUTHENTICATED SANDBOX CAS TRANSPORT
 # File: server/app/tools/studio_sandbox_cas_transport.py
-# Version: 0.1.0 (development Step 18.2)
+# Version: 0.1.1 (development Step 18.2; bounded HTTP rejection cleanup)
 # Purpose: Pair an isolated Studio CAS lab on localhost and queue ONE fixed,
 #          manually confirmed sandbox-fixture action per process lifetime.
 # Security: NEVER connects to the existing read-only Studio bridge. No model
@@ -303,7 +303,42 @@ class LocalSandboxCASTransport:
                 self.wfile.write(encoded)
 
             def do_GET(self) -> None:
-                self._send(405, {"type": "error", "code": "post_only"})
+                self._reject(405, "post_only")
+
+            def _reject(self, status: int, reason: str) -> None:
+                """Discard a small framed body before closing an error reply.
+
+                An early close with unread POST bytes can reset the socket on
+                Windows before the client sees its rejection. This cleanup
+                never parses data or calls the coordinator. Invalid/duplicate
+                lengths, transfer encodings and bodies over 4 KiB are not read.
+                One absolute 250 ms deadline also bounds missing/drip-fed input.
+                """
+                lengths = self.headers.get_all("Content-Length", [])
+                if (len(lengths) == 1 and self.headers.get_all("Transfer-Encoding") is None
+                        and len(lengths[0]) <= 4 and lengths[0].isascii() and lengths[0].isdigit()
+                        and 0 < int(lengths[0]) <= MAX_JSON_BYTES):
+                    remaining = int(lengths[0])
+                    deadline = time.monotonic() + 0.25
+                    previous_timeout = self.connection.gettimeout()
+                    try:
+                        while remaining:
+                            seconds = deadline - time.monotonic()
+                            if seconds <= 0:
+                                break
+                            self.connection.settimeout(seconds)
+                            chunk = self.rfile.read1(remaining)
+                            if not chunk:
+                                break
+                            remaining -= len(chunk)
+                    except OSError:
+                        # A missing or disconnected body cannot turn rejection
+                        # into a successful dispatch, retry or authorization.
+                        pass
+                    finally:
+                        self.connection.settimeout(previous_timeout)
+                self.close_connection = True
+                self._send(status, {"type": "error", "code": reason})
 
             def do_POST(self) -> None:
                 # Guard browser requests and DNS rebinding even though server
@@ -311,13 +346,13 @@ class LocalSandboxCASTransport:
                 host = self.headers.get("Host", "")
                 valid_hosts = {f"127.0.0.1:{parent.port}", f"localhost:{parent.port}"}
                 if host not in valid_hosts or self.headers.get("Origin") is not None:
-                    self._send(403, {"type": "error", "code": "invalid_origin"})
+                    self._reject(403, "invalid_origin")
                     return
                 if self.path not in ("/pair", "/poll", "/result"):
-                    self._send(404, {"type": "error", "code": "unknown_route"})
+                    self._reject(404, "unknown_route")
                     return
                 if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
-                    self._send(415, {"type": "error", "code": "json_required"})
+                    self._reject(415, "json_required")
                     return
                 try:
                     raw_length = self.headers.get("Content-Length")

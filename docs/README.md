@@ -7,7 +7,7 @@ Start with [implementation status](IMPLEMENTATION_STATUS.md), the dated
 This batch verifies v0.18 source parity with the developer's new upstream sync, adds pinned
 dependencies and setup/chat/test commands, fixes the active profile's missing
 output-token limit and Windows Lua checkout bytes, and adds regression CI.
-Local Windows regression passed **4,595 tests and 214 subtests**, with 20 skips.
+Local Windows regression passed **4,599 tests and 214 subtests**, with 20 skips.
 The supplied [historical audit reports](reference_reports/README.md) are
 retained unchanged. Steps 18–20 remain in progress; native connection evidence
 is ready for manual review and general write acceptance remains open.

@@ -1,10 +1,10 @@
 # RobloxAI — Step 18.5 engineering reference
 
-**Status reconciled:** 2026-11-07 (Asia/Riyadh); historical evidence dates retained.
+**Status reconciled:** 2026-11-15 (Asia/Riyadh); historical evidence dates retained.
 **Repository:** `HabibX34/RobloxAI`, `main`
-**Current candidate baseline:** `0d3253e006c577f5d732f78515d2d48b4c4327b6` (host binding/correlation).
-**Current accepted Windows checkpoint for this workstream:** [connection-peer offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): **4,246 passed / 20 skipped** at that recorded run. Later overall regression belongs to subsequent Step 19/20 milestones.
-**Next native gate:** [connection-only Studio peer and supervised lab](V2_CONNECTION_PEER.md). Default disabled, no commands or lease. Windows offline acceptance is complete; supervised native Studio acceptance remains pending. Broader Step 18 remains open. See the [full Steps 18–20 plan](../../STEPS18_20_COMPLETION_PLAN.md).
+**Current integration baseline:** `8017afb25fe21bb51c8348f4100f40172cc435b1`, including all seven v0.18 files.
+**Current local Windows regression:** **4,599 passed / 20 skipped / 214 subtests**, 196.70s. Synthetic exchange, separate audit and restart refusal are captured in the [15 November evidence](../../evidence/2026-11-15/README.md). Earlier 4,246-pass connection-peer acceptance remains a historical milestone.
+**Next native gate:** all five connection scenarios are eligible for manual review, with `native_gate_accepted: false`. Trusted current read/policy/approval binding and a separately reviewed native command/editor transport remain open. See [current status](../../IMPLEMENTATION_STATUS.md), the [exchange guide](V2_EXCHANGE_REHEARSAL.md) and the [Steps 18–20 plan](../../STEPS18_20_COMPLETION_PLAN.md).
 
 This directory is the durable reference for the Step 18.5 sequence. It summarizes **what exists**, **what was actually tested**, **what remains unverified**, and **what must stay disabled**. The Python/Luau source and the *current* audit are authoritative for behavior; documentation alone is never a permission, safety proof or source of Studio truth.
 

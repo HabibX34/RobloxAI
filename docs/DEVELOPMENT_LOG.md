@@ -63,7 +63,7 @@ boundaries are preserved.
 | Same-directory restart | Refused with exit 1; journal hash unchanged |
 | First full Windows suite | 4,593 passed, 2 failed, 20 skipped, 214 subtests; 215.70s. Both failures were the Lua CRLF issue |
 | Plugin checks after LF correction | 68 passed, 4 skipped, 0.46s |
-| Final full Windows suite | **4,595 passed, 20 skipped, 214 subtests passed, 197.71s** |
+| Full Windows suite before CI follow-up | **4,595 passed, 20 skipped, 214 subtests passed, 197.71s** |
 
 The PATH `python` was MSYS Python without pip/pytest. Setup uses explicit
 CPython and an isolated environment. Sandboxed socket tests received WinError
@@ -82,3 +82,41 @@ Steps 18–20 remain open. Five native connection scenarios were reported
 eligible on 11 November; this batch provides no new native gate decision or
 Studio mutation experiment. Live Ollama generation is outside this automated
 validation scope.
+
+### CI follow-up — Windows rejection and deadline checks
+
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30) was opened after local
+validation. The [first CI run](https://github.com/HabibX34/RobloxAI/actions/runs/43736222401)
+passed both Ubuntu jobs (4,613 tests, 2 skips, 214 subtests each). Each Windows
+job had one failure, with 4,614 other tests and 214 subtests passing. Hosted
+Windows supports the symlink cases skipped on the local workstation, so its
+total is higher. [Initial job evidence](evidence/2026-11-15/github-ci-initial.json)
+
+- Python 3.11 encountered WinError 10053 on the existing `/queue` rejection
+  check. The legacy sandbox server replied and closed before consuming a
+  small POST body. A split-headers/body regression reproduced the early close.
+  Added rejection-only cleanup for valid, singly framed bodies up to 4 KiB,
+  with an absolute 250 ms deadline. It never parses the body or calls the
+  coordinator. Oversized/duplicate/chunked framing is not drained; all
+  existing route, origin, content-type and authorization checks remain.
+- Python 3.14's deadline test spent its one-second budget in setup, correctly
+  reserving zero actions. The test now uses the existing clock seam and
+  expires immediately after one real ticket is enqueued. It still requires
+  one charged action and complete ticket withdrawal. Production deadline
+  behavior is unchanged.
+- Four new HTTP cases verify split bodies, missing input, oversized input and
+  slow input against the absolute drain deadline. Focused sandbox/connection
+  compatibility: **206 passed, 1 skipped, 25 subtests** (25.91s). Deadline/runtime
+  HTTP checks: **14 passed, 8 subtests** (2.29s).
+- Refreshed the Step 18.5 index/handoff so their current checkpoint links lead
+  to the new evidence rather than the earlier 4,246-pass milestone.
+
+The earlier local suite is preserved as
+[windows-full-suite-before-ci.txt](evidence/2026-11-15/windows-full-suite-before-ci.txt).
+The final post-fix regression is retained separately in
+[windows-full-suite.txt](evidence/2026-11-15/windows-full-suite.txt).
+
+**Post-fix local full regression:** 4,599 passed, 20 skipped, 214 subtests
+passed in 196.70s. All ten reviewed connection source pins still match.
+The changes are additional fixes on PR #30; the first CI run is not reported
+as green. Fresh matrix validation is tracked on the pull request.

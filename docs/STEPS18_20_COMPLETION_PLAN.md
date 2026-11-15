@@ -8,7 +8,7 @@ scenarios were reported eligible for manual review on 11 November; the report
 still has `native_gate_accepted: false`. Seven v0.18 exchange files documented
 on GitHub but initially missing from `main` were located locally. During this
 batch, `main` advanced to `8017afb` with all seven files; they match the tested
-local package. Final Windows regression passed **4,595 tests and 214 subtests**
+local package. Final Windows regression passed **4,599 tests and 214 subtests**
 with 20 skips. Explicit synthetic rehearsal/audit/restart-refusal
 evidence is [retained](evidence/2026-11-15/README.md).
 

@@ -32,12 +32,17 @@ which is the integration base for the pull request.
    correction. Reviewed LF source hashes remain unchanged.
 6. Added Windows/Ubuntu Python 3.11/3.14 CI, corrected the root README,
    retained both supplied reports and recorded source-free local evidence.
+7. Fixed an HTTP early-close race identified by Windows CI and made the
+   pending-read deadline test independent of setup speed. Four additional
+   HTTP tests cover bounded rejection cleanup; existing authorization and
+   production deadline behavior are preserved. The initial CI failures and
+   diagnoses are retained in the [development log](DEVELOPMENT_LOG.md).
 
 Focused validation: **61 tests and 65 subtests passed** on Windows, CPython
 3.14.4. The restored 38-test rehearsal suite also passed with resource warnings
 treated as errors on the existing CPython 3.15 environment. Plugin regression
 after LF correction: **68 passed, 4 skipped**. Final full Windows regression:
-**4,595 passed, 20 skipped, 214 subtests passed in 197.71s**. See the
+**4,599 passed, 20 skipped, 214 subtests passed in 196.70s**. See the
 [development log](DEVELOPMENT_LOG.md) and
 [retained output](evidence/2026-11-15/windows-full-suite.txt).
 

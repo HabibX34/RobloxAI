@@ -1,0 +1,58 @@
+{
+  "schema": "robloxai-ci-validation-v1",
+  "run_id": 43736222401,
+  "source_head": "26de76398fefb207c84943e232d34da73e81e67b",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43736222401",
+  "native_studio_acceptance": false,
+  "jobs": [
+    {
+      "job_id": 132879298309,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4613,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 151.78,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43736222401/job/132879298309"
+    },
+    {
+      "job_id": 132879298638,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "failure",
+      "failed": 1,
+      "passed": 4614,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 384.65,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43736222401/job/132879298638"
+    },
+    {
+      "job_id": 132879298651,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "failure",
+      "failed": 1,
+      "passed": 4614,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 252.86,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43736222401/job/132879298651"
+    },
+    {
+      "job_id": 132879298695,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4613,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 108.52,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43736222401/job/132879298695"
+    }
+  ],
+  "findings": [
+    "Windows 3.11: unknown-route HTTP rejection could close before its small body arrived (WinError 10053).",
+    "Windows 3.14: one-second deadline test could expire during setup, before the intended read reservation.",
+    "Both Ubuntu jobs passed. These initial failures are retained; subsequent fixes require a new full run."
+  ]
+}

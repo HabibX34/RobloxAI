@@ -14,9 +14,11 @@ no model or Studio connection.
 | [exchange-validation.json](exchange-validation.json) | Matching reports and unchanged journal hashes |
 | [chat-smoke.json](chat-smoke.json) | Real CLI startup/context/exit; private SQLite data; historical database unchanged |
 | [windows-full-suite-initial.txt](windows-full-suite-initial.txt) | First regression; two Windows Lua line-ending failures identified |
-| [windows-full-suite.txt](windows-full-suite.txt) | Full regression after LF checkout correction |
+| [windows-full-suite-before-ci.txt](windows-full-suite-before-ci.txt) | Passing local regression after LF correction, before CI follow-up |
+| [github-ci-initial.json](github-ci-initial.json) | Initial matrix results, including the two Windows failures and their diagnoses |
+| [windows-full-suite.txt](windows-full-suite.txt) | Full regression after HTTP rejection and deterministic test fixes |
 
-Final result: **4,595 passed, 20 skipped, 214 subtests passed in 197.71s**.
+Final result: **4,599 passed, 20 skipped, 214 subtests passed in 196.70s**.
 
 Commands run from `server` using `.venv/Scripts/python.exe`:
 
