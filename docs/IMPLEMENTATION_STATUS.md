@@ -1,5 +1,18 @@
 # Current implementation status
 
+## Continuation checkpoint — 16 November 2026
+
+The next writing/release milestone needs a user trust-model decision before
+its acceptance criteria can be implemented honestly. The current design
+requires independent Studio identity and an external atomic authorization
+guarantee; the inspected API evidence does not establish those guarantees.
+No Studio instance is currently connected. A concrete comparison and proposed
+disposable native test scope are in
+[release trust decision](STEP18/RELEASE_TRUST_DECISION.md).
+This is a pending decision, not a completed stage or a change to permissions.
+
+## Validated foundation checkpoint — 15 November 2026
+
 Updated **15 November 2026, Asia/Riyadh**. Inspected GitHub baseline:
 [`585f766`](https://github.com/HabibX34/RobloxAI/commit/585f766316c0ada8fd35401a49a8522ab1232a06).
 Use this page for the current batch; dated issue archives and supplied audit

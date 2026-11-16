@@ -187,3 +187,35 @@ outcomes are all under `docs`. The readiness publication fix concerns
 synthetic instrumentation; it does not establish a native Studio authority
 fence. Steps 18–20 and the later roadmap remain open as described in
 [implementation status](IMPLEMENTATION_STATUS.md).
+
+## 16 November 2026 — Continued roadmap review and required user decision
+
+The user requested sustained development until all 28 steps are complete or
+a question is necessary. Rechecked the clean checkout, current GitHub issues,
+PR #30 and `main`. PR #30 remains open and mergeable; `main` is still
+`8017afb25fe21bb51c8348f4100f40172cc435b1`. Steps 1–17 are closed; Steps 18–28
+remain open in the existing issue mapping.
+
+Reviewed the Step 18 trust model, acceptance gates, shared completion plan,
+read-session binding and trusted scoped dispatcher. The existing release
+contract explicitly blocks production/model-controlled writing until stronger
+identity and mutation-time requirements are met or explicitly revised.
+Rechecked the official ScriptEditorService/StudioService documentation: the
+reviewed methods do not establish that external atomic guarantee. This is a
+design inference and not a universal impossibility claim.
+
+The Studio MCP inventory returned zero instances, and the process inventory
+found no running Studio process. No game, plugin installation, private
+journal, permission or runtime source was modified. More Python simulations
+cannot replace the required trust choice or native evidence.
+
+Prepared the concrete [release decision](STEP18/RELEASE_TRUST_DECISION.md):
+trusted local Studio with existing permission/conflict/backup/uncertainty
+controls and a new disposable test place, versus retaining the existing strict
+release requirements. The explicit residual risk is that one previously
+authorized edit may finish after a backend disconnect.
+
+No full regression rerun was needed for this documentation-only review.
+The previously recorded implementation validation remains applicable. Work
+that depends on this release choice awaits the user's answer; no stage has
+been closed to bypass its acceptance criteria.

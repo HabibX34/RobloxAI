@@ -1,5 +1,13 @@
 # ROBLOXAI documentation
 
+## Current decision — 16 November 2026
+
+Continuation identified a required release trust-model choice before the
+next live writer milestone. See the concrete
+[decision and native acceptance scope](STEP18/RELEASE_TRUST_DECISION.md).
+The current strict guarantees remain in effect; no Studio is connected and
+no new native acceptance or stage completion is claimed.
+
 ## Current development — 15 November 2026
 
 Start with [implementation status](IMPLEMENTATION_STATUS.md), the dated
