@@ -1,0 +1,194 @@
+================================== FAILURES ===================================
+2026-11-18T16:04:59.8099648Z ________ test_resume_after_s3_revalidates_every_saved_read[match-8-7] _________
+2026-11-18T16:04:59.8100236Z 
+2026-11-18T16:04:59.8100770Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_resume_after_s3_revalidat1')
+2026-11-18T16:04:59.8101635Z mode = 'match', step_count = 8, pause_at = 7
+2026-11-18T16:04:59.8101913Z 
+2026-11-18T16:04:59.8102818Z     @pytest.mark.parametrize(("mode", "step_count", "pause_at"), [
+2026-11-18T16:04:59.8103353Z         ("match", 4, 3), ("match", 8, 7), ("changed", 4, 3),
+2026-11-18T16:04:59.8103810Z         ("tampered", 4, 3), ("gap", 4, 3), ("later_decision", 4, 3),
+2026-11-18T16:04:59.8104247Z     ])
+2026-11-18T16:04:59.8104713Z     def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count, pause_at):
+2026-11-18T16:04:59.8105300Z         path = tmp_path / "recovery.sqlite3"
+2026-11-18T16:04:59.8105680Z         owner = InspectionJobOwner(path)
+2026-11-18T16:04:59.8106081Z         policy = AutonomyPolicy(policy_from_config({}))
+2026-11-18T16:04:59.8106493Z         root = ("ServerScriptService",)
+2026-11-18T16:04:59.8106851Z         goal = "Read three observed modules"
+2026-11-18T16:04:59.8107250Z         fingerprint = inspection_intent_fingerprint(
+2026-11-18T16:04:59.8107718Z             policy, goal=goal, project_name="Local", root=root, depth=2,
+2026-11-18T16:04:59.8108328Z             discover_module=False, model_settings={"select_observed_modules": True},
+2026-11-18T16:04:59.8108806Z         )
+2026-11-18T16:04:59.8109049Z         calls = []
+2026-11-18T16:04:59.8109308Z     
+2026-11-18T16:04:59.8109557Z         class Interrupted(Exception):
+2026-11-18T16:04:59.8109893Z             pass
+2026-11-18T16:04:59.8110155Z     
+2026-11-18T16:04:59.8110393Z         def stop():
+2026-11-18T16:04:59.8110661Z             raise Interrupted
+2026-11-18T16:04:59.8110958Z     
+2026-11-18T16:04:59.8111223Z         def generate(prompt, system=None):
+2026-11-18T16:04:59.8111597Z             if not calls:
+2026-11-18T16:04:59.8111914Z                 calls.append("plan")
+2026-11-18T16:04:59.8112501Z                 return json.dumps({
+2026-11-18T16:04:59.8113013Z                     "schema_version": 1, "goal": goal, "assumptions": [], "open_questions": [],
+2026-11-18T16:04:59.8113518Z                     "steps": [
+2026-11-18T16:04:59.8114012Z                         {"id": f"S{index}", "title": f"Inspect {index}", "description": f"Read step {index}",
+2026-11-18T16:04:59.8114802Z                          "kind": "inspect", "depends_on": [] if index == 1 else [f"S{index - 1}"]}
+2026-11-18T16:04:59.8115369Z                         for index in range(1, step_count + 1)
+2026-11-18T16:04:59.8115745Z                     ],
+2026-11-18T16:04:59.8116008Z                 })
+2026-11-18T16:04:59.8116297Z             choice = json.loads(prompt)
+2026-11-18T16:04:59.8116664Z             calls.append(choice["step_description"])
+2026-11-18T16:04:59.8117063Z             assert "source" not in choice
+2026-11-18T16:04:59.8117609Z             assert choice["untrusted_observed_candidates"][0]["path"][-1] in set("ABCDEFG")
+2026-11-18T16:04:59.8118164Z             return '{"candidate":1}'
+2026-11-18T16:04:59.8118472Z     
+2026-11-18T16:04:59.8118739Z         def run_attempt(attempt, *, first):
+2026-11-18T16:04:59.8119132Z             bridge = StudioBridge(pairing_token=TOKEN)
+2026-11-18T16:04:59.8119558Z             server = LocalStudioBridgeServer(bridge, port=0)
+2026-11-18T16:04:59.8120520Z             server.start()
+2026-11-18T16:04:59.8120838Z             try:
+2026-11-18T16:04:59.8121134Z                 code, session = pair(server)
+2026-11-18T16:04:59.8121489Z                 assert code == 200
+2026-11-18T16:04:59.8121848Z                 controller = GroundedInspectionRun(
+2026-11-18T16:04:59.8122399Z                     policy, StudioInspector(bridge), Mock(return_value=Mock(generate=generate)),
+2026-11-18T16:04:59.8123053Z                     total_output_tokens=step_count * 512, output_tokens_per_call=512,
+2026-11-18T16:04:59.8123871Z                 )
+2026-11-18T16:04:59.8124196Z                 with ThreadPoolExecutor(max_workers=1) as pool:
+2026-11-18T16:04:59.8124598Z                     future = pool.submit(
+2026-11-18T16:04:59.8125033Z                         controller.run, goal, project_name="Local", root=root,
+2026-11-18T16:04:59.8125613Z                         checkpoint_store=owner.store, job_attempt_id=attempt.attempt_id,
+2026-11-18T16:04:59.8126214Z                         resume_source=attempt.resume_source, select_observed_modules=True,
+2026-11-18T16:04:59.8126835Z                         pause_step=f"S{pause_at}" if first and mode != "later_decision" else None,
+2026-11-18T16:04:59.8127442Z                         pause_saved=stop if first and mode != "later_decision" else None,
+2026-11-18T16:04:59.8127928Z                     )
+2026-11-18T16:04:59.8128206Z                     sequence = 0
+2026-11-18T16:04:59.8128513Z                     operations = []
+2026-11-18T16:04:59.8128859Z                     deadline = time.monotonic() + 8
+2026-11-18T16:04:59.8129307Z                     while not future.done() and time.monotonic() < deadline:
+2026-11-18T16:04:59.8129715Z                         sequence += 1
+2026-11-18T16:04:59.8130075Z                         code, request = post(server, "/v1/poll", {
+2026-11-18T16:04:59.8130591Z                             "type": "poll", "session_id": session["session_id"], "sequence": sequence,
+2026-11-18T16:04:59.8131075Z                         })
+2026-11-18T16:04:59.8131380Z                         assert code == 200
+2026-11-18T16:04:59.8131719Z                         if request["type"] == "idle":
+2026-11-18T16:04:59.8132072Z                             time.sleep(0.005)
+2026-11-18T16:04:59.8132645Z                             continue
+2026-11-18T16:04:59.8132987Z                         operations.append(request["operation"])
+2026-11-18T16:04:59.8133394Z                         reply = answer(request)
+2026-11-18T16:04:59.8133816Z                         if request["operation"] == "studio.inspect_hierarchy":
+2026-11-18T16:04:59.8134291Z                             nodes = reply["result"]["nodes"]
+2026-11-18T16:04:59.8134715Z                             nodes[0]["child_count"] = step_count - 1
+2026-11-18T16:04:59.8135128Z                             nodes.extend({
+2026-11-18T16:04:59.8135606Z                                 "path": [*root, name], "class_name": "ModuleScript", "child_count": 0,
+2026-11-18T16:04:59.8136129Z                             } for name in "ABCDEFG"[:step_count - 1])
+2026-11-18T16:04:59.8136499Z                         else:
+2026-11-18T16:04:59.8136928Z                             assert request["target"] == [*root, "ABCDEFG"[len(operations) - 2]]
+2026-11-18T16:04:59.8137536Z                             if not first and mode == "changed" and request["target"][-1] == "B":
+2026-11-18T16:04:59.8138625Z                                 source = "return 'changed private source'"
+2026-11-18T16:04:59.8139291Z                                 reply["result"].update(source=source, sha256=hashlib.sha256(source.encode()).hexdigest())
+2026-11-18T16:04:59.8140038Z                             if first and mode == "later_decision" and request["target"][-1] == "C":
+2026-11-18T16:04:59.8140596Z                                 reply = answer(request, error="target_not_found")
+2026-11-18T16:04:59.8141017Z                         sequence += 1
+2026-11-18T16:04:59.8141376Z                         assert post(server, "/v1/result", {
+2026-11-18T16:04:59.8141835Z                             "type": "result", "session_id": session["session_id"],
+2026-11-18T16:04:59.8142307Z                             "sequence": sequence, "response": reply,
+2026-11-18T16:04:59.8142674Z                         })[0] == 200
+2026-11-18T16:04:59.8142984Z                     if first and mode != "later_decision":
+2026-11-18T16:04:59.8143404Z                         with pytest.raises(Interrupted):
+2026-11-18T16:04:59.8143972Z                             future.result(timeout=3)
+2026-11-18T16:04:59.8145149Z                         assert len(operations) == pause_at
+2026-11-18T16:04:59.8145499Z                         return None, operations
+2026-11-18T16:04:59.8145870Z                     return future.result(timeout=3), operations
+2026-11-18T16:04:59.8146251Z             finally:
+2026-11-18T16:04:59.8146550Z                 server.close()
+2026-11-18T16:04:59.8146823Z     
+2026-11-18T16:04:59.8147098Z         with owner.claim(fingerprint) as original:
+2026-11-18T16:04:59.8147481Z             if mode == "later_decision":
+2026-11-18T16:04:59.8147874Z                 with pytest.MonkeyPatch.context() as patch:
+2026-11-18T16:04:59.8148248Z                     def refuse_finish(*_):
+2026-11-18T16:04:59.8148706Z                         raise InspectionCheckpointError("Simulated host interruption.")
+2026-11-18T16:04:59.8149252Z                     patch.setattr(owner.store, "finish", refuse_finish)
+2026-11-18T16:04:59.8149749Z                     outcome, operations = run_attempt(original, first=True)
+2026-11-18T16:04:59.8150368Z                     assert outcome.reason == "checkpoint_unavailable" and len(operations) == 4
+2026-11-18T16:04:59.8150873Z             else:
+2026-11-18T16:04:59.8151152Z                 run_attempt(original, first=True)
+2026-11-18T16:04:59.8151631Z             owner.store.finish_job_attempt(original.attempt_id, "interrupted")
+2026-11-18T16:04:59.8152200Z         old_id = owner.store.get_job(original.job_id)["attempts"][0]["run_id"]
+2026-11-18T16:04:59.8152920Z         old = owner.store.get(old_id)
+2026-11-18T16:04:59.8153213Z         assert old["status"] == "unfinished"
+2026-11-18T16:04:59.8153803Z         assert [step["step_id"] for step in old["historical_steps"]] == [f"S{index}" for index in range(1, pause_at + 1)]
+2026-11-18T16:04:59.8154625Z         assert set(old["read_checkpoint_sha256"]) == {f"S{index}" for index in range(3, pause_at + 1)}
+2026-11-18T16:04:59.8155353Z         with pytest.raises(InspectionCheckpointError, match="later read checkpoints"):
+2026-11-18T16:04:59.8156468Z             owner.store.migrate(6)
+2026-11-18T16:04:59.8156772Z     
+2026-11-18T16:04:59.8157022Z         if mode in {"tampered", "gap"}:
+2026-11-18T16:04:59.8157394Z             with sqlite3.connect(path) as db:
+2026-11-18T16:04:59.8157764Z                 if mode == "tampered":
+2026-11-18T16:04:59.8158278Z                     db.execute("UPDATE inspection_read_checkpoints SET evidence_sha256 = 'changed'")
+2026-11-18T16:04:59.8158793Z                 else:
+2026-11-18T16:04:59.8159110Z                     db.execute("DELETE FROM inspection_s2_checkpoints")
+2026-11-18T16:04:59.8159500Z             db.close()
+2026-11-18T16:04:59.8159825Z         if mode in {"tampered", "gap", "later_decision"}:
+2026-11-18T16:04:59.8160265Z             with pytest.raises(InspectionCheckpointError):
+2026-11-18T16:04:59.8160850Z                 with owner.claim(fingerprint, resume_job=original.job_id, model_planned_resume=True):
+2026-11-18T16:04:59.8161514Z                     pytest.fail("Invalid recovery state was accepted")
+2026-11-18T16:04:59.8162027Z             assert len(owner.store.get_job(original.job_id)["attempts"]) == 1
+2026-11-18T16:04:59.8162471Z             return
+2026-11-18T16:04:59.8162720Z     
+2026-11-18T16:04:59.8163191Z         with owner.claim(fingerprint, resume_job=original.job_id, model_planned_resume=True) as resumed:
+2026-11-18T16:04:59.8164047Z             assert list(resumed.resume_source.read_checkpoints()) == [f"S{index}" for index in range(2, pause_at + 1)]
+2026-11-18T16:04:59.8164744Z >           outcome, operations = run_attempt(resumed, first=False)
+2026-11-18T16:04:59.8165209Z                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18T16:04:59.8165472Z 
+2026-11-18T16:04:59.8165643Z tests\test_inspection_read_recovery.py:159: 
+2026-11-18T16:04:59.8166072Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-18T16:04:59.8167180Z tests\test_inspection_read_recovery.py:120: in run_attempt
+2026-11-18T16:04:59.8167739Z     return future.result(timeout=3), operations
+2026-11-18T16:04:59.8168085Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18T16:04:59.8168449Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-18T16:04:59.8168755Z 
+2026-11-18T16:04:59.8168858Z self = None, timeout = 3
+2026-11-18T16:04:59.8169057Z 
+2026-11-18T16:04:59.8169168Z     def result(self, timeout=None):
+2026-11-18T16:04:59.8169572Z         """Return the result of the call that the future represents.
+2026-11-18T16:04:59.8169980Z     
+2026-11-18T16:04:59.8170215Z         Args:
+2026-11-18T16:04:59.8170544Z             timeout: The number of seconds to wait for the result if the
+2026-11-18T16:04:59.8171055Z                 future isn't done.  If None, then there is no limit on the
+2026-11-18T16:04:59.8171489Z                 wait time.
+2026-11-18T16:04:59.8171776Z     
+2026-11-18T16:04:59.8171999Z         Returns:
+2026-11-18T16:04:59.8172323Z             The result of the call that the future represents.
+2026-11-18T16:04:59.8172703Z     
+2026-11-18T16:04:59.8173233Z         Raises:
+2026-11-18T16:04:59.8173544Z             CancelledError: If the future was cancelled.
+2026-11-18T16:04:59.8174018Z             TimeoutError: If the future didn't finish executing before the
+2026-11-18T16:04:59.8174457Z                 given timeout.
+2026-11-18T16:04:59.8174841Z             Exception: If the call raised then that exception will be
+2026-11-18T16:04:59.8175247Z                 raised.
+2026-11-18T16:04:59.8175470Z         """
+2026-11-18T16:04:59.8175645Z         try:
+2026-11-18T16:04:59.8175901Z             with self._condition:
+2026-11-18T16:04:59.8176284Z                 if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+2026-11-18T16:04:59.8176730Z                     raise CancelledError()
+2026-11-18T16:04:59.8177066Z                 elif self._state == FINISHED:
+2026-11-18T16:04:59.8177431Z                     return self.__get_result()
+2026-11-18T16:04:59.8177754Z     
+2026-11-18T16:04:59.8178682Z                 self._condition.wait(timeout)
+2026-11-18T16:04:59.8179025Z     
+2026-11-18T16:04:59.8179308Z                 if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+2026-11-18T16:04:59.8179721Z                     raise CancelledError()
+2026-11-18T16:04:59.8180056Z                 elif self._state == FINISHED:
+2026-11-18T16:04:59.8180385Z                     return self.__get_result()
+2026-11-18T16:04:59.8180710Z                 else:
+2026-11-18T16:04:59.8180990Z >                   raise TimeoutError()
+2026-11-18T16:04:59.8181316Z E                   TimeoutError
+2026-11-18T16:04:59.8181496Z 
+2026-11-18T16:04:59.8181839Z C:\hostedtoolcache\windows\Python\3.14.10\x64\Lib\concurrent\futures\_base.py:456: TimeoutError
+2026-11-18T16:04:59.8182446Z =========================== short test summary info ===========================
+2026-11-18T16:04:59.8183291Z FAILED tests/test_inspection_read_recovery.py::test_resume_after_s3_revalidates_every_saved_read[match-8-7] - TimeoutError
+2026-11-18T16:04:59.8184042Z 1 failed, 4719 passed, 214 subtests passed in 380.88s (0:06:20)
+2026-11-18T16:05:00.5633058Z ##[error]Process completed with exit code 1.
+2026-11-18T16:05:00.5890807Z
+

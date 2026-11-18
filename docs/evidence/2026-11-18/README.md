@@ -208,6 +208,64 @@ identifies this corrected snapshot without rewriting earlier source hashes.
 The [structured failed repeat run](github-retrieval-repeat-ci-failure.json)
 records all four job conclusions. The fix is pushed only after this local pass.
 
+## Corrected hosted acceptance and integration
+
+All four jobs in [run 44339318115](https://github.com/HabibX34/RobloxAI/actions/runs/44339318115)
+passed on corrected implementation `6eec9e2`:
+
+| Job | Result |
+| --- | --- |
+| Windows Python 3.11 | 4,720 passed; 214 subtests; 361.09s |
+| Windows Python 3.14 | 4,720 passed; 214 subtests; 317.47s |
+| Ubuntu Python 3.11 | 4,718 passed; 2 skipped; 214 subtests; 151.24s |
+| Ubuntu Python 3.14 | 4,718 passed; 2 skipped; 214 subtests; 150.59s |
+
+[Exact corrected CI record](github-retrieval-port-policy-ci-success.json).
+PR #30 merged at `8eff3ca3fb026535e9f25cca4a697c8ab9a0673d`; issues #1,
+#2 and #24 closed. The [fresh integration snapshot](integration-checkpoint.json)
+records all 28 numbered issues: **20 closed**, **8 open**. The final
+documentation follow-up changes no implementation bytes. The release trust
+choice remains pending; no general writer, native-gate acceptance or release
+tag is implied by this component integration.
+
+## Final-record CI recovery fixture follow-up
+
+Documentation PR #31's [run 44341712256](https://github.com/HabibX34/RobloxAI/actions/runs/44341712256)
+passed three jobs but Windows Python 3.14 exposed an older synthetic-peer
+fixture timeout during eight-step read recovery: **4,719 passed, one failed,
+214 subtests in 380.88s**. Its fixed eight-second peer loop could end before
+the bounded controller completed; the trace then showed a future timeout.
+This diagnosis is an inference, not a per-request timing measurement.
+[Retained failure](github-windows314-recovery-fixture-failure.txt).
+
+The test now gives its controller a 30-second policy and services the peer
+through that budget plus five seconds, with explicit cancellation/Bridge
+stop and failure if exceeded. All original assertions remain. Runtime
+policies, source hashes and connection pins are unchanged. The six recovery
+cases passed warning-strict in **4.35s** before the full regression rerun.
+
+The [first local follow-up run](windows-recovery-fixture-initial-failure.txt)
+passed recovery but returned **4,699 passed, one failed, 20 skipped and
+214 subtests in 227.48s** because an older CAS HTTP test split its headers
+and 4 KiB+1 body before an early rejection. Its bounded client now sends one
+complete frame. All 26 original test-function ASTs and strict
+`400 invalid_content_length` checks are retained. Runtime/drain limits are
+unchanged; split malformed traffic still has no guaranteed JSON response.
+Combined warning-strict CAS/recovery checks passed **38 tests in 20.97s**.
+The [structured failed hosted run](github-final-record-recovery-ci-failure.json)
+records the earlier three successful jobs and Windows recovery failure.
+
+The [final complete Windows run](windows-recovery-fixture-full-suite.txt)
+passed **4,700 tests, 20 skips and 214 subtests in 224.39s**.
+[Final source/fixture/evidence manifest](final-fixture-validation.json)
+records 23 preserved recovery assertions, 26 unchanged CAS test-function
+ASTs, the two revised fixture fingerprints, all 21 unchanged implementation
+hashes and exact artifact hashes. Final hosted acceptance is at
+[PR #31 checks](https://github.com/HabibX34/RobloxAI/pull/31/checks); that
+PR requires four passing Windows/Ubuntu Python 3.11/3.14 full-suite jobs
+before merge. No runtime policy, writer permission or native gate changes
+come from these test-fixture corrections.
+
 The final Bridge widget observation was “Disconnected; temporary secret
 cleared.” An initial disconnect attempt while the host was closing did not
 visibly clear it; the later double-click did. The

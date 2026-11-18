@@ -5,11 +5,13 @@
 [Project retrieval](STEP23/PROJECT_RETRIEVAL.md) now connects registered
 knowledge, scoped saved context and explicitly selected read-only Studio
 targets to chat/planning. Native Bridge-to-local-model citation checks passed.
-Full Windows regression passed **4,699 tests / 20 skips / 214 subtests**.
-The [hosted four-job matrix](evidence/2026-11-18/github-retrieval-ci-success.json)
-also passed: Windows 4,719 tests and Ubuntu 4,717 tests with two skips, plus
+Latest full Windows regression passed **4,700 tests / 20 skips / 214 subtests**.
+The [corrected hosted matrix](evidence/2026-11-18/github-retrieval-port-policy-ci-success.json)
+also passed: Windows 4,720 tests and Ubuntu 4,718 tests with two skips, plus
 214 subtests in every job. Steps 21–23 are delivered through
-[PR #30](https://github.com/HabibX34/RobloxAI/pull/30). The release trust
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30), now merged, bringing
+the [verified roadmap](evidence/2026-11-18/integration-checkpoint.json) to
+**20 of 28 closed steps**. The release trust
 decision and remaining eight workstreams are described in the current status.
 
 ## Conversation memory — 18 November 2026

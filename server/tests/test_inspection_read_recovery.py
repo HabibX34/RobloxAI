@@ -29,7 +29,13 @@ from tests.test_read_only_executor_http import TOKEN, answer, pair, post
 def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count, pause_at):
     path = tmp_path / "recovery.sqlite3"
     owner = InspectionJobOwner(path)
-    policy = AutonomyPolicy(policy_from_config({}))
+    # This fixture checks durable recovery, not an eight-second performance
+    # target. Give the real SQLite/fsync/HTTP work an explicit bounded run
+    # budget and keep its simulated peer alive through that same budget.
+    # Production policy defaults and all checkpoint assertions stay intact.
+    policy = AutonomyPolicy(policy_from_config({
+        "assistant": {"autonomy": {"max_run_seconds": 30}},
+    }))
     root = ("ServerScriptService",)
     goal = "Read three observed modules"
     fingerprint = inspection_intent_fingerprint(
@@ -82,7 +88,7 @@ def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count
                 )
                 sequence = 0
                 operations = []
-                deadline = time.monotonic() + 8
+                deadline = time.monotonic() + policy.settings.max_run_seconds + 5
                 while not future.done() and time.monotonic() < deadline:
                     sequence += 1
                     code, request = post(server, "/v1/poll", {
@@ -112,6 +118,12 @@ def test_resume_after_s3_revalidates_every_saved_read(tmp_path, mode, step_count
                         "type": "result", "session_id": session["session_id"],
                         "sequence": sequence, "response": reply,
                     })[0] == 200
+                if not future.done():
+                    # A failed fixture must stop its owned worker rather
+                    # than abandon the peer while a read still waits.
+                    controller.cancel()
+                    bridge.stop()
+                    pytest.fail("Synthetic peer exceeded the controller's bounded run deadline")
                 if first and mode != "later_decision":
                     with pytest.raises(Interrupted):
                         future.result(timeout=3)

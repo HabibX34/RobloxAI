@@ -1,0 +1,60 @@
+{
+  "schema": "robloxai-retrieval-port-policy-hosted-acceptance-v1",
+  "date": "2026-11-18",
+  "implementation_commit": "6eec9e2572288012ee9bb7acaa25c2b2fb1f325f",
+  "integration_merge_commit": "8eff3ca3fb026535e9f25cca4a697c8ab9a0673d",
+  "pull_request": "https://github.com/HabibX34/RobloxAI/pull/30",
+  "workflow_run_id": 44339318115,
+  "workflow_url": "https://github.com/HabibX34/RobloxAI/actions/runs/44339318115",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "job_id": 134924587565,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4718,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 150.59,
+      "pytest_summary": "2026-11-18T15:48:18.7087846Z 4718 passed, 2 skipped, 214 subtests passed in 150.59s (0:02:30)"
+    },
+    {
+      "job_id": 134924588210,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4720,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 317.47,
+      "pytest_summary": "2026-11-18T15:51:34.4243365Z 4720 passed, 214 subtests passed in 317.47s (0:05:17)"
+    },
+    {
+      "job_id": 134924588537,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4718,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 151.24,
+      "pytest_summary": "2026-11-18T15:48:24.8166200Z 4718 passed, 2 skipped, 214 subtests passed in 151.24s (0:02:31)"
+    },
+    {
+      "job_id": 134924589057,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4720,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 361.09,
+      "pytest_summary": "2026-11-18T15:52:15.0483314Z 4720 passed, 214 subtests passed in 361.09s (0:06:01)"
+    }
+  ],
+  "source_manifest": "retrieval-port-policy-validation.json",
+  "closed_component_issues": [
+    1,
+    2,
+    24
+  ],
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false
+}

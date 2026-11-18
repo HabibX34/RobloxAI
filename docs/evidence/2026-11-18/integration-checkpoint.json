@@ -1,0 +1,194 @@
+{
+  "schema": "robloxai-roadmap-integration-checkpoint-v1",
+  "date": "2026-11-18",
+  "timezone": "Asia/Riyadh",
+  "merge_commit": "8eff3ca3fb026535e9f25cca4a697c8ab9a0673d",
+  "validated_implementation_commit": "6eec9e2572288012ee9bb7acaa25c2b2fb1f325f",
+  "pull_request": "https://github.com/HabibX34/RobloxAI/pull/30",
+  "merged": true,
+  "numbered_steps": 28,
+  "closed_steps": 20,
+  "remaining_steps": [
+    18,
+    19,
+    20,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "release_trust_decision": "awaiting_user_choice_A_or_B",
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false,
+  "steps": [
+    {
+      "step": 1,
+      "issue": 4,
+      "state": "closed",
+      "title": "[Step 1] Context Manager v0.1"
+    },
+    {
+      "step": 2,
+      "issue": 5,
+      "state": "closed",
+      "title": "[Step 2] ChatService ↔ Context Manager integration"
+    },
+    {
+      "step": 3,
+      "issue": 6,
+      "state": "closed",
+      "title": "[Step 3] Activate Context Manager in the CLI"
+    },
+    {
+      "step": 4,
+      "issue": 7,
+      "state": "closed",
+      "title": "[Step 4] Planner v0.1 — validated JSON proposals"
+    },
+    {
+      "step": 5,
+      "issue": 8,
+      "state": "closed",
+      "title": "[Step 5] Planner v0.2 — project-aware /plan CLI"
+    },
+    {
+      "step": 6,
+      "issue": 9,
+      "state": "closed",
+      "title": "[Step 6] Orchestrator v0.1 — proposals and read-only reviews"
+    },
+    {
+      "step": 7,
+      "issue": 10,
+      "state": "closed",
+      "title": "[Step 7] Approval System v0.1 — explicit plan review"
+    },
+    {
+      "step": 8,
+      "issue": 11,
+      "state": "closed",
+      "title": "[Step 8] Orchestrator v0.2 — review lifecycle integration"
+    },
+    {
+      "step": 9,
+      "issue": 12,
+      "state": "closed",
+      "title": "[Step 9] Trusted Action System v0.1 — validated drafts"
+    },
+    {
+      "step": 10,
+      "issue": 13,
+      "state": "closed",
+      "title": "[Step 10] Action-Level Authorization v0.1"
+    },
+    {
+      "step": 11,
+      "issue": 14,
+      "state": "closed",
+      "title": "[Step 11] Trusted Studio tool interface and versioned contracts"
+    },
+    {
+      "step": 12,
+      "issue": 15,
+      "state": "closed",
+      "title": "[Step 12] Autonomy and risk policy from settings.toml"
+    },
+    {
+      "step": 13,
+      "issue": 16,
+      "state": "closed",
+      "title": "[Step 13] Roblox Studio plugin ↔ local server bridge"
+    },
+    {
+      "step": 14,
+      "issue": 17,
+      "state": "closed",
+      "title": "[Step 14] Live read-only hierarchy and script inspection"
+    },
+    {
+      "step": 15,
+      "issue": 18,
+      "state": "closed",
+      "title": "[Step 15] Read-only executor and step prerequisite verification"
+    },
+    {
+      "step": 16,
+      "issue": 19,
+      "state": "closed",
+      "title": "[Step 16] Grounded model-to-action drafting and iterative inspection"
+    },
+    {
+      "step": 17,
+      "issue": 20,
+      "state": "closed",
+      "title": "[Step 17] Write previews, source hashes, backups, and rollback design"
+    },
+    {
+      "step": 18,
+      "issue": 21,
+      "state": "open",
+      "title": "[Step 18] Trusted write dispatcher with action-scope policy enforcement"
+    },
+    {
+      "step": 19,
+      "issue": 22,
+      "state": "open",
+      "title": "[Step 19] Autonomous orchestrator run loop with safe iteration"
+    },
+    {
+      "step": 20,
+      "issue": 23,
+      "state": "open",
+      "title": "[Step 20] Durable jobs, checkpoints, and restart recovery"
+    },
+    {
+      "step": 21,
+      "issue": 2,
+      "state": "closed",
+      "title": "[Step 21] Persistent conversation summarization with optional local model"
+    },
+    {
+      "step": 22,
+      "issue": 1,
+      "state": "closed",
+      "title": "[Step 22] Delete individual conversation messages safely"
+    },
+    {
+      "step": 23,
+      "issue": 24,
+      "state": "closed",
+      "title": "[Step 23] Source-aware project retrieval and memory grounding"
+    },
+    {
+      "step": 24,
+      "issue": 25,
+      "state": "open",
+      "title": "[Step 24] Automated Roblox testing, playtest diagnostics, and repair loop"
+    },
+    {
+      "step": 25,
+      "issue": 26,
+      "state": "open",
+      "title": "[Step 25] Roblox Studio plugin UI and user decision controls"
+    },
+    {
+      "step": 26,
+      "issue": 27,
+      "state": "open",
+      "title": "[Step 26] Observability, audit trail, cost/resource limits, and privacy"
+    },
+    {
+      "step": 27,
+      "issue": 28,
+      "state": "open",
+      "title": "[Step 27] Security, fault injection, concurrency, and recovery hardening"
+    },
+    {
+      "step": 28,
+      "issue": 29,
+      "state": "open",
+      "title": "[Step 28] End-to-end acceptance suite and first integrated RobloxAI release"
+    }
+  ]
+}
