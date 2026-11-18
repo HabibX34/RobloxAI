@@ -1,0 +1,51 @@
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root.parents[1] / "server"))
+from app.tools.studio_bridge import StudioBridge, LocalStudioBridgeServer
+from app.tools.studio_contract import make_request
+
+# Public test credential for a disposable, read-only UI/HTTP smoke only.
+# It is not a production credential or canonical native gate evidence.
+bridge = StudioBridge(pairing_token="ROBLOXAI_NATIVE_SMOKE_PUBLIC_FIXTURE_2026_11_18")
+server = LocalStudioBridgeServer(bridge, port=8765)
+report = {"schema": "robloxai-native-bridge-smoke-v1", "public_fixture_credential": True,
+          "commands_enabled": False, "live_target_verified": False, "paired": False,
+          "read_status": None, "disconnect_observed": False}
+
+def save():
+    (root / "bridge-smoke.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+try:
+    server.start()
+    save()
+    print("READ_ONLY_SMOKE_LISTENING_8765", flush=True)
+    deadline = time.monotonic() + 240
+    while not bridge.connected and time.monotonic() < deadline and not (root / "stop").exists():
+        time.sleep(.1)
+    report["paired"] = bridge.connected
+    save()
+    if report["paired"]:
+        request = make_request("studio.inspect_hierarchy", ("Workspace",), max_depth=1)
+        ticket = bridge.enqueue_read(request)
+        observation = bridge.wait_result(ticket, timeout=15)
+        report["read_status"] = observation.response.status
+        report["read_operation"] = observation.response.operation
+        report["live_target_verified"] = observation.live_target_verified
+        save()
+        print("PAIRED_AND_READ_RETURNED", flush=True)
+        while bridge.connected and time.monotonic() < deadline and not (root / "stop").exists():
+            time.sleep(.1)
+        report["disconnect_observed"] = not bridge.connected
+except Exception as exc:
+    report["error_type"] = type(exc).__name__
+finally:
+    server.close()
+    bridge.stop()
+    report["listener_closed"] = True
+    save()
+    print(json.dumps(report), flush=True)

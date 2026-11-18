@@ -1,0 +1,16 @@
+{
+  "atomic_crash_fence_proven": false,
+  "can_deliver_commands": false,
+  "commands_enabled": false,
+  "events": 4,
+  "independently_attested": false,
+  "journal_modified": false,
+  "last_wire_sequence": 4,
+  "native_gate_accepted": false,
+  "peer_reported_outcome": "proposed_observed",
+  "permits_studio_mutation": false,
+  "production_writes_enabled": false,
+  "quarantined": true,
+  "simulation_only": true,
+  "state": "unknown"
+}

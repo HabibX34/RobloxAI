@@ -1,0 +1,57 @@
+{
+  "baseline_commit": "585f766316c0ada8fd35401a49a8522ab1232a06",
+  "inspection_date": "2026-11-15",
+  "baseline_python_lua_powershell_files_matching_developer_checkout_before_edits": 358,
+  "source_match_method": "CRLF normalized to LF; other bytes unchanged",
+  "package_sha256": "124bb08710890c3ec230eb06171485785df357b49480b5dfd5b8a14f994693c8",
+  "restored_files": [
+    {
+      "path": "server/lab_checks/__init__.py",
+      "lf_sha256": "13f2e0f67b6f8b39bfa45380ebe791452e3a7fb98349d9da1b06082c5a58868c",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/lab_checks/v2_exchange_rehearsal.py",
+      "lf_sha256": "740fab028f788116500faa1ca72b6775d0b5693d3877df9c1286984874173246",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/lab_checks/v2_exchange_rehearsal_transport.py",
+      "lf_sha256": "e0765c9b31b28483f8a5848db322faf04fad38e0c6073eaddf2ebba1ddaf54db",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/tests/test_v2_exchange_rehearsal.py",
+      "lf_sha256": "6867fc9cba21e2a27dceae5aef2943f741522a5e9f8ec0cb7026c6dedfea9837",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/tests/test_v2_exchange_rehearsal_cli.py",
+      "lf_sha256": "d7b1c4fe6a1e9f6564784afe61ef9de978e78646193ba20d3d42ce48c58269e7",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/tests/test_v2_exchange_rehearsal_http.py",
+      "lf_sha256": "38739f81c3312ea6bc5d35333180f8b4804b2adb5f11db7dfc1220d00804037e",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    },
+    {
+      "path": "server/try_v2_exchange_rehearsal.py",
+      "lf_sha256": "555f28cf2ff037de429e381c5fd356533df6256a1504f4676527590ee614d589",
+      "matches_supplied_package": true,
+      "matches_updated_main": true
+    }
+  ],
+  "connection_source_pins_changed": false,
+  "lua_blobs_normalized_to_lf": [],
+  "canonical_lua_sources_unchanged": true,
+  "upstream_advanced_during_validation": true,
+  "integration_base_commit": "8017afb25fe21bb51c8348f4100f40172cc435b1",
+  "all_seven_files_already_synced_upstream_before_pull_request": true
+}

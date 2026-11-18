@@ -1,0 +1,51 @@
+{
+  "schema": "robloxai-ci-validation-v1",
+  "run_id": 43740636481,
+  "source_head": "1858538b091e25abe466de91fa1cf3fa68c12963",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43740636481",
+  "conclusion": "success",
+  "native_studio_acceptance": false,
+  "jobs": [
+    {
+      "job_id": 132892795479,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4621,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 264.02,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43740636481/job/132892795479"
+    },
+    {
+      "job_id": 132892795770,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4619,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 148.11,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43740636481/job/132892795770"
+    },
+    {
+      "job_id": 132892795851,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4621,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 292.73,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43740636481/job/132892795851"
+    },
+    {
+      "job_id": 132892796027,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4619,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 121.86,
+      "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43740636481/job/132892796027"
+    }
+  ],
+  "scope": "All four full regression jobs passed on the implementation revision. Subsequent validation-record edits change documentation only; native Studio gates and Steps 18-20 remain open."
+}

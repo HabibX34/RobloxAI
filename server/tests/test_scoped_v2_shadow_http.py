@@ -1,15 +1,15 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5I3B LOCALHOST SHADOW HTTP CONTRACT TESTS
 # File: server/tests/test_scoped_v2_shadow_http.py
-# Version: 0.1.0
+# Version: 0.1.1 (reviewed complete-frame client fixture)
 # Purpose: Synthetic ephemeral loopback HTTP, never connects to Roblox Studio.
 # ============================================================================
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+import http.client
 import json
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+import socket
 
 import pytest
 from app.tools.scoped_v2_shadow_transport import (
@@ -30,14 +30,20 @@ def fixture_server():
 
 def req(port,path,body,headers=None,method='POST'):
     payload=json.dumps(body,separators=(',',':')).encode() if type(body) is dict else body
-    h={'Content-Type':'application/json'}
+    h={'Host':f'127.0.0.1:{port}','Content-Type':'application/json',
+       'Content-Length':str(len(payload)),'Connection':'close'}
     if headers:h.update(headers)
-    r=Request(f'http://127.0.0.1:{port}{path}',data=payload,method=method,headers=h)
-    try:
-        with urlopen(r,timeout=3) as response:
+    # These are complete-frame contract checks. urllib/http.client can
+    # split a POST's headers and body into separate sends; on Windows an
+    # early route rejection can then race the second send and reset the
+    # response. Send this bounded test frame once, retaining every exact
+    # 400/403/404/405 assertion and leaving the frozen server unchanged.
+    head=(f'{method} {path} HTTP/1.1\r\n'+''.join(f'{key}: {value}\r\n' for key,value in h.items())+'\r\n').encode('ascii')
+    with closing(socket.create_connection(('127.0.0.1',port),timeout=3)) as channel:
+        channel.sendall(head+payload)
+        with http.client.HTTPResponse(channel) as response:
+            response.begin()
             return response.status,json.load(response)
-    except HTTPError as e:
-        return e.code,json.load(e)
 
 
 def test_only_three_routes_and_no_commands():

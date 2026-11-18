@@ -1,7 +1,7 @@
 # -----------------============================-----------------
 # ROBLOXAI | LOOPBACK STUDIO HTTP BRIDGE TESTS
 # File: server/tests/test_studio_bridge_http.py
-# Version: 0.1.0  (development Step 13)
+# Version: 0.1.1  (complete-frame client fixture)
 # Description: Exercise real 127.0.0.1 sockets with a simulated plugin,
 #              including unauthenticated requests and replay protection.
 #              NO Roblox Studio runtime or game modifications are involved.
@@ -10,8 +10,14 @@
 from __future__ import annotations
 # Allows the helper return annotations to use modern syntax.
 
+from contextlib import closing
+# Close the real test socket on response parsing or assertion errors too.
+
 import http.client
-# Sends real local HTTP requests without third-party dependencies.
+# Parses the real local HTTP response without third-party dependencies.
+
+import socket
+# Sends each bounded fixture's headers and body in one complete frame.
 
 import json
 # Builds the exact request envelopes consumed by the local server.
@@ -53,21 +59,26 @@ def request(host, route, payload=None, *, method="POST", token=TOKEN,
     """Perform a real HTTP request, retaining the returned status and JSON."""
 
     data = json.dumps(payload).encode("utf-8") if encode_body and payload is not None else payload
-    headers = {}
+    data = data or b""
+    headers = {"Host": f"127.0.0.1:{host.port}", "Content-Length": str(len(data)),
+               "Connection": "close"}
     if token is not None:
         headers["X-RobloxAI-Token"] = token
     if content_type is not None:
         headers["Content-Type"] = content_type
     if extra_headers:
         headers.update(extra_headers)
-    conn = http.client.HTTPConnection("127.0.0.1", host.port, timeout=3)
-    try:
-        conn.request(method, route, body=data, headers=headers)
-        response = conn.getresponse()
-        raw = response.read()
-        return response.status, json.loads(raw)
-    finally:
-        conn.close()
+    # These assertions inspect complete-frame protocol responses. Separate
+    # client sends can race the frozen server's early rejection on Windows.
+    # Coalescing preserves every existing authentication/route assertion;
+    # it does not claim that split invalid requests always receive JSON.
+    head = (f"{method} {route} HTTP/1.1\r\n" + "".join(
+        f"{key}: {value}\r\n" for key, value in headers.items()) + "\r\n").encode("ascii")
+    with closing(socket.create_connection(("127.0.0.1", host.port), timeout=3)) as channel:
+        channel.sendall(head + data)
+        with http.client.HTTPResponse(channel) as response:
+            response.begin()
+            return response.status, json.loads(response.read())
 
 
 def connect(host, *, token=TOKEN, nonce=None, caps=None):

@@ -1,0 +1,67 @@
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root.parents[1] / "server"))
+from app.core.config import load_config
+from app.storage.conversation_store import ConversationStore
+from app.assistant.chat_service import ChatService
+from app.assistant.context_manager import ContextManager
+import test_chat_service as cli
+
+private = Path(tempfile.mkdtemp(prefix="robloxai-summary-smoke-"))
+store = ConversationStore(private / "synthetic-chat.db")
+cid, project = "synthetic-summary-demo", "RelayRacerFixture"
+store.create_conversation(cid)
+messages = [
+    ("user", "Requirement UNIQ_EIGHT_654: RelayRacer must support eight players in each race."),
+    ("assistant", "Unapproved proposal: add a coin shop after core racing works."),
+    ("user", "Decision: keep the current race timer. The coin shop proposal is not approved."),
+    ("assistant", "Reported work: drafted a RaceService outline at ServerScriptService/RaceService. No Studio changes made."),
+]
+messages += [("user" if i % 2 == 0 else "assistant", f"Recent verbatim synthetic turn {i}") for i in range(8)]
+for role, text in messages:
+    store.add_message(cid, role, text, project_name=project)
+
+class PromptRecorder:
+    model = "synthetic-follow-up-recorder"
+    def generate(self, prompt, system=None):
+        self.prompt = prompt
+        return "Synthetic follow-up, no Studio action."
+
+report = {"schema": "robloxai-live-local-summary-smoke-v1", "synthetic_messages_only": True,
+          "live_studio_writes": False, "passed": False}
+owned = None
+try:
+    config = load_config()
+    summaries, owned = cli.create_summary_service(config, store, None)
+    before = store.list_messages(cid)
+    summary = summaries.regenerate(cid, project_name=project)
+    report.update(model=summary.model, summary_text=summary.text,
+                  source_message_ids=list(summary.covered_message_ids), provenance=summary.provenance,
+                  raw_history_unchanged=store.list_messages(cid) == before)
+    recorder = PromptRecorder()
+    chat = ChatService(recorder, store, context_manager=ContextManager(context_window=8192, max_output_tokens=1200),
+                       summary_service=summaries)
+    chat.select_project(project)
+    chat.chat("Continue the synthetic fixture.")
+    report["summary_in_followup_prompt"] = "Conversation summary" in recorder.prompt
+    report["recent_messages_verbatim"] = all(f"Recent verbatim synthetic turn {i}" in recorder.prompt for i in range(8))
+    report["estimated_total_tokens"] = chat.last_context_result.estimated_total_tokens
+    chat.delete_message(cid, before[0].message_id, expected_fingerprint=before[0].fingerprint)
+    report["deletion_invalidated_summary"] = chat.get_summary() is None
+    chat.chat("Continue after deleting the unique requirement.")
+    report["deleted_unique_text_absent_from_next_prompt"] = "UNIQ_EIGHT_654" not in recorder.prompt
+    report["passed"] = all(report[k] for k in ("raw_history_unchanged", "summary_in_followup_prompt",
+        "recent_messages_verbatim", "deletion_invalidated_summary", "deleted_unique_text_absent_from_next_prompt"))
+except Exception as exc:
+    report["error_type"] = type(exc).__name__
+    report["error_message"] = str(exc)
+finally:
+    if owned is not None:
+        owned.close()
+    (root / "local-summary-smoke.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report), flush=True)

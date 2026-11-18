@@ -1,0 +1,81 @@
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+from unittest.mock import patch
+from uuid import UUID
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root.parents[1] / "server"))
+from app.tools.studio_bridge import StudioBridge
+from app.services.v2_connection_lab import ConnectionLab
+from app.services.v2_connection_evidence import checked_sources, audit_journals, probe_restart
+
+READ = "ROBLOXAI_NATIVE_SMOKE_PUBLIC_FIXTURE_2026_11_18"
+V2 = "ROBLOXAI_NATIVE_V2_PUBLIC_FIXTURE_2026_11_18"
+CHALLENGE = "22222222-2222-4222-8222-222222222222"
+directory = Path(tempfile.mkdtemp(prefix="robloxai-native-v2-smoke-"))
+(root / "private-journal-path.txt").write_text(str(directory), encoding="utf-8")
+report = {"schema": "robloxai-native-v2-smoke-v1", "public_fixture_credentials": True,
+          "canonical_gate_evidence": False, "native_gate_accepted": False,
+          "reviewed_source_count": len(checked_sources()), "read_paired": False,
+          "v2_paired": False, "max_idle_sequence": 0, "commands_enabled": False,
+          "permits_studio_mutation": False, "independently_attested": False,
+          "atomic_crash_fence_proven": False}
+lab = ConnectionLab(directory)
+
+def save():
+    (root / "v2-smoke.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+try:
+    with patch("app.services.v2_connection_lab.StudioBridge", lambda: StudioBridge(pairing_token=READ)):
+        lab.__enter__()
+    save()
+    print("READ_FIXTURE_LISTENING_8765", flush=True)
+    deadline = time.monotonic() + 300
+    while not lab.bridge.connected and time.monotonic() < deadline:
+        time.sleep(.1)
+    if not lab.bridge.connected:
+        raise RuntimeError("read_pair_timeout")
+    report["read_paired"] = True
+    save()
+    print("READ_PAIRED_AWAITING_ARM_MARKER", flush=True)
+    while not (root / "arm-v2").exists() and time.monotonic() < deadline:
+        time.sleep(.1)
+    if not (root / "arm-v2").exists():
+        raise RuntimeError("arm_timeout")
+    # Only initial setup entropy is replaced with public UI fixtures.
+    # Protocol validation, binding, timers, journals and peer code stay intact.
+    with patch("app.tools.v2_session_prototype.secrets.token_urlsafe", return_value=V2), patch(
+        "app.tools.v2_session_prototype.uuid4", return_value=UUID(CHALLENGE)
+    ):
+        token, challenge = lab.arm()
+    assert (token, challenge) == (V2, CHALLENGE)
+    report["armed"] = True
+    save()
+    print("V2_ARMED_20_SECONDS", flush=True)
+    while True:
+        status = lab.coordinator.status()
+        summary = lab.trace.summary()
+        report["v2_paired"] = report["v2_paired"] or status["paired"]
+        report["max_idle_sequence"] = max(report["max_idle_sequence"], summary["last_sequence"])
+        save()
+        if lab.finished():
+            break
+        time.sleep(.05)
+    report["window_expired"] = time.monotonic() >= lab.deadline
+    report["summary"] = lab.finish()
+except Exception as exc:
+    report["error_type"] = type(exc).__name__
+finally:
+    lab.close()
+    report["listeners_closed"] = True
+    try:
+        report["audit"] = audit_journals(directory)
+        report["restart"] = probe_restart(directory, report["audit"])
+    except Exception as exc:
+        report["audit_error_type"] = type(exc).__name__
+    save()
+    print(json.dumps(report), flush=True)

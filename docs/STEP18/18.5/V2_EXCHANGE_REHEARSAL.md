@@ -1,5 +1,27 @@
 # Step 18 offer and result rehearsal v0.18
 
+## Source sync and diagnostic evidence — 15 November 2026
+
+Seven v0.18 source/test files existed in the developer checkout but were absent
+from GitHub `main` at `585f766`. During validation, the developer synced all
+seven to `main` at `8017afb`. They match the tested local files and supplied
+ZIP after newline normalization. Its SHA-256 matches the recorded value below.
+
+The explicit Windows diagnostic now has retained output: offer/receipt/result
+succeeded, the separate audit matched, four events remained `unknown` and
+quarantined, and same-directory restart refused with exit 1. Journal bytes
+were unchanged by audit and refusal. All 38 rehearsal tests passed with
+resource warnings treated as errors. Combined launcher/existing CLI/rehearsal
+checks passed 61 tests and 65 subtests on isolated CPython 3.14.
+Final Windows regression passed **4,601 tests and 214 subtests**, with 20 skips
+in 197.64s, after correcting Lua checkout line endings.
+[Evidence and commands](../../evidence/2026-11-15/README.md) and
+[development record](../../DEVELOPMENT_LOG.md).
+
+This supplies the previously missing synthetic diagnostic capture. The native
+gate decision and trusted current read/policy/approval integration remain
+separate work. The 12 November note below is retained as history.
+
 ## Windows pytest success reported for v0.18 — 12 November 2026
 
 The developer reports completion and all pytest checks passing for v0.18. Exact test totals and elapsed time were not supplied, so this checkpoint records the reported success without assigning counts. The separate rehearsal, closed-journal audit and same-journal restart-refusal outputs have not yet been captured in the conversation. Those source-free results are the remaining validation evidence for this increment. The rehearsal continues to use its synthetic peer and public fixture. Overall Step 18 acceptance remains pending.

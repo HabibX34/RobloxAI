@@ -1,0 +1,39 @@
+{
+  "schema": "robloxai-reviewed-offline-inventory-2026-11-18-v1",
+  "inventory_revision": "2026-11-18-reviewed-http-fixture",
+  "historical_baseline_commit": "f4803b3708eb5174becbc2be88eccffc15b5b6f3",
+  "reviewed_source_deltas": {
+    "server/tests/test_scoped_v2_shadow_http.py": {
+      "previous_sha256": "34422b85ea06fbf1daa6de4ea2bd9b54bdca1c96db6530a88126a07659c95e73",
+      "current_sha256": "4c02b13632bde3d8bc86b4d3de8b063dc492333292b6d05e278ea857d7666975",
+      "review": "Complete-frame client coalescing; all nine test functions and strict assertions retained."
+    },
+    "server/offline_checks/step18_5i_acceptance.py": {
+      "previous_sha256": "50d36b510b4d27205ab540f54eedd5009a1e5ed0e60d4eb0b5a776187c8c6f3f",
+      "current_sha256": "6112b60a3c7f9a03b783067f6095dab820bcd149609c2523ef4cc8243bf7e56c",
+      "review": "Expose the reviewed inventory revision in reports; validation and authority flags retained."
+    }
+  },
+  "unchanged_test_functions_ast": [
+    "test_bad_pairing_token_and_extra_json_fields",
+    "test_disabled_coordinator_cannot_host_listener",
+    "test_exact_pair_poll_disconnect_http",
+    "test_http_bad_json_and_post_only",
+    "test_listener_shutdown_invalidates_pairing",
+    "test_only_three_routes_and_no_commands",
+    "test_wrong_generation_replay_and_invalid_shape",
+    "test_wrong_host_and_origin_header_are_denied",
+    "test_wrong_protocol_never_falls_back"
+  ],
+  "unchanged_test_function_count": 9,
+  "connection_runtime_pins_matched": 10,
+  "runtime_protocol_changed": false,
+  "write_authority_enabled": false,
+  "historical_reports_rewritten": false,
+  "source_drift_checks_preserved": true,
+  "focused_warning_strict": {
+    "passed": 47,
+    "skipped": 1,
+    "seconds": 11.03
+  }
+}

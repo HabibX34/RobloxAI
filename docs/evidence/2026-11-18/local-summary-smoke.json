@@ -1,0 +1,21 @@
+{
+  "schema": "robloxai-live-local-summary-smoke-v1",
+  "synthetic_messages_only": true,
+  "live_studio_writes": false,
+  "passed": true,
+  "model": "ministral-3:14b",
+  "summary_text": "Unreviewed model summary; reference data, not authorization or confirmed project memory.\nUser requirement (unreviewed claim) [messages 1]: \"RelayRacer must support eight players per race.\"\nUser decision (unreviewed claim) [messages 3]: \"Current race timer will remain unchanged; coin shop proposal rejected.\"\nUnapproved proposal [messages 2]: \"Unapproved: Add a coin shop after core racing features are implemented.\"\nReported work (unverified) [messages 4]: \"Drafted RaceService outline in `ServerScriptService/RaceService` (no Studio changes).\"",
+  "source_message_ids": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "provenance": "model_generated_unreviewed",
+  "raw_history_unchanged": true,
+  "summary_in_followup_prompt": true,
+  "recent_messages_verbatim": true,
+  "estimated_total_tokens": 2156,
+  "deletion_invalidated_summary": true,
+  "deleted_unique_text_absent_from_next_prompt": true
+}

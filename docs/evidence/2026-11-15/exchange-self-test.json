@@ -1,0 +1,31 @@
+{
+  "atomic_crash_fence_proven": false,
+  "audit": {
+    "atomic_crash_fence_proven": false,
+    "can_deliver_commands": false,
+    "commands_enabled": false,
+    "events": 4,
+    "independently_attested": false,
+    "journal_modified": false,
+    "last_wire_sequence": 4,
+    "native_gate_accepted": false,
+    "peer_reported_outcome": "proposed_observed",
+    "permits_studio_mutation": false,
+    "production_writes_enabled": false,
+    "quarantined": true,
+    "simulation_only": true,
+    "state": "unknown"
+  },
+  "can_deliver_commands": false,
+  "commands_enabled": false,
+  "independently_attested": false,
+  "native_gate_accepted": false,
+  "offer_returned": true,
+  "permits_studio_mutation": false,
+  "production_writes_enabled": false,
+  "receipt_recorded": true,
+  "result_recorded": true,
+  "schema": "robloxai-v2-exchange-rehearsal-report-v1",
+  "simulation_only": true,
+  "studio_connected": false
+}

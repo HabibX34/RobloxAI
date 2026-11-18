@@ -1,0 +1,66 @@
+{
+  "schema": "robloxai-retrieval-validation-v1",
+  "date": "2026-11-18",
+  "timezone": "Asia/Riyadh",
+  "platform": "Windows",
+  "python": "3.14.4",
+  "implementation_parent_commit": "8728245f799ec671f6c5d31a462b58e843a7b8c2",
+  "focused_warning_strict": {
+    "retrieval_memory_chat_planning_passed": 175,
+    "reviewed_offline_http_passed": 47,
+    "reviewed_offline_http_skipped": 1,
+    "bridge_shadow_retrieval_expiry_passed": 64
+  },
+  "full_suite": {
+    "passed": 4699,
+    "skipped": 20,
+    "subtests_passed": 214,
+    "seconds": 223.84
+  },
+  "native_model_demo_passed": true,
+  "canonical_native_gate_accepted": false,
+  "permits_studio_mutation": false,
+  "unchanged_connection_source_pins": {
+    "server/app/services/v2_connection_lab.py": "4a2277d841198b7ad4d8858ca8e367e98aee8ae951810caa30937ad7712711d7",
+    "server/app/services/v2_host_binding.py": "893c22b67506c55315b5a459d72360639ecc5e91dcb35a8ee8003b4cfae71bb4",
+    "server/app/services/readonly_bridge_snapshot.py": "aa48c960a220a432300ca12eaafc23bfedacd81c4714f7531f9642b0449104c7",
+    "server/app/tools/studio_bridge.py": "2e1ff91e7dc1a6dd6366b3163060a119faf87ac8e00cc2e4e0e615aa3bcdb80c",
+    "server/app/tools/studio_contract.py": "4f498761b4ab9e2fa06d7a5daabee626f12d79b88bfa2e70a80eba11269e5b73",
+    "server/app/tools/v2_session_prototype.py": "236aaf11d61f2ad9ea0b3dbde163d84ae39ff5c0454f007fc187175cb5a6c1d2",
+    "server/try_v2_connection_peer_source.py": "8344d22d1d7f57c33f64a4cf29c7114fd47240a59b0e35abc6f64a6608cfba10",
+    "studio_plugin/RobloxAI_V2_Connection_Peer_Disabled.lua": "acb4292339962772fa1a972ac568462672cf093340c4e509deeb136ea514025c",
+    "studio_plugin/RobloxAI_Bridge.lua": "12a3ebf155d22767c713bb750ae18e690d95ba400b5e38058af3778f9fec240e",
+    "server/try_v2_connection_lab.py": "8a425abe70a3211f7f1e5e5f78aeebda7aea09e1d1ac2a61c6bf0a576967b9cd"
+  },
+  "source_sha256_lf": {
+    "config/settings.toml": "eab8d9dc850f4b37887f3da0f50a03755178ee086c302e7c791569d0c66b6549",
+    "server/app/core/config.py": "f833e11e905c20fba7c903a915cab1715e5f26e07e6ff9a0db994ed5c55db640",
+    "server/app/assistant/chat_service.py": "23d54655982f4cb045d44cbeb7e46db21f0d6ea722056f6a5704decbe1dc97a1",
+    "server/app/assistant/context_manager.py": "78e603357bfea94a1051611b5d1b23d0637f76a0e57e25613fea1e838bcd6352",
+    "server/app/assistant/planner.py": "3f5b4b05a8e02d43fcbf0e371b83a789300c00e77f96d567a25be6aeb2c0c40b",
+    "server/app/services/conversation_summary.py": "1a6ae887b31627de2f253223810958567b5846ba763c6d76711de414244127b1",
+    "server/app/services/project_retrieval.py": "f9b689d6ad3efd01483c23ca60c10ed6f7a7184d20a9c633fa9c107490567b57",
+    "server/app/services/source_redaction.py": "11d9582e3ecbc42dd31e83fe249874fa299c5411a574ceb18ad38ceff54ded87",
+    "server/app/services/studio_retrieval_session.py": "266131119c36a90a82a0a242fcb4199e6e7b95a619e6045d2aff103bfcbb5749",
+    "server/app/tools/exclusive_studio_bridge.py": "f9a80bf26231d19b6d0a1659ab5fca5b76acaf226a93205929438f85c658cbcb",
+    "server/app/storage/conversation_records.py": "dfbad8f32fcc3d207f2484a31f7e6c7427bd45dfda25be4f5a196955304c406d",
+    "server/app/storage/project_memory_store.py": "b5c38a744a6218fbb9c26b5516711be7cdb4e59aad5df4546dfe294808bf41f1",
+    "server/test_chat_service.py": "2df0186dcab87e495ccf0829b587511ecd9d05062aa9cb99e05022d28eddba59",
+    "server/tests/test_project_retrieval.py": "c782161f21cc0990e206697bd4abfe8041d2a32ba6286dfc4fba9e806a065c0a",
+    "server/tests/test_retrieval_studio_cli.py": "414b5434d64ad05ff6f291c242d2b6a99f26f09cc7987fa02a72d3336bd398d6",
+    "server/tests/test_v2_pending_expiry.py": "60d97550a720eae87ab625700146da7118759edee70648916b4db6241f61b6bc",
+    "server/tests/test_studio_bridge_http.py": "efe11189343cb505af75861ff826e482be877aa8342ad87ccdf6e37074b4820b",
+    "server/tests/test_scoped_v2_shadow_http.py": "4c02b13632bde3d8bc86b4d3de8b063dc492333292b6d05e278ea857d7666975",
+    "server/tests/test_offline_inventory_review.py": "afc01a2d8b3b5d8798fa5969d09ae9adbddacdaaa488e1866d409b3895faf146",
+    "server/offline_checks/step18_5i_acceptance.py": "6112b60a3c7f9a03b783067f6095dab820bcd149609c2523ef4cc8243bf7e56c",
+    "server/offline_checks/step18_5i_manifest.py": "333167cd3a51501bdefc7f036cbad4d5e6ab08f565e4afa62e63335cc24927f6"
+  },
+  "evidence_sha256_exact": {
+    "windows-retrieval-full-suite.txt": "c8708fc3adb45fa51574503de80aeae98e74d6ffcb9b2e9cbe1cc83f418ea56d",
+    "native-retrieval-smoke.json": "6f6c463408bba0f1f56d7306835050646e83f22714b29d495e4498368d1630cb",
+    "native-retrieval-smoke-harness.py.txt": "3d2cc0417c42470273b95e63648cb66b934c404d786b7b6e88c55e5ccd79ce8e",
+    "native-retrieval-ui-observation.json": "8cc6106ca157a294951b3adc0a7ded61c7ccb1903ce9ec07fef4d7373282bf62",
+    "reviewed-offline-inventory.json": "87ed5445ea744601c8352dc9c6111225dcc3724b70a5df11077353aa395f46cb",
+    "bridge-test-client-review.json": "f1045d867a923e8bb978cfdfb98bf22615ad4396a423ec69b746e9120b1a21a8"
+  }
+}

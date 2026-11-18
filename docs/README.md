@@ -1,4 +1,60 @@
-# ROBLOXAI GitHub issue archive
+# ROBLOXAI documentation
+
+## Source-aware retrieval — 18 November 2026
+
+[Project retrieval](STEP23/PROJECT_RETRIEVAL.md) now connects registered
+knowledge, scoped saved context and explicitly selected read-only Studio
+targets to chat/planning. Native Bridge-to-local-model citation checks passed.
+Full Windows regression passed **4,699 tests / 20 skips / 214 subtests**.
+The [hosted four-job matrix](evidence/2026-11-18/github-retrieval-ci-success.json)
+also passed: Windows 4,719 tests and Ubuntu 4,717 tests with two skips, plus
+214 subtests in every job. Steps 21–23 are delivered through
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30). The release trust
+decision and remaining eight workstreams are described in the current status.
+
+## Conversation memory — 18 November 2026
+
+New [conversation summaries](STEP21/CONVERSATION_SUMMARIES.md) and
+[individual message deletion](STEP22/MESSAGE_DELETION.md) are implemented.
+Generation is explicit; deletion invalidates derived views atomically.
+Focused regression and a live local-model fixture passed. Full Windows
+regression passed **4,660 tests**, **20 skips** and **214 subtests**; details
+and retained output are in the development log and dated evidence folder.
+
+## Native connection check — 18 November 2026
+
+The installed Bridge and V2 connection peer passed native UI/HTTP smoke
+checks in a fresh local Studio place. See the
+[results, source hashes and limitations](evidence/2026-11-18/README.md).
+Both plugins were left disconnected. The release trust choice remains open;
+this smoke does not enable AI editing or accept the canonical native gate.
+
+## Current decision — 16 November 2026
+
+Continuation identified a required release trust-model choice before the
+next live writer milestone. See the concrete
+[decision and native acceptance scope](STEP18/RELEASE_TRUST_DECISION.md).
+The current strict guarantees remain in effect; no Studio is connected and
+no new native acceptance or stage completion is claimed.
+
+## Current development — 15 November 2026
+
+Start with [implementation status](IMPLEMENTATION_STATUS.md), the dated
+[development log](DEVELOPMENT_LOG.md) and [validation evidence](evidence/2026-11-15/README.md).
+This batch verifies v0.18 source parity with the developer's new upstream sync, adds pinned
+dependencies and setup/chat/test commands, fixes the active profile's missing
+output-token limit and Windows Lua checkout bytes, and adds regression CI.
+Local Windows regression passed **4,601 tests and 214 subtests**, with 20 skips.
+The [four-environment CI matrix](evidence/2026-11-15/github-ci-success.json)
+also passed: Windows 4,621 tests and Ubuntu 4,619 tests per Python version.
+The supplied [historical audit reports](reference_reports/README.md) are
+retained unchanged. Steps 18–20 remain in progress; native connection evidence
+is ready for manual review and general write acceptance remains open.
+
+The archive below is a historical snapshot. Current issues and the status/log
+links above contain later developments.
+
+## GitHub issue archive
 
 Captured on 6 November 2026 in Asia/Riyadh from [HabibX34/RobloxAI](https://github.com/HabibX34/RobloxAI).
 

@@ -1,6 +1,18 @@
 # Step 18.5 — Current checkpoint and next gates
 
-## Current accepted checkpoint
+## Current checkpoint — 15 November 2026
+
+The seven v0.18 files are synced upstream at `8017afb` and match the tested
+package. Explicit Windows synthetic offer/receipt/result, closed audit and
+same-directory refusal evidence is [retained](../../evidence/2026-11-15/README.md).
+Local regression passed **4,601 tests and 214 subtests**, with 20 skips.
+Five native connection scenarios are eligible for manual review; the gate
+remains unaccepted. Next is trusted current read/policy/approval binding and
+the separately reviewed native mutation contract. See
+[current status](../../IMPLEMENTATION_STATUS.md) and
+[development log](../../DEVELOPMENT_LOG.md). Steps 18–20 remain open.
+
+### Historical connection-peer checkpoint
 
 The latest accepted checkpoint for this workstream is [connection-peer Windows offline acceptance](V2_CONNECTION_PEER.md#windows-offline-acceptance): 4,246 passed / 20 skipped at that recorded run. Host binding/correlation was accepted earlier. Supervised disposable Studio validation of the connection-only peer remains pending. This stage has no command, lease or mutation support. The [full Steps 18–20 completion plan](../../STEPS18_20_COMPLETION_PLAN.md) connects this gate to general job execution and recovery. Earlier checkpoint notes below preserve history.
 

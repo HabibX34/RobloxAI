@@ -1,0 +1,16 @@
+{
+  "schema": "robloxai-native-retrieval-ui-observation-v1",
+  "observer": "assistant_desktop_observation",
+  "date": "2026-11-18",
+  "place": "unsaved local Place1",
+  "host_result_sha256": "6f6c463408bba0f1f56d7306835050646e83f22714b29d495e4498368d1630cb",
+  "paired_status_observed": true,
+  "local_model_cited_actual_source": true,
+  "host_listener_closed": true,
+  "cleanup_observation": "After host closure the legacy widget showed a retry label. An initial Disconnect click did not visibly clear it; a later bounded second attempt cleared it.",
+  "final_ui_status": "Disconnected; temporary secret cleared",
+  "canonical_operator_declaration": false,
+  "independently_attested": false,
+  "native_gate_accepted": false,
+  "game_content_modified": false
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "robloxai-native-v2-smoke-v1",
+  "public_fixture_credentials": true,
+  "canonical_gate_evidence": false,
+  "native_gate_accepted": false,
+  "reviewed_source_count": 10,
+  "read_paired": true,
+  "v2_paired": true,
+  "max_idle_sequence": 23,
+  "commands_enabled": false,
+  "permits_studio_mutation": false,
+  "independently_attested": false,
+  "atomic_crash_fence_proven": false,
+  "armed": true,
+  "window_expired": true,
+  "summary": {
+    "unresolved": 1,
+    "state": "unknown",
+    "last_sequence": 23,
+    "commands_enabled": false,
+    "lease_granted": false,
+    "independently_attested": false,
+    "atomic_crash_fence_proven": false
+  },
+  "listeners_closed": true,
+  "audit": {
+    "prototype": {
+      "rows": 0,
+      "state": "empty",
+      "last_sequence": 0
+    },
+    "correlation": {
+      "rows": 1,
+      "state": "unknown",
+      "last_sequence": 23
+    },
+    "journal_modified": false,
+    "listener_started": false
+  },
+  "restart": {
+    "attempted": true,
+    "refused_before_listener": true
+  }
+}

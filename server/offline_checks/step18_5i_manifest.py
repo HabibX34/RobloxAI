@@ -1,11 +1,26 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5I REVIEWED OFFLINE SOURCE INVENTORY
 # File: server/offline_checks/step18_5i_manifest.py
-# Version: 0.1.0
+# Version: 0.1.1 (explicit reviewed inventory revision)
 # Purpose: LF-normalized byte fingerprints for reproducible offline checks.
 # Notes: Inventory is not signed provenance, a sandbox or write authority.
 # ============================================================================
 BASELINE_COMMIT = 'f4803b3708eb5174becbc2be88eccffc15b5b6f3'
+INVENTORY_REVISION = '2026-11-18-reviewed-http-fixture'
+# These are reviewed fixture/report changes, not a new runtime trust contract.
+# The historical baseline stays identifiable and further drift still blocks.
+REVIEWED_SOURCE_DELTAS = {
+    'server/tests/test_scoped_v2_shadow_http.py': {
+        'previous_sha256': '34422b85ea06fbf1daa6de4ea2bd9b54bdca1c96db6530a88126a07659c95e73',
+        'current_sha256': '4c02b13632bde3d8bc86b4d3de8b063dc492333292b6d05e278ea857d7666975',
+        'review': 'Complete-frame client coalescing; all nine test functions and strict assertions retained.',
+    },
+    'server/offline_checks/step18_5i_acceptance.py': {
+        'previous_sha256': '50d36b510b4d27205ab540f54eedd5009a1e5ed0e60d4eb0b5a776187c8c6f3f',
+        'current_sha256': '6112b60a3c7f9a03b783067f6095dab820bcd149609c2523ef4cc8243bf7e56c',
+        'review': 'Expose the reviewed inventory revision in reports; validation and authority flags retained.',
+    },
+}
 SOURCE_PINS = {'server/app/services/readonly_bridge_snapshot.py': 'aa48c960a220a432300ca12eaafc23bfedacd81c4714f7531f9642b0449104c7',
  'server/app/services/scoped_epoch_envelope_model.py': 'cae030a45fabc5094642d8cd09b793d6e5dbaf02e4eed7bcf6c25fe4a58eed9a',
  'server/app/services/scoped_session_boundary_model.py': '3c962f4122d857093804fb01027cadcd89184e05b3e48076bdb3a07a48b45aad',
@@ -20,7 +35,7 @@ SOURCE_PINS = {'server/app/services/readonly_bridge_snapshot.py': 'aa48c960a220a
  'server/app/tools/studio_contract.py': '4f498761b4ab9e2fa06d7a5daabee626f12d79b88bfa2e70a80eba11269e5b73',
  'server/offline_checks/__init__.py': 'aa3f4f2c0edd7253845e94af0b139753133fe045e4bbee9d74643c8fe3cddf3c',
  'server/offline_checks/scoped_v2_execution.py': 'b1e184ecaa04ab269b176f80e558b155b6bd808937ad8d8659d16576f66f1749',
- 'server/offline_checks/step18_5i_acceptance.py': '50d36b510b4d27205ab540f54eedd5009a1e5ed0e60d4eb0b5a776187c8c6f3f',
+ 'server/offline_checks/step18_5i_acceptance.py': '6112b60a3c7f9a03b783067f6095dab820bcd149609c2523ef4cc8243bf7e56c',
  'server/tests/test_readonly_bridge_snapshot.py': 'bdaef7277f9b3168ee39af140f8d287a91ab6f05d14b3746b075030429c9b300',
  'server/tests/test_scoped_epoch_envelope_model.py': 'a6950b778fc0e00f5a4631bcd13418841c113e8e54b54fcac544bdba4c229173',
  'server/tests/test_scoped_session_boundary_model.py': '5b85a9a682d67b9d2c764cf3e5ffa76a0f186c3b6bed70f679152cdc5db81fbd',
@@ -33,7 +48,7 @@ SOURCE_PINS = {'server/app/services/readonly_bridge_snapshot.py': 'aa48c960a220a
  'server/tests/test_scoped_v2_shadow_binding.py': 'cd51d03a8aa3fa558a6d8b173f149690d424ee6ac9d2f351f82fc203cea506ac',
  'server/tests/test_scoped_v2_shadow_cli.py': '43089270514e073ea78b7b61177bc14aa554c3409737a7bed3734280c6d9f2b7',
  'server/tests/test_scoped_v2_shadow_continuity.py': 'ac666e6641cd62844ce87c8239043608c17800652dda435b57582496c3c32925',
- 'server/tests/test_scoped_v2_shadow_http.py': '34422b85ea06fbf1daa6de4ea2bd9b54bdca1c96db6530a88126a07659c95e73',
+ 'server/tests/test_scoped_v2_shadow_http.py': '4c02b13632bde3d8bc86b4d3de8b063dc492333292b6d05e278ea857d7666975',
  'server/tests/test_scoped_v2_shadow_transport.py': '76f156d6ed9b8238d143bfd2c127ddecaa0d0b6e71551cb1adecec2e6392100a',
  'server/tests/test_scoped_v2_wire_contract.py': '8426fd7ea19442db7501a39f58b6eae1deef315c946e1a1377fc1fda76b4a39c',
  'server/tests/test_step18_5i1_h22_static_guard.py': '09e2612d28baca5ba73f7b1e635da0146d2d33bf1f39e50473c31cba3e306c27',

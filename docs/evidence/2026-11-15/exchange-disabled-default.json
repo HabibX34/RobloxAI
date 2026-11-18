@@ -1,0 +1,13 @@
+{
+  "atomic_crash_fence_proven": false,
+  "can_deliver_commands": false,
+  "commands_enabled": false,
+  "enabled": false,
+  "independently_attested": false,
+  "journal_modified": false,
+  "listeners_started": false,
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false,
+  "production_writes_enabled": false,
+  "simulation_only": true
+}

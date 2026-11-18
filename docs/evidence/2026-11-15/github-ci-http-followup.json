@@ -1,0 +1,49 @@
+{
+  "schema": "robloxai-ci-validation-v1",
+  "run_id": 43737683471,
+  "source_head": "22d33340a09750cd41a7792f598ef953735fb56b",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/43737683471",
+  "jobs": [
+    {
+      "job_id": 132883792228,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "failure",
+      "failed": 1,
+      "passed": 4618,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 318.69
+    },
+    {
+      "job_id": 132883792501,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4619,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 283.51
+    },
+    {
+      "job_id": 132883792573,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 130.51
+    },
+    {
+      "job_id": 132883792629,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "failed": 0,
+      "passed": 4617,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 143.42
+    }
+  ],
+  "finding": "The three passing jobs validate the runtime fixes. Windows 3.11 rejected the deliberately incomplete drip-fed body with a connection reset after the drain deadline; the new test incorrectly demanded a delivered 404. The correction accepts bounded disconnection only in this incomplete-input test; ordinary full-body rejection still requires HTTP 404 and no coordinator dispatch."
+}

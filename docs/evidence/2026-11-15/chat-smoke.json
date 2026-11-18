@@ -1,0 +1,12 @@
+{
+  "schema": "robloxai-local-chat-smoke-v1",
+  "python": "3.14.4",
+  "exit_code": 0,
+  "context_diagnostics_displayed": true,
+  "private_database_created": true,
+  "conversation_count": 1,
+  "message_count": 0,
+  "tracked_database_unchanged": true,
+  "model_generation_requested": false,
+  "studio_connected": false
+}

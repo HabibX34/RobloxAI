@@ -1,0 +1,210 @@
+# Current implementation status
+
+## Listener follow-up — 18 November 2026
+
+A repeat hosted run on the documentation follow-up exposed an intermittent
+Linux same-port restart failure after the initial four-job pass below.
+The reader adapter now permits Linux closed-address reuse, keeps port
+sharing disabled, and retains Windows exclusive binding. A new test checks
+the actual kernel socket options; existing live-port/restart assertions stay.
+Focused warning-strict retrieval checks passed **37 tests**. The corrected
+complete local Windows suite passed **4,700 tests**, **20 skips** and
+**214 subtests in 224.08s**. Corrected hosted validation follows this local
+pass. The [follow-up evidence](evidence/2026-11-18/README.md#linux-restart-follow-up)
+and separate source manifest preserve both the earlier pass and later failure.
+The write-release trust decision remains pending.
+
+## Retrieval checkpoint — 18 November 2026
+
+Step 23 now connects explicit local knowledge registrations, bounded
+project/conversation memory and selected fresh Studio reads to chat and
+planning. References carry actual IDs, original-text SHA-256 and line ranges.
+Every search re-reads sources; only bounded hash manifests are retained.
+Changed, absent and unavailable sources are distinguished. Common credential
+forms are redacted from excerpts and newly generated summaries.
+
+Warning-strict combined acceptance passed **175 tests**. A native disposable
+Place1 demonstration with installed Bridge and local `ministral-3:14b`
+identified SpawnLocation and cited the supplied source ID and lines 3–6.
+No game content was edited or published. An exclusive socket adapter refuses
+occupied ports without modifying the ten pinned connection sources.
+See the [retrieval guide](STEP23/PROJECT_RETRIEVAL.md) and
+[dated evidence and regression follow-up](evidence/2026-11-18/README.md).
+The write-release trust decision remains pending.
+
+Final full Windows regression passed **4,699 tests**, **20 skips** and
+**214 subtests** in **223.84s** on CPython 3.14.4. All earlier failures and
+their explicit fixture reviews are retained. The hosted Windows/Ubuntu
+Python 3.11/3.14 matrix also passed all four jobs on implementation commit
+`1de7b4e`: Windows **4,719 passed**, Ubuntu **4,717 passed / 2 skipped**,
+and **214 subtests** in every job.
+[Exact hosted results](evidence/2026-11-18/github-retrieval-ci-success.json).
+Integration is tracked by [PR #30](https://github.com/HabibX34/RobloxAI/pull/30).
+
+## Conversation memory checkpoint — 18 November 2026
+
+Steps 21 and 22 now have a complete local implementation: explicit bounded
+summary generation, exact message/source provenance, project-scoped chat,
+stable message review IDs, preview-bound permanent deletion and atomic
+summary invalidation. Late chat/summary generations cannot save against
+changed source history. SQLite handles now close on every file operation.
+
+Focused warning-strict acceptance passed **109 tests**. A live local
+`ministral-3:14b` fixture passed summary/prompt/deletion checks. Full Windows
+regression passed **4,660 tests**, **20 skips**, **214 subtests** in **201.98s**.
+See [summaries](STEP21/CONVERSATION_SUMMARIES.md),
+[deletion](STEP22/MESSAGE_DELETION.md) and
+[dated evidence](evidence/2026-11-18/README.md). GitHub integration is through
+PR #30; the existing strict write-release decision remains pending.
+
+## Native connection checkpoint — 18 November 2026
+
+Created an unsaved disposable local Studio place and exercised the installed
+plugins through their UI. Bridge pairing, one bounded hierarchy read and
+disconnect passed. The V2 peer paired and exchanged idle traffic through
+host sequence 23 before its 20-second window closed. Unknown diagnostic
+state persisted, offline audit did not modify journals, and restart refused
+before listening. Both plugins were left disconnected.
+[Native smoke evidence and explicit fixture limitations](evidence/2026-11-18/README.md).
+This supersedes the dated no-Studio observation below. It does not accept
+the native gate, establish independent identity, or resolve the release
+trust decision. No game content or runtime source was modified by this test.
+
+## Continuation checkpoint — 16 November 2026
+
+The next writing/release milestone needs a user trust-model decision before
+its acceptance criteria can be implemented honestly. The current design
+requires independent Studio identity and an external atomic authorization
+guarantee; the inspected API evidence does not establish those guarantees.
+No Studio instance is currently connected. A concrete comparison and proposed
+disposable native test scope are in
+[release trust decision](STEP18/RELEASE_TRUST_DECISION.md).
+This is a pending decision, not a completed stage or a change to permissions.
+
+## Validated foundation checkpoint — 15 November 2026
+
+Updated **15 November 2026, Asia/Riyadh**. Inspected GitHub baseline:
+[`585f766`](https://github.com/HabibX34/RobloxAI/commit/585f766316c0ada8fd35401a49a8522ab1232a06).
+Use this page for the current batch; dated issue archives and supplied audit
+reports retain their historical meaning.
+`main` advanced during validation to
+[`8017afb`](https://github.com/HabibX34/RobloxAI/commit/8017afb25fe21bb51c8348f4100f40172cc435b1),
+which is the integration base for the pull request.
+
+## Delivered development batch
+
+1. Verified the seven v0.18 rehearsal implementation/test files against the
+   supplied package. They were initially missing from GitHub; the developer
+   synced the same files to `main` during this batch. All seven match the
+   tested local files after CRLF normalization, and the package SHA-256 matches
+   issue #21. Before edits, all 358 baseline Python/Lua/PowerShell files matched
+   the developer checkout.
+   [Source manifest](evidence/2026-11-15/source-sync.json)
+2. Declared runtime/test dependencies with transitive version pins; added
+   pytest configuration and Windows setup/test scripts. A new CPython 3.14
+   environment installed successfully and passed `pip check`.
+3. Added `server/robloxai.py` and `scripts/start.ps1` around the existing chat.
+   New history uses private user storage outside Git. `--check` validates
+   imports and context settings without opening a database, calling a model
+   or connecting to Studio. Existing history is not migrated.
+4. Fixed the selected `step20-validation` profile: its missing `num_predict`
+   caused context-manager startup to raise `KeyError`. The output reservation
+   is now explicitly 1,200 tokens against its 8,192-token context window.
+5. Enforced LF checkout bytes for Lua. Two existing full-repository plugin
+   generation checks failed on Windows CRLF copies; both passed after this
+   correction. Reviewed LF source hashes remain unchanged.
+6. Added Windows/Ubuntu Python 3.11/3.14 CI, corrected the root README,
+   retained both supplied reports and recorded source-free local evidence.
+7. Fixed an HTTP early-close race identified by Windows CI and made the
+   pending-read deadline test independent of setup speed. Four additional
+   HTTP tests cover bounded rejection cleanup; existing authorization and
+   production deadline behavior are preserved. The initial CI failures and
+   diagnoses are retained in the [development log](DEVELOPMENT_LOG.md).
+8. Fixed atomic readiness publication in the synthetic crash drill. The
+   parent now sees the final marker only after its complete write and fsync,
+   preventing termination during a partial marker. Journal/lock/quarantine
+   checks remain intact; two added regression tests cover publication order
+   and retained staging conflicts.
+
+Focused validation: **61 tests and 65 subtests passed** on Windows, CPython
+3.14.4. The restored 38-test rehearsal suite also passed with resource warnings
+treated as errors on the existing CPython 3.15 environment. Plugin regression
+after LF correction: **68 passed, 4 skipped**. Final full Windows regression:
+**4,601 passed, 20 skipped, 214 subtests passed in 197.64s**. See the
+[development log](DEVELOPMENT_LOG.md) and
+[retained output](evidence/2026-11-15/windows-full-suite.txt).
+
+Hosted CI passed all four full-suite jobs on implementation commit
+`1858538b091e25abe466de91fa1cf3fa68c12963`: Windows Python 3.11/3.14 each
+passed **4,621 tests**, and Ubuntu Python 3.11/3.14 each passed **4,619 tests
+with 2 skips**. Every job passed 214 subtests.
+[Successful CI record](evidence/2026-11-15/github-ci-success.json)
+
+The real chat startup/context/exit smoke also passed with a new private SQLite
+database, one conversation and zero messages; the tracked historical database
+was unchanged. [Smoke report](evidence/2026-11-15/chat-smoke.json)
+
+The explicit synthetic rehearsal returned its offer and receipt/result
+acknowledgements. Its separate closed audit recorded four events,
+`state: unknown`, `quarantined: true` and `peer_reported_outcome: proposed_observed`.
+Restart returned exit code 1; the journal hash stayed identical before/after
+audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
+
+## Numbered roadmap
+
+| Workstream | Current position | Remaining acceptance |
+| --- | --- | --- |
+| Steps 1–17 | Closed on GitHub; context, chat, plans, review, inspection and preview foundations exist | Preserve regression coverage |
+| [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
+| [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
+| [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
+| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Complete summary storage/service/CLI implementation delivered through PR #30; full local/hosted checks and live-model fixture passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Complete stable-ID review, confirmed deletion and derived-memory invalidation delivered through PR #30; full local/hosted checks passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Complete retrieval implementation delivered through PR #30; full local/hosted checks and native model demonstration passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 24 / #25](https://github.com/HabibX34/RobloxAI/issues/25) | Planned; depends on trusted edits and orchestration | Bounded stoppable Studio tests, honest failure diagnostics and repair under cumulative budgets; disposable test scope distinct from production |
+| [Step 25 / #26](https://github.com/HabibX34/RobloxAI/issues/26) | Planned; current plugin widgets are diagnostic connections | In-Studio chat/plans/diffs/progress/cancellation and policy-driven decisions; proposed, observed and executed states distinguished |
+| [Step 26 / #27](https://github.com/HabibX34/RobloxAI/issues/27) | Planned; existing journals are component evidence | Integrated plan/action/policy/outcome audit, resource accounting, configurable retention and redacted diagnostics |
+| [Step 27 / #28](https://github.com/HabibX34/RobloxAI/issues/28) | Planned; component negative tests already exist | Integrated threat/race/recovery/stop matrix, both approval modes and no replay, stale-target or cross-project escalation |
+| [Step 28 / #29](https://github.com/HabibX34/RobloxAI/issues/29) | Planned; depends on Steps 1–27 | Reproducible complete native workflow, exact acceptance checklist, documented limitations and user validation before the integrated release tag |
+
+New rehearsal evidence is synthetic. It does not accept the native gate,
+enable general Studio writes or close Steps 18–20. The historical connection
+report remains `native_gate_accepted: false`. Reviewed canonical connection
+source pins and installed plugins are unchanged.
+
+## Next implementation sequence
+
+1. **Step 18 trusted binding:** connect the exchange foundation to current
+   authenticated `HostReadBinding` evidence and registered plan/action,
+   preview, policy and approval records. Bind exact target/class/source hashes,
+   context, expiry, ownership and revocation. Test both approval settings and
+   reject stale scope, replay, source conflicts and expired authority.
+2. **Native contract and acceptance:** review retained connection evidence
+   and record mutation-time trust/crash assumptions. Implement a separately
+   versioned, default-disabled editor candidate against that concrete contract.
+   Preserve uncertainty where an atomic fence remains unproven.
+3. **Steps 19–20 integration:** extend the accepted operation adapters and
+   durable scheduler; route edits through the accepted Step 18 boundary.
+   Revalidate decisions against fresh evidence, ownership and budgets.
+   Coordinate test/diagnosis/repair with Step 24; a peer result claim cannot
+   replace independent verification.
+4. **Product/API work:** implement the general API lifecycle and schemas on
+   stable services, then the plugin UI. Memory controls and retrieval now
+   have their own delivered implementation above. Optional C++
+   inference remains a separate, unimplemented component.
+5. **Steps 24–28 acceptance:** build stoppable disposable Studio tests and
+   bounded repair on the accepted operation lifecycle; expose honest state
+   and decision controls in the plugin; join audit/resource/retention records
+   across the actual workflow; run adversarial/concurrency/recovery checks
+   under both approval settings. Retain the end-to-end demonstration and
+   obtain the issue's explicit user validation before tagging a release.
+
+These are remaining deliverables. Each batch needs code, negative/fault tests,
+local full-suite results, native evidence where required and a dated docs entry.
+
+## Source context
+
+- [Development log](DEVELOPMENT_LOG.md)
+- [Steps 18–20 completion plan](STEPS18_20_COMPLETION_PLAN.md)
+- [Supplied historical reports](reference_reports/README.md)
+- [GitHub roadmap](https://github.com/HabibX34/RobloxAI/issues/3)

@@ -1,7 +1,7 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.5I OFFLINE WORKSTREAM ACCEPTANCE
 # File: server/offline_checks/step18_5i_acceptance.py
-# Version: 0.1.0
+# Version: 0.1.1 (explicit reviewed inventory revision)
 # Purpose: Check reviewed files and combine distinct offline evidence layers.
 # Notes: Read-only repository diagnostics; no journal, Studio, listener,
 #        process controls, commands, approvals, recovery or write integration.
@@ -13,7 +13,9 @@ from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
 
-from offline_checks.step18_5i_manifest import BASELINE_COMMIT, SOURCE_PINS
+from offline_checks.step18_5i_manifest import (
+    BASELINE_COMMIT, SOURCE_PINS, INVENTORY_REVISION, REVIEWED_SOURCE_DELTAS,
+)
 
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
 LIVE_GAPS = (
@@ -79,6 +81,10 @@ def build_acceptance(*, root: Path | None = None) -> dict[str, object]:
     report: dict[str, object] = {
         'schema': 'robloxai-step18.5-i-offline-acceptance-v1',
         'baseline_commit': BASELINE_COMMIT,
+        # A fixture-only review must change the report identity instead of
+        # silently looking identical to the historical baseline acceptance.
+        'source_inventory_revision': INVENTORY_REVISION,
+        'reviewed_source_deltas': {name: dict(row) for name, row in REVIEWED_SOURCE_DELTAS.items()},
         'scope': 'complete_offline_workstream_candidate',
         'source_inventory': integrity,
         'source_inventory_count': len(integrity),

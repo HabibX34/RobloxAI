@@ -118,12 +118,56 @@ def _merge_dicts(
 # Main configuration loader
 # ============================================================
 
+def resolve_summary_profile(settings, profiles, main_generation, llm):
+    """Resolve an optional local model with an explicitly selected fallback.
+
+    Enabling this feature permits explicit requests only. Configuration
+    loading never contacts a provider or starts background generation.
+    """
+    options = settings.get("summaries", {})
+    if type(options) is not dict or type(options.get("enabled", False)) is not bool:
+        raise ConfigurationError("summaries.enabled must be a boolean.")
+    if not options.get("enabled", False):
+        return {"enabled": False}
+    selected = options.get("profile", "")
+    if not isinstance(selected, str):
+        raise ConfigurationError("summaries.profile must name a model profile.")
+    if selected:
+        if selected not in profiles:
+            raise ConfigurationError(f"Unknown summary model profile '{selected}'.")
+        generation = {**settings.get("generation", {}), **copy.deepcopy(profiles[selected])}
+    elif options.get("fallback_to_main") is True:
+        generation = copy.deepcopy(main_generation)
+    else:
+        raise ConfigurationError("Choose a summary profile or explicitly enable summaries.fallback_to_main.")
+    if generation.get("provider", llm["provider"]) != "ollama" or not generation.get("model"):
+        raise ConfigurationError("Conversation summaries require a configured local Ollama model.")
+    for key in ("num_ctx", "num_predict"):
+        if type(generation.get(key)) is not int or generation[key] < 1:
+            raise ConfigurationError(f"Summary profile requires a positive {key}.")
+    margin = settings.get("context", {}).get("safety_margin_tokens", 384)
+    if type(margin) is not int or margin < 0 or generation["num_predict"] + margin >= generation["num_ctx"]:
+        raise ConfigurationError("Summary output and safety margin leave no input capacity.")
+    return {"enabled": True, "profile": selected or llm["active_profile"],
+            "model": generation["model"], "generation": generation}
+
+
 def load_config() -> dict[str, Any]:
     """Load settings and resolve the active model profile."""
 
     # Read both TOML files into Python dictionaries.
     settings = _read_toml(SETTINGS_FILE)
     models_config = _read_toml(MODELS_FILE)
+
+    retrieval = settings.get("retrieval", {})
+    if type(retrieval) is not dict or type(retrieval.get("enabled", False)) is not bool:
+        raise ConfigurationError("retrieval.enabled must be a boolean.")
+    if retrieval.get("enabled", False):
+        for key, default, low, high in (("max_hits", 4, 1, 8), ("max_context_chars", 6000, 512, 12000),
+                                        ("max_messages", 32, 1, 64), ("max_files", 24, 1, 32)):
+            value = retrieval.get(key, default)
+            if type(value) is not int or not low <= value <= high:
+                raise ConfigurationError(f"retrieval.{key} must be between {low} and {high}.")
 
     # Retrieve the model profiles or use an empty dictionary
     # if the "profiles" section does not exist.
@@ -254,6 +298,11 @@ def load_config() -> dict[str, Any]:
 
         # Project, knowledge, and log directory settings.
         "storage": settings.get("storage", {}),
+
+        # Resolve separately from chat; invalid profiles never silently fall back.
+        "summaries": resolve_summary_profile(settings, profiles, resolved_generation,
+                                              {**llm_settings, "provider": provider}),
+        "retrieval": copy.deepcopy(retrieval),
     }
 
 
