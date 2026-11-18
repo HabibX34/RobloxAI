@@ -20,8 +20,12 @@ The write-release trust decision remains pending.
 
 Final full Windows regression passed **4,699 tests**, **20 skips** and
 **214 subtests** in **223.84s** on CPython 3.14.4. All earlier failures and
-their explicit fixture reviews are retained. Hosted checks and integration
-through PR #30 follow this complete local pass.
+their explicit fixture reviews are retained. The hosted Windows/Ubuntu
+Python 3.11/3.14 matrix also passed all four jobs on implementation commit
+`1de7b4e`: Windows **4,719 passed**, Ubuntu **4,717 passed / 2 skipped**,
+and **214 subtests** in every job.
+[Exact hosted results](evidence/2026-11-18/github-retrieval-ci-success.json).
+Integration is tracked by [PR #30](https://github.com/HabibX34/RobloxAI/pull/30).
 
 ## Conversation memory checkpoint — 18 November 2026
 
@@ -140,10 +144,14 @@ audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
 | [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
 | [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
 | [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
-| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Summary storage/service/CLI implemented and locally validated in PR #30 | Hosted checks and merge/integration |
-| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Stable message IDs, confirmed individual deletion and derived-memory invalidation implemented and locally validated in PR #30 | Hosted checks and merge/integration |
-| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Source-aware retrieval implemented; full local regression and native model demonstration passed | Hosted checks and integration |
-| Steps 24–28 | Open backlog: tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
+| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Complete summary storage/service/CLI implementation delivered through PR #30; full local/hosted checks and live-model fixture passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Complete stable-ID review, confirmed deletion and derived-memory invalidation delivered through PR #30; full local/hosted checks passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Complete retrieval implementation delivered through PR #30; full local/hosted checks and native model demonstration passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 24 / #25](https://github.com/HabibX34/RobloxAI/issues/25) | Planned; depends on trusted edits and orchestration | Bounded stoppable Studio tests, honest failure diagnostics and repair under cumulative budgets; disposable test scope distinct from production |
+| [Step 25 / #26](https://github.com/HabibX34/RobloxAI/issues/26) | Planned; current plugin widgets are diagnostic connections | In-Studio chat/plans/diffs/progress/cancellation and policy-driven decisions; proposed, observed and executed states distinguished |
+| [Step 26 / #27](https://github.com/HabibX34/RobloxAI/issues/27) | Planned; existing journals are component evidence | Integrated plan/action/policy/outcome audit, resource accounting, configurable retention and redacted diagnostics |
+| [Step 27 / #28](https://github.com/HabibX34/RobloxAI/issues/28) | Planned; component negative tests already exist | Integrated threat/race/recovery/stop matrix, both approval modes and no replay, stale-target or cross-project escalation |
+| [Step 28 / #29](https://github.com/HabibX34/RobloxAI/issues/29) | Planned; depends on Steps 1–27 | Reproducible complete native workflow, exact acceptance checklist, documented limitations and user validation before the integrated release tag |
 
 New rehearsal evidence is synthetic. It does not accept the native gate,
 enable general Studio writes or close Steps 18–20. The historical connection
@@ -170,6 +178,12 @@ source pins and installed plugins are unchanged.
    stable services, then the plugin UI. Memory controls and retrieval now
    have their own delivered implementation above. Optional C++
    inference remains a separate, unimplemented component.
+5. **Steps 24–28 acceptance:** build stoppable disposable Studio tests and
+   bounded repair on the accepted operation lifecycle; expose honest state
+   and decision controls in the plugin; join audit/resource/retention records
+   across the actual workflow; run adversarial/concurrency/recovery checks
+   under both approval settings. Retain the end-to-end demonstration and
+   obtain the issue's explicit user validation before tagging a release.
 
 These are remaining deliverables. Each batch needs code, negative/fault tests,
 local full-suite results, native evidence where required and a dated docs entry.

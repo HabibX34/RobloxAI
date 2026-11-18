@@ -158,6 +158,27 @@ the source bytes and exact evidence files associated with that run. It is
 separate from the historical memory-commit manifest. All ten connection
 pins and the original manifest's 13 committed source hashes were verified.
 
+## Hosted retrieval implementation acceptance
+
+All four jobs in [run 44335582456](https://github.com/HabibX34/RobloxAI/actions/runs/44335582456)
+passed on implementation commit `1de7b4e67363fc6f6fd230ff53c3dc947cc29c1f`.
+The [retained CI record](github-retrieval-ci-success.json) contains job IDs,
+exact pytest summary lines and timings:
+
+| Job | Result |
+| --- | --- |
+| Windows Python 3.11 | 4,719 passed; 214 subtests; 252.81s |
+| Windows Python 3.14 | 4,719 passed; 214 subtests; 352.36s |
+| Ubuntu Python 3.11 | 4,717 passed; 2 skipped; 214 subtests; 122.86s |
+| Ubuntu Python 3.14 | 4,717 passed; 2 skipped; 214 subtests; 124.36s |
+
+This full matrix also covers the summary/deletion implementation and the
+pending-expiry/test-client follow-up fixes. The subsequent evidence/status
+update changes documentation only. Runtime/test source bytes remain those
+in the retrieval manifest. Integration state is tracked by
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30); the independent
+production-writing decision remains pending.
+
 The final Bridge widget observation was “Disconnected; temporary secret
 cleared.” An initial disconnect attempt while the host was closing did not
 visibly clear it; the later double-click did. The

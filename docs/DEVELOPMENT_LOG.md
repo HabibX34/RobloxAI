@@ -375,3 +375,22 @@ the original memory manifest's 13 source hashes were verified against its
 exact committed version rather than rewritten for the newer checkout.
 Documentation links and the patch whitespace check passed. This complete
 local pass precedes the retrieval code push and hosted matrix validation.
+
+## 18 November 2026 — Four-platform hosted acceptance
+
+Published implementation commit `1de7b4e67363fc6f6fd230ff53c3dc947cc29c1f`
+after the complete local pass. [Run 44335582456](https://github.com/HabibX34/RobloxAI/actions/runs/44335582456)
+passed every Windows/Ubuntu Python 3.11/3.14 job. Windows passed **4,719 tests
+and 214 subtests** in each job (252.81s / 352.36s); Ubuntu passed **4,717
+tests, 2 skips and 214 subtests** in each job (122.86s / 124.36s).
+Exact job IDs and pytest summaries are preserved in
+[hosted evidence](evidence/2026-11-18/github-retrieval-ci-success.json).
+This validates Steps 21–23 and all retained runtime/test follow-ups together.
+
+Updated PR #30 around the final memory/retrieval behavior, linked its three
+closing issues and documented the remaining eight workstreams explicitly.
+The follow-up containing this hosted record and status table is documentation
+only; it preserves the tested source bytes. Integration is tracked in
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30). General Studio writing
+is still disabled pending the concrete trust-model choice. The native
+public-fixture smoke remains separate from canonical gate acceptance.

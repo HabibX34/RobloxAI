@@ -1,0 +1,53 @@
+{
+  "schema": "robloxai-hosted-retrieval-ci-v1",
+  "date": "2026-11-18",
+  "implementation_commit": "1de7b4e67363fc6f6fd230ff53c3dc947cc29c1f",
+  "workflow_run_id": 44335582456,
+  "workflow_url": "https://github.com/HabibX34/RobloxAI/actions/runs/44335582456",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "job_id": 134911249607,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4719,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 252.81,
+      "pytest_summary": "2026-11-18T15:30:48.2748421Z 4719 passed, 214 subtests passed in 252.81s (0:04:12)"
+    },
+    {
+      "job_id": 134911250145,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4717,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 122.86,
+      "pytest_summary": "2026-11-18T15:28:16.0134803Z 4717 passed, 2 skipped, 214 subtests passed in 122.86s (0:02:02)"
+    },
+    {
+      "job_id": 134911250285,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4719,
+      "skipped": 0,
+      "subtests_passed": 214,
+      "seconds": 352.36,
+      "pytest_summary": "2026-11-18T15:32:22.9480056Z 4719 passed, 214 subtests passed in 352.36s (0:05:52)"
+    },
+    {
+      "job_id": 134911250393,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4717,
+      "skipped": 2,
+      "subtests_passed": 214,
+      "seconds": 124.36,
+      "pytest_summary": "2026-11-18T15:28:21.6965094Z 4717 passed, 2 skipped, 214 subtests passed in 124.36s (0:02:04)"
+    }
+  ],
+  "source_bytes": "Source hashes in retrieval-validation.json identify this implementation commit after LF normalization.",
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false
+}
