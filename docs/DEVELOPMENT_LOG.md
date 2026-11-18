@@ -450,3 +450,10 @@ all earlier source manifests, failures and native public-fixture limitations
 remain intact. No release tag or game change was made. Further AI-editing
 development awaits the required trust-model choice; “continue” has not been
 treated as an answer to that product decision.
+
+Publishing note: automatic approval review rejected a separate direct push
+of the final documentation record to `main`, because that default-branch
+update lacked explicit authorization outside the merged PR path. No direct
+push occurred. The safer publication route is a separate documentation PR
+with the same source hashes and ordinary CI/review checks. The implementation
+merge and closed component issues are unaffected.
