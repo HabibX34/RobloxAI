@@ -1,16 +1,18 @@
 # ============================================================================
 # ROBLOXAI | STEP 18.2 LOCALHOST HTTP INTEGRATION TESTS
 # File: server/tests/test_studio_sandbox_cas_transport_http.py
-# Version: 0.1.0
+# Version: 0.1.1 (complete-frame client fixture)
 # Purpose: Verify real HTTP header authentication, replay, bounded JSON and
 #          one-shot queued commands with a FAKE plugin, never real Studio.
 # ============================================================================
 
 from __future__ import annotations
 
+from contextlib import closing
 import http.client
 import json
 import select
+import socket
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,24 +32,28 @@ def transport():
 def request(transport, endpoint, body=None, *, token=None, session=None,
             origin=None, content_type="application/json", method="POST", host=None,
             raw=None):
-    conn = http.client.HTTPConnection("127.0.0.1", transport.port, timeout=5)
     if body is None:
         body = {}
     encoded = raw if raw is not None else json.dumps(body).encode("utf-8")
-    headers = {"Content-Type": content_type, "Host": host or f"127.0.0.1:{transport.port}"}
+    headers = {"Content-Type": content_type, "Host": host or f"127.0.0.1:{transport.port}",
+               "Content-Length": str(len(encoded)), "Connection": "close"}
     if token is not None:
         headers["X-RobloxAI-Token"] = token
     if session is not None:
         headers["X-RobloxAI-Session"] = session
     if origin is not None:
         headers["Origin"] = origin
-    try:
-        conn.request(method, endpoint, body=encoded, headers=headers)
-        result = conn.getresponse()
-        raw_body = result.read()
-        return result.status, json.loads(raw_body)
-    finally:
-        conn.close()
+    # These tests inspect complete-frame responses, including the 4 KiB+1
+    # body-limit fixture. Separate header/body sends can race early server
+    # rejection on Windows. Keep every existing strict status assertion;
+    # this does not promise a JSON reply to split malformed traffic.
+    head = (f"{method} {endpoint} HTTP/1.1\r\n" + "".join(
+        f"{key}: {value}\r\n" for key, value in headers.items()) + "\r\n").encode("ascii")
+    with closing(socket.create_connection(("127.0.0.1", transport.port), timeout=5)) as channel:
+        channel.sendall(head + encoded)
+        with http.client.HTTPResponse(channel) as result:
+            result.begin()
+            return result.status, json.loads(result.read())
 
 
 def pair(t):

@@ -1,0 +1,42 @@
+{
+  "schema": "robloxai-final-record-recovery-ci-failure-v1",
+  "date": "2026-11-18",
+  "commit": "115588c8a1f380b75326b460e19a7d4185a99665",
+  "workflow_run_id": 44341712256,
+  "workflow_url": "https://github.com/HabibX34/RobloxAI/actions/runs/44341712256",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "job_id": 134933177422,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "failure"
+    },
+    {
+      "job_id": 134933177838,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success"
+    },
+    {
+      "job_id": 134933178027,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success"
+    },
+    {
+      "job_id": 134933178412,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success"
+    }
+  ],
+  "failed_case": "test_resume_after_s3_revalidates_every_saved_read[match-8-7]",
+  "failed_job_summary": {
+    "passed": 4719,
+    "failed": 1,
+    "subtests_passed": 214,
+    "seconds": 380.88
+  },
+  "diagnosis": "The synthetic peer stopped after eight seconds while the future remained active; premature peer termination inferred, without per-request/SQLite timing trace.",
+  "followup": "Test-only 30-second controller policy, peer service through policy+5 seconds, owned cancellation/Bridge stop and explicit failure on peer deadline. All 23 original assertions retained.",
+  "runtime_source_changed": false,
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false
+}

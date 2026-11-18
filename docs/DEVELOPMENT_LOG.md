@@ -457,3 +457,47 @@ update lacked explicit authorization outside the merged PR path. No direct
 push occurred. The safer publication route is a separate documentation PR
 with the same source hashes and ordinary CI/review checks. The implementation
 merge and closed component issues are unaffected.
+
+## 18 November 2026 — Recovery peer fixture budget follow-up
+
+Final-record PR #31 ran the unchanged implementation through CI again.
+Windows Python 3.14 failed the existing eight-step inspection recovery
+fixture: **4,719 passed, one failed and 214 subtests in 380.88s** in
+[run 44341712256](https://github.com/HabibX34/RobloxAI/actions/runs/44341712256).
+The other three jobs passed. The fixture stopped polling its synthetic
+Studio peer after eight seconds, then the still-active recovery future
+timed out. Premature peer shutdown is the diagnosis from the fixture and
+trace; the run did not capture per-request scheduling/SQLite timing.
+[Exact failure](evidence/2026-11-18/github-windows314-recovery-fixture-failure.txt).
+
+The recovery fixture now has an explicit 30-second test-only controller
+policy; its peer pumps through that budget plus bounded completion time.
+If the peer deadline is exceeded it cancels its controller, stops its own
+Bridge and fails explicitly. All original checkpoint, source, action/count,
+tamper and changed-read assertions are retained. Runtime policy defaults,
+leases and the 21 implementation hashes are unchanged. All six recovery
+cases passed with resource/unraisable warnings as errors in **4.35s**.
+The full local suite follows before this fixture change is pushed.
+
+That full run passed recovery but found the same split-request early-close
+race in the older CAS HTTP test's 4 KiB+1 oversized-body case: **4,699 passed,
+one failed, 20 skipped and 214 subtests in 227.48s**. Preserved its
+[failed local output](evidence/2026-11-18/windows-recovery-fixture-initial-failure.txt).
+Updated only that client's framing to send the complete bounded request
+once. All 26 original CAS test-function ASTs and its strict
+`400 invalid_content_length` assertion are unchanged. This fixture does not
+promise JSON responses for split malformed traffic. Runtime parsing/drain
+limits and transport source are unchanged. Combined warning-strict CAS HTTP
+and recovery acceptance passed **38 tests in 20.97s** before the full rerun.
+
+The final complete Windows CPython 3.14.4 suite passed **4,700 tests,
+20 skips and 214 subtests in 224.39s**. All 21 implementation-snapshot hashes
+and ten connection pins still match the corrected implementation. The
+[final fixture manifest](evidence/2026-11-18/final-fixture-validation.json)
+records both changed test hashes, preserved AST/assertion checks and exact
+artifact hashes. Final hosted acceptance is linked directly through
+[PR #31 checks](https://github.com/HabibX34/RobloxAI/pull/31/checks), keeping
+the verified source and full job results traceable without rewriting
+historical CI records. Four passing full-suite OS/Python jobs are required
+before that PR is merged. The fixture code is pushed only after this full
+local pass; the production trust decision remains pending.

@@ -7,6 +7,21 @@ The [live GitHub step snapshot](evidence/2026-11-18/integration-checkpoint.json)
 confirms that Steps 18–20 and 24–28 remain open. The next editing milestone
 needs the [release trust choice](STEP18/RELEASE_TRUST_DECISION.md).
 
+## Final fixture validation — 18 November 2026
+
+The final-record PR #31 also corrects two older test fixtures exposed during
+repeat CI: recovery now services its simulated peer through an explicit
+bounded controller budget, and the CAS client sends complete bounded frames.
+All 23 recovery assertions and all 26 CAS test-function ASTs are preserved.
+Production/runtime sources and policy defaults are unchanged.
+
+Final local regression passed **4,700 tests**, **20 skips** and **214 subtests
+in 224.39s**; combined warning-strict CAS/recovery acceptance passed **38 tests**.
+[Exact fixture/source/evidence manifest](evidence/2026-11-18/final-fixture-validation.json).
+Final hosted acceptance is tracked by
+[PR #31 checks](https://github.com/HabibX34/RobloxAI/pull/31/checks); four
+passing Windows/Ubuntu Python 3.11/3.14 jobs are required before its merge.
+
 ## Listener follow-up — 18 November 2026
 
 A repeat hosted run on the documentation follow-up exposed an intermittent

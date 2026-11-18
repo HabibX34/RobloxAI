@@ -1,0 +1,70 @@
+{
+  "schema": "robloxai-final-fixture-validation-v1",
+  "date": "2026-11-18",
+  "platform": "Windows",
+  "python": "3.14.4",
+  "baseline_implementation_commit": "6eec9e2572288012ee9bb7acaa25c2b2fb1f325f",
+  "fixture_base_commit": "115588c8a1f380b75326b460e19a7d4185a99665",
+  "focused_warning_strict": {
+    "recovery_passed": 6,
+    "recovery_seconds": 4.35,
+    "combined_CAS_recovery_passed": 38,
+    "combined_seconds": 20.97
+  },
+  "full_suite": {
+    "passed": 4700,
+    "skipped": 20,
+    "subtests_passed": 214,
+    "seconds": 224.39
+  },
+  "fixture_source_changes": {
+    "server/tests/test_inspection_read_recovery.py": {
+      "previous_sha256_lf": "bd579f8619145f0ab633492bc431c60a199f1aa06a919b758ed6bd2e5499189b",
+      "current_sha256_lf": "ccb1fd2c99c836eaffb69fdda7ff2ecb63563064aa7480b28430026125e3b253",
+      "original_assertions_preserved": 23
+    },
+    "server/tests/test_studio_sandbox_cas_transport_http.py": {
+      "previous_sha256_lf": "f00d2388dee644490b98b777e6cdfc413b01fbe3c9df54987633c6fef6c208dc",
+      "current_sha256_lf": "33063fc972057a12c25d5f69df244fd2421d288b51284011993b4318c43dc822",
+      "original_test_function_asts_preserved": 26
+    }
+  },
+  "source_sha256_lf": {
+    "config/settings.toml": "eab8d9dc850f4b37887f3da0f50a03755178ee086c302e7c791569d0c66b6549",
+    "server/app/core/config.py": "f833e11e905c20fba7c903a915cab1715e5f26e07e6ff9a0db994ed5c55db640",
+    "server/app/assistant/chat_service.py": "23d54655982f4cb045d44cbeb7e46db21f0d6ea722056f6a5704decbe1dc97a1",
+    "server/app/assistant/context_manager.py": "78e603357bfea94a1051611b5d1b23d0637f76a0e57e25613fea1e838bcd6352",
+    "server/app/assistant/planner.py": "3f5b4b05a8e02d43fcbf0e371b83a789300c00e77f96d567a25be6aeb2c0c40b",
+    "server/app/services/conversation_summary.py": "1a6ae887b31627de2f253223810958567b5846ba763c6d76711de414244127b1",
+    "server/app/services/project_retrieval.py": "f9b689d6ad3efd01483c23ca60c10ed6f7a7184d20a9c633fa9c107490567b57",
+    "server/app/services/source_redaction.py": "11d9582e3ecbc42dd31e83fe249874fa299c5411a574ceb18ad38ceff54ded87",
+    "server/app/services/studio_retrieval_session.py": "266131119c36a90a82a0a242fcb4199e6e7b95a619e6045d2aff103bfcbb5749",
+    "server/app/tools/exclusive_studio_bridge.py": "70e17a9e64c0bab397ed199cbc2e613c9751c1662c1465a569a44c611387361a",
+    "server/app/storage/conversation_records.py": "dfbad8f32fcc3d207f2484a31f7e6c7427bd45dfda25be4f5a196955304c406d",
+    "server/app/storage/project_memory_store.py": "b5c38a744a6218fbb9c26b5516711be7cdb4e59aad5df4546dfe294808bf41f1",
+    "server/test_chat_service.py": "2df0186dcab87e495ccf0829b587511ecd9d05062aa9cb99e05022d28eddba59",
+    "server/tests/test_project_retrieval.py": "c782161f21cc0990e206697bd4abfe8041d2a32ba6286dfc4fba9e806a065c0a",
+    "server/tests/test_retrieval_studio_cli.py": "3cd3c69a001efe9ea10cb1f51181d1b3780b61e1d4ffed79fba1550b9b0a1bc4",
+    "server/tests/test_v2_pending_expiry.py": "60d97550a720eae87ab625700146da7118759edee70648916b4db6241f61b6bc",
+    "server/tests/test_studio_bridge_http.py": "efe11189343cb505af75861ff826e482be877aa8342ad87ccdf6e37074b4820b",
+    "server/tests/test_scoped_v2_shadow_http.py": "4c02b13632bde3d8bc86b4d3de8b063dc492333292b6d05e278ea857d7666975",
+    "server/tests/test_offline_inventory_review.py": "afc01a2d8b3b5d8798fa5969d09ae9adbddacdaaa488e1866d409b3895faf146",
+    "server/offline_checks/step18_5i_acceptance.py": "6112b60a3c7f9a03b783067f6095dab820bcd149609c2523ef4cc8243bf7e56c",
+    "server/offline_checks/step18_5i_manifest.py": "333167cd3a51501bdefc7f036cbad4d5e6ab08f565e4afa62e63335cc24927f6",
+    "server/tests/test_inspection_read_recovery.py": "ccb1fd2c99c836eaffb69fdda7ff2ecb63563064aa7480b28430026125e3b253",
+    "server/tests/test_studio_sandbox_cas_transport_http.py": "33063fc972057a12c25d5f69df244fd2421d288b51284011993b4318c43dc822"
+  },
+  "connection_source_pins_matched": 10,
+  "runtime_source_changed": false,
+  "production_policy_changed": false,
+  "final_hosted_acceptance": "https://github.com/HabibX34/RobloxAI/pull/31/checks",
+  "merge_acceptance": "Four passing Windows/Ubuntu Python 3.11/3.14 full-suite jobs required before PR31 merge.",
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false,
+  "evidence_sha256_exact": {
+    "windows-recovery-fixture-full-suite.txt": "c3714a07b27851b3fd64e90efe18f3497b52a2b343cd222c754083204035bb8d",
+    "windows-recovery-fixture-initial-failure.txt": "1516f0f623e25a4d108e4a7f496b44943afecf3ac660bd10385754b92081a6ad",
+    "github-final-record-recovery-ci-failure.json": "004ac6cd6788be95b9471584e52a5ef0b3d8c18cb778f3d2d4003929bd52a592",
+    "github-windows314-recovery-fixture-failure.txt": "9df8fcd0d51011ce9ab7ba140b2667ee21e78a370b7e5172bd3910fe86553a28"
+  }
+}
