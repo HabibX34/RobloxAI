@@ -78,3 +78,10 @@ num_threads = -1   # Commonly means automatic thread selection, if supported.
 projects_directory = "../projects"    # Directory containing project data.
 knowledge_directory = "../knowledge"  # Directory containing stored knowledge.
 logs_directory = "../logs"             # Directory containing application logs.
+
+# Summaries run only after /summary regenerate, never in the background.
+# To reuse the main model, set profile="" and fallback_to_main=true.
+[summaries]
+enabled = true
+profile = "conversation-summary"
+fallback_to_main = false

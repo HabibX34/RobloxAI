@@ -17,6 +17,8 @@ import sqlite3
 from pathlib import Path
 # Provides cross-platform filesystem path handling.
 
+from contextlib import contextmanager
+
 
 # ============================================================
 # Persistent project memory storage
@@ -36,6 +38,9 @@ class ProjectMemoryStore:
         # Store the database path as a string.
         # Accept either a string or a pathlib.Path object.
         self._database_path = str(database_path)
+        self._closed = False
+        self._memory_connection = (sqlite3.connect(":memory:")
+                                   if self._database_path == ":memory:" else None)
 
         # Create the parent directory for file-based databases.
         # Skip directory creation for SQLite's special in-memory
@@ -53,16 +58,33 @@ class ProjectMemoryStore:
     # Database connection
     # ========================================================
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         # Open a connection to the configured SQLite database.
-        connection = sqlite3.connect(self._database_path)
+        if self._closed:
+            raise RuntimeError("Project memory store is closed.")
+        connection = self._memory_connection or sqlite3.connect(self._database_path)
 
         # Return database rows that support column-name access.
         # This allows expressions such as row["summary"] instead
         # of requiring numeric indexes such as row[0].
         connection.row_factory = sqlite3.Row
 
-        return connection
+        # SQLite's connection context handles transactions, not closure.
+        # Close every file handle explicitly, including exceptional paths.
+        try:
+            with connection:
+                yield connection
+        finally:
+            if self._memory_connection is None:
+                connection.close()
+
+    def close(self):
+        """Release the optional in-memory database; file calls close eagerly."""
+        if self._memory_connection is not None:
+            self._memory_connection.close()
+            self._memory_connection = None
+        self._closed = True
 
     # ========================================================
     # Database initialization

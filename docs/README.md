@@ -1,5 +1,22 @@
 # ROBLOXAI documentation
 
+## Conversation memory — 18 November 2026
+
+New [conversation summaries](STEP21/CONVERSATION_SUMMARIES.md) and
+[individual message deletion](STEP22/MESSAGE_DELETION.md) are implemented.
+Generation is explicit; deletion invalidates derived views atomically.
+Focused regression and a live local-model fixture passed. Full Windows
+regression passed **4,660 tests**, **20 skips** and **214 subtests**; details
+and retained output are in the development log and dated evidence folder.
+
+## Native connection check — 18 November 2026
+
+The installed Bridge and V2 connection peer passed native UI/HTTP smoke
+checks in a fresh local Studio place. See the
+[results, source hashes and limitations](evidence/2026-11-18/README.md).
+Both plugins were left disconnected. The release trust choice remains open;
+this smoke does not enable AI editing or accept the canonical native gate.
+
 ## Current decision — 16 November 2026
 
 Continuation identified a required release trust-model choice before the

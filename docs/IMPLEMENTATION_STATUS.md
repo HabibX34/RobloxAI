@@ -1,5 +1,34 @@
 # Current implementation status
 
+## Conversation memory checkpoint — 18 November 2026
+
+Steps 21 and 22 now have a complete local implementation: explicit bounded
+summary generation, exact message/source provenance, project-scoped chat,
+stable message review IDs, preview-bound permanent deletion and atomic
+summary invalidation. Late chat/summary generations cannot save against
+changed source history. SQLite handles now close on every file operation.
+
+Focused warning-strict acceptance passed **109 tests**. A live local
+`ministral-3:14b` fixture passed summary/prompt/deletion checks. Full Windows
+regression passed **4,660 tests**, **20 skips**, **214 subtests** in **201.98s**.
+See [summaries](STEP21/CONVERSATION_SUMMARIES.md),
+[deletion](STEP22/MESSAGE_DELETION.md) and
+[dated evidence](evidence/2026-11-18/README.md). GitHub integration is through
+PR #30; the existing strict write-release decision remains pending.
+
+## Native connection checkpoint — 18 November 2026
+
+Created an unsaved disposable local Studio place and exercised the installed
+plugins through their UI. Bridge pairing, one bounded hierarchy read and
+disconnect passed. The V2 peer paired and exchanged idle traffic through
+host sequence 23 before its 20-second window closed. Unknown diagnostic
+state persisted, offline audit did not modify journals, and restart refused
+before listening. Both plugins were left disconnected.
+[Native smoke evidence and explicit fixture limitations](evidence/2026-11-18/README.md).
+This supersedes the dated no-Studio observation below. It does not accept
+the native gate, establish independent identity, or resolve the release
+trust decision. No game content or runtime source was modified by this test.
+
 ## Continuation checkpoint — 16 November 2026
 
 The next writing/release milestone needs a user trust-model decision before
@@ -88,7 +117,9 @@ audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
 | [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
 | [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
 | [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
-| Steps 21–28 | Open backlog: summaries, deletion, retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
+| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Summary storage/service/CLI implemented and locally validated in PR #30 | Hosted checks and merge/integration |
+| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Stable message IDs, confirmed individual deletion and derived-memory invalidation implemented and locally validated in PR #30 | Hosted checks and merge/integration |
+| Steps 23–28 | Open backlog: retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
 
 New rehearsal evidence is synthetic. It does not accept the native gate,
 enable general Studio writes or close Steps 18–20. The historical connection

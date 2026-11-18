@@ -40,6 +40,15 @@ Use `/help`, `/context`, `/plan <request>` and `/exit`. Plans are proposals;
 this chat entrypoint does not dispatch Studio changes. Ctrl+C also closes the
 foreground chat and its provider session.
 
+Use `/summary regenerate` to summarize older messages with the configured
+local summary model; `/summary` reports source coverage and status. Recent
+turns remain verbatim and original history is preserved. Use `/messages [ID]`
+to inspect stable message IDs and `/delete-message ID` to preview and explicitly
+confirm one permanent deletion. Deletion invalidates derived summaries.
+See [summaries](docs/STEP21/CONVERSATION_SUMMARIES.md) and
+[message deletion](docs/STEP22/MESSAGE_DELETION.md) for project scope,
+configuration and recovery behavior.
+
 New history defaults to `%LOCALAPPDATA%\RobloxAI\chat\robloxai.db` on Windows.
 Set `ROBLOXAI_DATA_DIR` or choose an absolute directory explicitly:
 

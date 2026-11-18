@@ -17,6 +17,9 @@ import sqlite3
 from pathlib import Path
 # Provides a convenient, cross-platform way to handle file paths.
 
+from contextlib import contextmanager
+from app.storage.conversation_records import ConversationRecords, project_key
+
 
 # ============================================================
 # Conversation storage
@@ -33,6 +36,12 @@ class ConversationStore:
         # Accept either a string path or an existing Path object.
         # Convert the supplied value into a Path object.
         self.database_path = Path(database_path)
+        self._closed = False
+        # A shared in-memory connection survives individual transactions;
+        # file databases use a fresh, explicitly closed connection per call.
+        self._memory_connection = (sqlite3.connect(":memory:")
+                                   if str(self.database_path) == ":memory:" else None)
+        self.records = ConversationRecords(self)
 
         # For file-based databases, ensure the parent directory
         # exists before SQLite attempts to create the database.
@@ -51,10 +60,27 @@ class ConversationStore:
     # Database connection
     # ========================================================
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         # Open a new SQLite connection to the configured database.
         # Every call to this method creates a separate connection.
-        return sqlite3.connect(self.database_path)
+        if self._closed:
+            raise RuntimeError("Conversation store is closed.")
+        connection = self._memory_connection or sqlite3.connect(self.database_path)
+        try:
+            connection.execute("PRAGMA foreign_keys = ON")
+            with connection:
+                yield connection
+        finally:
+            if self._memory_connection is None:
+                connection.close()
+
+    def close(self) -> None:
+        """Release an optional in-memory database; file handles close per call."""
+        if self._memory_connection is not None:
+            self._memory_connection.close()
+            self._memory_connection = None
+        self._closed = True
 
     # ========================================================
     # Database initialization
@@ -68,6 +94,11 @@ class ConversationStore:
         # context manager? No: the expression is a connection
         # context manager, so explicit close handling is separate.
         with self._connect() as connection:
+
+            # Serialize the additive migration with other startup processes.
+            # An interrupted/failed migration rolls back rather than exposing
+            # a partially installed summary schema to the next connection.
+            connection.execute("BEGIN IMMEDIATE")
 
             # Create the conversation table if it does not exist.
             connection.execute(
@@ -104,6 +135,7 @@ class ConversationStore:
             # SQLite foreign-key enforcement is disabled by default.
             # Enable it on this particular database connection.
             connection.execute("PRAGMA foreign_keys = ON")
+            self.records.initialize(connection)
 
     # ========================================================
     # Create a conversation
@@ -141,7 +173,8 @@ class ConversationStore:
         conversation_id: str,
         role: str,
         content: str,
-    ) -> None:
+        *, project_name: str | None = None,
+    ) -> int:
 
         # Allow only messages from the user or the assistant.
         if role not in {"user", "assistant"}:
@@ -153,13 +186,22 @@ class ConversationStore:
             # Insert a message associated with a conversation.
             # SQLite automatically generates message_id and
             # created_at because those columns are omitted.
-            connection.execute(
+            cursor = connection.execute(
                 """
-                INSERT INTO messages (conversation_id, role, content)
-                VALUES (?, ?, ?)
+                INSERT INTO messages (conversation_id, role, content, project_key)
+                VALUES (?, ?, ?, ?)
                 """,
-                (conversation_id, role, content),
+                (conversation_id, role, content, project_key(project_name)),
             )
+            return cursor.lastrowid
+
+    def list_messages(self, conversation_id, **options):
+        """Expose stable IDs without changing the legacy role/content API."""
+        return self.records.list_messages(conversation_id, **options)
+
+    def delete_message(self, conversation_id, message_id, **options):
+        """Delete one scoped record and invalidate summaries atomically."""
+        return self.records.delete_message(conversation_id, message_id, **options)
 
     # ========================================================
     # Retrieve conversation history

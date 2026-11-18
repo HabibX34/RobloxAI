@@ -1,0 +1,11 @@
+{
+  "schema": "robloxai-native-bridge-smoke-v1",
+  "public_fixture_credential": true,
+  "commands_enabled": false,
+  "live_target_verified": false,
+  "paired": true,
+  "read_status": "ok",
+  "disconnect_observed": true,
+  "read_operation": "studio.inspect_hierarchy",
+  "listener_closed": true
+}

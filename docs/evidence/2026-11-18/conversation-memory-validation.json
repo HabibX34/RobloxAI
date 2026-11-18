@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-18",
+  "timezone": "Asia/Riyadh",
+  "platform": "Windows",
+  "python": "3.14.4",
+  "focused": {
+    "passed": 109,
+    "resource_warning_errors": true,
+    "unraisable_warning_errors": true
+  },
+  "full_suite": {
+    "passed": 4660,
+    "skipped": 20,
+    "subtests_passed": 214,
+    "seconds": 201.98
+  },
+  "live_model_fixture_passed": true,
+  "files_sha256_lf": {
+    "config/models.toml": "f945696cecef2dbbc29401b99ff30640876167f83dc8a9f5f50dd59b0a1477de",
+    "config/settings.toml": "7f1694e850242741709efec835a4a07a0cfda3b33fefee75f641dd7a9449cc2e",
+    "server/app/core/config.py": "fc6562293bae4326ad1f04a1d013c557d9de2f8e17514cb7189377b9b82d9dd5",
+    "server/app/storage/conversation_store.py": "4ab0765a7b498ecf6227795df77ebf84994905ab85e29f8a7e2b79c06fa45509",
+    "server/app/storage/conversation_records.py": "a3b6a43bd9d4c3bc150140014224ffd6505a4468b01ae52db0983012e31bfd0a",
+    "server/app/storage/project_memory_store.py": "65f2cd55293bae6d8a0b01f9396e471c95b34859b2a63066f3fc6107d12bef7b",
+    "server/app/services/conversation_summary.py": "4858537255efabe5483d7afd4a42d8445008f2e48c48253f5e2b05d8adf866d1",
+    "server/app/assistant/chat_service.py": "9d0aeffa4d79044ef81cc068b2a738eea4508e38e2eb607206df301c1bbd78b0",
+    "server/app/assistant/context_manager.py": "5a5f05e2935c5ae57e0850a1d5d5304c580886a6c50c69e5cca9d2423b7e7436",
+    "server/test_chat_service.py": "a36a4f68bb7d6f6eb30c7a5d63672495fbd1f20910778d741665238ee6fe153d",
+    "server/tests/test_conversation_summaries.py": "2dcaf7b59507c3de72e2d9b26bbe78319aeda9235a886e4ade9409905c02ad85",
+    "server/tests/test_message_deletion.py": "876299052ca37290b23b7afc4c6b054122a87276f703eaf10ccd102279f75fab",
+    "server/tests/test_summary_config_and_cli.py": "93df90747b863eff0df48884d5e9e720a3fcc13eb46e88aa9bdfc21203d24e1b"
+  }
+}

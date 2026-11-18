@@ -28,6 +28,8 @@ from app.storage.conversation_store import ConversationStore
 from app.storage.project_memory_store import ProjectMemoryStore
 # Persists project-specific summaries independently of conversations.
 
+from app.services.conversation_summary import ConversationSummaryService
+
 
 # ============================================================
 # Conversation display and selection helpers
@@ -324,6 +326,94 @@ def run_planner_request(
 # CLI command reference
 # ============================================================
 
+def create_summary_service(config, store, provider):
+    """Build a separately budgeted local provider without generating text."""
+    options = config.get("summaries", {})
+    if not options.get("enabled", False):
+        return None, None
+    generation = options["generation"]
+    manager = ContextManager(context_window=generation["num_ctx"],
+                             max_output_tokens=generation["num_predict"],
+                             safety_margin=config.get("context", {}).get("safety_margin_tokens", 384))
+    # A main-model fallback also gets its own JSON-mode client; changing
+    # summary options must not mutate the chat client's generation settings.
+    owned = OllamaProvider(base_url=config["llm"]["base_url"], model=options["model"],
+                           timeout_seconds=config["llm"]["timeout_seconds"],
+                           generation=generation, json_mode=True)
+    return ConversationSummaryService(store, owned, manager, keep_recent_messages=8), owned
+
+
+def show_messages(service, argument=""):
+    """Print stable database IDs instead of unstable list positions."""
+    records = service.list_messages()
+    if argument:
+        if not argument.isascii() or not argument.isdecimal():
+            print("Usage: /messages [message ID]\n")
+            return
+        record = next((m for m in records if m.message_id == int(argument)), None)
+        if record is None:
+            print("Message not found in this conversation.\n")
+            return
+        print(f"ID {record.message_id} | {record.role} | project {record.project_key or '(unassigned)'} | {record.created_at}")
+        print(repr(record.content))
+        print()
+        return
+    if not records:
+        print("No conversation messages.\n")
+        return
+    for record in records:
+        print(f"ID {record.message_id} | {record.role} | project {record.project_key or '(unassigned)'} | {record.content[:160]!r}")
+    print()
+
+
+def delete_message_command(service, argument):
+    """Require an exact preview-bound confirmation, independently of auto mode."""
+    if not argument.isascii() or not argument.isdecimal():
+        print("Usage: /delete-message <message ID from /messages>\n")
+        return
+    message_id = int(argument)
+    conversation_id = service.active_conversation_id
+    record = next((m for m in service.list_messages(conversation_id) if m.message_id == message_id), None)
+    if record is None:
+        print("Message not found in this conversation.\n")
+        return
+    print(f"Permanently delete message ID {message_id} from conversation {conversation_id}?")
+    print(f"Role: {record.role}; project: {record.project_key or '(unassigned)'}; characters: {len(record.content)}")
+    print("Preview:", repr(record.content[:800]))
+    print("Derived conversation summaries will be invalidated. Project memory stays separate.")
+    if input(f"Type DELETE {message_id} to confirm: ") != f"DELETE {message_id}":
+        print("Cancelled.\n")
+        return
+    service.delete_message(conversation_id, message_id, expected_fingerprint=record.fingerprint)
+    print(f"Message {message_id} deleted; derived summaries invalidated.\n")
+
+
+def summary_command(service, argument):
+    """Review a derived view or explicitly request one bounded model batch."""
+    if argument not in {"", "show", "regenerate", "clear"}:
+        print("Usage: /summary [show|regenerate|clear]\n")
+        return
+    if argument == "clear":
+        if input("Type CLEAR SUMMARY to remove only the derived view: ") == "CLEAR SUMMARY":
+            service.clear_summary()
+            print("Derived summary cleared. Raw history preserved.\n")
+        else:
+            print("Cancelled.\n")
+        return
+    summary = service.regenerate_summary() if argument == "regenerate" else service.get_summary()
+    status = service.summary_status()
+    print(f"Recent messages retained verbatim: {status['recent_message_count']}; older messages not yet summarized: {status['older_uncovered']}")
+    print("Summary generation configured:", "yes" if status["generation_configured"] else "no")
+    if summary is None:
+        print("No valid summary for this conversation/project. Use /summary regenerate when older history exists.\n")
+        return
+    print(f"Summary version {summary.summary_id}; {len(summary.covered_message_ids)} source messages; model {summary.model}")
+    print(f"Created: {summary.created_at}; provenance: {summary.provenance}")
+    print("Covered message IDs:", ", ".join(map(str, summary.covered_message_ids)))
+    print(summary.text)
+    print("Raw history is unchanged. Regeneration extends coverage by one bounded batch.\n")
+
+
 def print_help() -> None:
     """Show supported commands without invoking the model."""
 
@@ -333,6 +423,9 @@ def print_help() -> None:
         "  /conversations       List saved conversations\n"
         "  /switch N            Switch conversations\n"
         "  /history             Show current conversation history\n"
+        "  /messages [ID]       List IDs or review one full source message\n"
+        "  /delete-message ID   Preview and confirm one permanent deletion\n"
+        "  /summary [command]   Show, regenerate or clear a derived summary\n"
         "  /clear               Clear current conversation history\n"
         "  /delete N            Delete a conversation\n"
         "  /projects            List projects with saved memory\n"
@@ -377,10 +470,12 @@ def main(database_path: str | Path | None = None) -> None:
         generation=config["generation"],
     )
 
+    summary_provider = None
     try:
         # The new manager is purely a prompt builder; it cannot modify
         # conversations, project memory, Roblox scripts, or Studio objects.
         context_manager = create_context_manager(config)
+        summary_service, summary_provider = create_summary_service(config, store, provider)
 
         # ChatService accepts an optional context_manager dependency.
         # Providing it here enables bounded prompts for real CLI requests.
@@ -390,6 +485,7 @@ def main(database_path: str | Path | None = None) -> None:
             max_history_turns=4,
             memory_store=memory_store,
             context_manager=context_manager,
+            summary_service=summary_service,
         )
 
         # Planner uses the same Ollama instance and the same input budget.
@@ -425,6 +521,18 @@ def main(database_path: str | Path | None = None) -> None:
 
                 if command == "/context":
                     show_context_status(service, context_manager)
+                    continue
+
+                if command == "/messages":
+                    show_messages(service, argument)
+                    continue
+
+                if command == "/delete-message":
+                    delete_message_command(service, argument)
+                    continue
+
+                if command == "/summary":
+                    summary_command(service, argument)
                     continue
 
                 if command == "/plan":
@@ -540,7 +648,14 @@ def main(database_path: str | Path | None = None) -> None:
 
     finally:
         # Release the HTTP session even if CLI startup or chat fails.
+        if summary_provider is not None:
+            summary_provider.close()
         provider.close()
+        # Older injected stores may expose only the legacy method set.
+        for resource in (memory_store, store):
+            close = getattr(resource, "close", None)
+            if callable(close):
+                close()
 
 
 # Execute the interactive CLI only when launched as a script.

@@ -219,3 +219,73 @@ No full regression rerun was needed for this documentation-only review.
 The previously recorded implementation validation remains applicable. Work
 that depends on this release choice awaits the user's answer; no stage has
 been closed to bypass its acceptance criteria.
+
+## 18 November 2026 — Native plugin connection smoke
+
+Resumed the requested Studio test after the interrupted desktop session.
+Created a new unsaved local Place1 rather than editing the open cloud game.
+The installed Bridge paired, answered one bounded Workspace hierarchy read,
+and disconnected. The installed V2 lab peer paired and displayed IDLE;
+the host recorded sequence 23, then its existing 20-second window expired.
+The subsequent local disconnect is not evidence of pre-expiry revocation.
+Both plugins were left disconnected and both listeners closed.
+
+Preserved source-free host results, exact one-off harnesses, installed source
+hashes, Studio version and UI observations in the
+[dated evidence folder](evidence/2026-11-18/README.md). Public setup fixtures
+were deliberately used to avoid displaying private credentials. These are
+native UI/HTTP smoke results, not canonical native-gate receipts. All ten
+repository source pins still match; the installed Bridge differs only in
+leading indentation and the installed V2 copy matches exactly.
+
+The retained private V2 journal has unknown diagnostic state; offline audit
+did not modify it and same-directory restart refused before listeners. No
+game content was edited, saved or published. General AI writes and the
+release trust decision remain unchanged. Continued into the independent
+conversation-summary and message-control backlog after this connection test.
+
+## 18 November 2026 — Steps 21 and 22 implementation
+
+Added additive SQLite message-project metadata and derived summary storage.
+Original IDs, roles, content and timestamps survive migration. Summaries
+record exact prefix IDs, source digest, monotonic stored version, local model,
+timestamp and unreviewed provenance. Explicit bounded generation preserves
+recent turns, never silently truncates a source message, and validates note
+categories/citations before replacing a saved view. Failed, incomplete or
+oversized output preserves the previous valid view.
+
+Chat context now scopes actual SQLite messages to the selected project;
+historical messages remain unassigned rather than being guessed into a
+project. The legacy raw role/content history API remains compatible. New
+stable-ID APIs and `/messages [ID]` support exact source review. The
+`/delete-message ID` CLI previews one scoped record and requires `DELETE ID`,
+independently of automatic action approval. A changed preview is refused.
+Message edits/deletions invalidate derived summaries in the same transaction.
+Chat turn persistence is atomic and rejects a late response when source
+history changed during generation.
+
+Added `/summary [show|regenerate|clear]`, explicit dedicated model-profile
+resolution and per-client cleanup. No background generation or model calls
+are used for listing/deletion. Confirmed project memory is never overwritten.
+Source review and remaining summary coverage are visible in the CLI.
+
+The new negative tests caught a signed-integer range error before deletion;
+the guard was corrected. Resource-warning checks exposed existing
+project-memory SQLite connection leaks; file connections in both stores now
+close on all transaction paths. In-memory stores retain an explicit owned
+connection until close. Focused warning-strict acceptance passed **109 tests**.
+The first Python-startup pytest warning-class option was ignored; the
+successful acceptance applied both filters through pytest's parser.
+
+The live installed `ministral-3:14b` model summarized four synthetic older
+messages, kept eight recent messages verbatim, and produced a follow-up
+prompt within the estimated budget (2,156 total tokens). Raw messages stayed
+unchanged until explicit deletion; the next prompt had no deleted unique
+text and the old derived view was invalidated.
+
+Full Windows regression: **4,660 passed, 20 skipped, 214 subtests passed in
+201.98 seconds** on CPython 3.14.4. No new skips were introduced. Retained
+logs, live-model output, harnesses and source hashes are in the
+[dated evidence](evidence/2026-11-18/README.md). All ten reviewed connection
+pins remain unchanged. Hosted checks and GitHub integration follow this
+local pass; the production write-release decision remains open.

@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-18",
+  "timezone": "Asia/Riyadh",
+  "studio_version": "0.748.0.7481526",
+  "place": "new unsaved local Place1",
+  "persisted_to_cloud": false,
+  "game_content_modified": false,
+  "cloud_publish_performed": false,
+  "native_gate_accepted": false,
+  "test_kind": "native Studio plugin UI and HTTP smoke with public setup fixtures",
+  "bridge_installed_lf_sha256": "536008163500330404d2f3aba2d536bbd6054e9251cb459f1b29702df1955cba",
+  "bridge_reviewed_lf_sha256": "12a3ebf155d22767c713bb750ae18e690d95ba400b5e38058af3778f9fec240e",
+  "bridge_equal_after_indentation_normalization": true,
+  "v2_installed_lf_sha256": "38201b9a0886aa22e82475f2908730f1fd7660bdfb25c28ae953f0829f0af90d",
+  "v2_matches_reviewed_enabled_copy": true,
+  "ui_observations": [
+    "Bridge paired: read-only inspection enabled",
+    "Bridge disconnect cleared temporary input",
+    "V2 PAIRED: idle only",
+    "V2 IDLE observed at sequence 15",
+    "V2 local disconnect shown after host window expiry",
+    "Both plugins left disconnected"
+  ],
+  "limits": [
+    "Public fixture setup entropy substituted by test harness; no canonical gate receipt or operator declaration generated",
+    "V2 host disconnect before expiry was not established",
+    "Other loaded lab plugins were not activated; their unload state was not verified",
+    "Independent Studio identity and atomic crash fence not established"
+  ],
+  "artifact_sha256": {
+    "bridge-smoke-harness.py.txt": "3706680f6f07e12b98a9272c93955511abd4c21356d87b60c762dfce751a4d43",
+    "native-bridge-smoke.json": "215f808e2de2c8087f206fedcff134e6ae2369137dfd96c7263766c94bf376c4",
+    "native-v2-smoke.json": "6d975540f639757e574f4f21d05ebc0c28ebc9b9b0f434399bbadae086a57c5b",
+    "v2-smoke-harness.py.txt": "c89145f9dfbdff7d9809ec99623b9d2ad3f50b7e547cc3453685c8574d204b7f"
+  }
+}
