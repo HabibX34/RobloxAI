@@ -289,3 +289,89 @@ logs, live-model output, harnesses and source hashes are in the
 [dated evidence](evidence/2026-11-18/README.md). All ten reviewed connection
 pins remain unchanged. Hosted checks and GitHub integration follow this
 local pass; the production write-release decision remains open.
+
+## 18 November 2026 — Step 23 retrieval and native model demonstration
+
+Added explicit project-bound local file registrations and fresh read-only
+Studio target selection. No source files, directories or Studio targets are
+selected by a model; startup opens no listener. Chat and planning use actual
+source IDs, original-text hashes, line ranges and labelled origins under
+their context budget. Saved project memory and recent scoped messages use
+bounded database queries. The index retains hashes only and detects changed,
+missing and unavailable sources on every search. Removed registrations and
+deleted messages are not reused. Recognized credential forms are redacted
+before retrieval excerpts or new summaries retain them.
+
+Added `/retrieve`, `/knowledge` and `/studio` controls. The owned Studio
+reader uses existing authenticated Bridge requests and validates correlation,
+operation, target, result type and script-source digest. It has at most three
+explicit targets and one bounded total deadline; a failed source is never
+replaced with stale text. Project changes do not expand an existing session.
+Stop/exit closes its listener. Planning now uses scoped history and the valid
+summary instead of mixing projects through the raw history compatibility API.
+
+Real Windows port-conflict tests exposed default HTTP socket reuse. Added a
+separate exclusive socket adapter around the unchanged handler, tested with
+occupied ports, authenticated routing and stop/restart. All ten canonical
+connection-source pins remain unchanged. Combined warning-strict acceptance
+passed **175 tests**. A sandboxed hard-link fixture was initially denied by
+Windows; it passed with native filesystem test permissions, without a skip.
+
+In fresh unsaved Place1, the installed Bridge answered a selected Workspace
+hierarchy query. The actual local `ministral-3:14b` identified SpawnLocation
+and cited the supplied full source ID and lines 3–6, with estimated total
+context 2,145 tokens. File changes and registration removal were detected.
+The listener closed; final widget observation showed the temporary secret
+cleared. An earlier disconnect attempt did not visibly clear it, so the
+desktop observation records the extra click and does not claim its cause.
+Public setup fixtures mean this is native smoke, not canonical gate
+acceptance or independent identity. No game was edited or published.
+
+## 18 November 2026 — Regression failures retained and fixture review
+
+Hosted run 44321221161 on memory commit `8728245` passed Ubuntu 3.11/3.14
+and Windows 3.11; Windows 3.14 failed the existing pending-expiry cleanup
+test before its held-handler barrier. That cleanup-only test used a
+one-second session window, so setup expiry is a plausible cause, not a
+measured timing trace. Its test now uses the supported 20-second window,
+checks successful setup and an active held response, and retains the
+original under-one-second cleanup bound. Runtime/expiry tests are unchanged.
+All nine focused pending-expiry checks passed.
+
+The first full retrieval run returned **4,695 passed, one failed, 20 skipped
+and 214 subtests in 224.42s**. The old shadow-HTTP route fixture hit a Windows
+early-close/reset race while sending headers/body separately. The bounded
+test client now coalesces the complete frame. All nine test-function ASTs
+and strict status assertions remain identical. Related real network and
+retrieval checks passed **79 tests**.
+
+The next full run correctly refused source drift in the older Step 18.5I
+offline inventory: **4,683 passed, 13 failed, 20 skipped and 214 subtests in
+220.66s**. Reviewed the two-file delta explicitly rather than weakening the
+guard. The test fixture has a new fingerprint; the report assembler exposes
+the revision and old/current hashes in its digest. The historical baseline
+is retained, runtime/protocol files and authority flags are unchanged, and
+new tests prove later drift in either revised file still blocks execution.
+Combined warning-strict offline/CLI/static/HTTP checks passed **47 tests**
+with one unavailable Windows-symlink-privilege skip in **11.03s**.
+Full failure logs, source review and native harnesses are retained in the
+[dated evidence folder](evidence/2026-11-18/README.md).
+
+The subsequent full run returned **4,697 passed, two failed, 20 skipped and
+214 subtests in 224.35s**. Both failures were Windows early-close/reset
+responses from the older Bridge HTTP client fixture, on invalid
+authentication and a blocked write route. Updated that fixture to send a
+bounded complete request frame. All 20 test-function ASTs and their exact
+assertions are unchanged. Runtime sources remain pinned, and the review
+explicitly does not promise JSON for split invalid requests. Combined
+warning-strict Bridge/shadow/retrieval/pending-expiry checks passed **64
+tests in 12.59s** before the next full rerun. The failed run and exact
+old/current fixture hashes are retained alongside the earlier failures.
+
+The final complete local Windows CPython 3.14.4 run passed **4,699 tests,
+20 skips and 214 subtests in 223.84s**. All ten canonical connection pins
+still match, all seven new Python files have the required banners, and
+the original memory manifest's 13 source hashes were verified against its
+exact committed version rather than rewritten for the newer checkout.
+Documentation links and the patch whitespace check passed. This complete
+local pass precedes the retrieval code push and hosted matrix validation.

@@ -89,6 +89,11 @@ Follow each diagnostic's documented setup and acceptance boundaries:
 - [Steps 18–20 integration plan](docs/STEPS18_20_COMPLETION_PLAN.md)
 
 Standalone lab plugins and their permissions are separate from the chat CLI.
+The CLI now supports explicit read-only source retrieval: use `/knowledge`
+to register local references, `/studio start` to pair the installed Bridge,
+`/studio hierarchy` or `/studio script` to select read targets, and `/retrieve`
+to inspect actual source pointers. See the
+[project retrieval guide](docs/STEP23/PROJECT_RETRIEVAL.md).
 General Studio writes, the complete plugin UI and the general backend HTTP API
 remain unfinished. `server/app/main.py` and the API route scaffolds do not yet
 serve the previously advertised `/api/chat` or port-8000 documentation page.

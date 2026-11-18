@@ -11,6 +11,7 @@ import json
 
 from app.assistant.context_manager import ContextBudgetError, ContextManager
 from app.storage.conversation_records import messages_digest
+from app.services.source_redaction import redact_reference
 
 
 class SummaryGenerationError(RuntimeError):
@@ -84,7 +85,7 @@ def render_candidate(raw, covered):
             # JSON quoting also prevents control characters from acting as
             # terminal commands/formatting when a user reviews the summary.
             lines.append(f"{KINDS[kind]} [messages {','.join(map(str, ids))}]: "
-                         + json.dumps(text.strip(), ensure_ascii=False))
+                         + json.dumps(redact_reference(text.strip()).text, ensure_ascii=False))
         result = "\n".join(lines)
         if len(result) > 6000:
             raise ValueError()
@@ -124,9 +125,10 @@ class ConversationSummaryService:
             candidate = [*selected, record]
             payload = {
                 "task": "Extend the derived summary using these complete messages. Keep proposals unapproved.",
-                "previous_summary": None if force or previous is None else previous.text,
+                "previous_summary": None if force or previous is None else redact_reference(previous.text).text,
                 "previous_message_ids": [] if force or previous is None else list(previous.covered_message_ids),
-                "messages": [{"message_id": m.message_id, "role": m.role, "content": m.content} for m in candidate],
+                "messages": [{"message_id": m.message_id, "role": m.role,
+                              "content": redact_reference(m.content).text} for m in candidate],
             }
             try:
                 candidate_context = self.context_manager.build(

@@ -159,6 +159,16 @@ def load_config() -> dict[str, Any]:
     settings = _read_toml(SETTINGS_FILE)
     models_config = _read_toml(MODELS_FILE)
 
+    retrieval = settings.get("retrieval", {})
+    if type(retrieval) is not dict or type(retrieval.get("enabled", False)) is not bool:
+        raise ConfigurationError("retrieval.enabled must be a boolean.")
+    if retrieval.get("enabled", False):
+        for key, default, low, high in (("max_hits", 4, 1, 8), ("max_context_chars", 6000, 512, 12000),
+                                        ("max_messages", 32, 1, 64), ("max_files", 24, 1, 32)):
+            value = retrieval.get(key, default)
+            if type(value) is not int or not low <= value <= high:
+                raise ConfigurationError(f"retrieval.{key} must be between {low} and {high}.")
+
     # Retrieve the model profiles or use an empty dictionary
     # if the "profiles" section does not exist.
     profiles = models_config.get("profiles", {})
@@ -292,6 +302,7 @@ def load_config() -> dict[str, Any]:
         # Resolve separately from chat; invalid profiles never silently fall back.
         "summaries": resolve_summary_profile(settings, profiles, resolved_generation,
                                               {**llm_settings, "provider": provider}),
+        "retrieval": copy.deepcopy(retrieval),
     }
 
 

@@ -1,0 +1,39 @@
+{
+  "schema": "robloxai-bridge-test-client-review-v1",
+  "date": "2026-11-18",
+  "path": "server/tests/test_studio_bridge_http.py",
+  "previous_sha256_lf": "cbd843224a427fa54e72a959c82cc5e3cde47f1e78784098544eea2399fcf556",
+  "current_sha256_lf": "efe11189343cb505af75861ff826e482be877aa8342ad87ccdf6e37074b4820b",
+  "unchanged_test_functions_ast": [
+    "test_bounded_body_rejected_before_reading_oversized_content",
+    "test_browser_origin_header_rejected",
+    "test_connect_rejects_wrong_or_missing_authentication",
+    "test_health_does_not_reveal_connection_state_or_pairing_secret",
+    "test_host_header_rejected_to_reduce_dns_rebinding_risk",
+    "test_incompatible_version_rejected_without_session",
+    "test_invalid_json_or_empty_body_rejected",
+    "test_large_reply_or_invalid_metadata_does_not_complete_ticket",
+    "test_listens_on_ipv4_loopback_only",
+    "test_no_cors_preflight_permissions",
+    "test_policy_switch_does_not_create_write_route",
+    "test_queue_rejects_read_capability_not_advertised_by_plugin",
+    "test_read_request_delivered_and_correlated_over_http",
+    "test_replay_result_rejected_at_http_layer",
+    "test_replayed_handshake_nonce_remains_invalid_after_disconnect",
+    "test_second_simultaneous_plugin_rejected",
+    "test_stale_session_cannot_use_older_cookie_or_token_alone",
+    "test_unknown_or_write_like_routes_not_exposed",
+    "test_valid_handshake_returns_usable_session_and_version",
+    "test_wrong_content_type_rejected_after_auth"
+  ],
+  "test_function_count": 20,
+  "runtime_changed": false,
+  "fixture_scope": "Complete bounded frame in one socket send; no guarantee for split invalid requests. Exact authentication and blocked-route assertions retained.",
+  "failed_full_run": {
+    "passed": 4697,
+    "failed": 2,
+    "skipped": 20,
+    "subtests_passed": 214,
+    "seconds": 224.35
+  }
+}

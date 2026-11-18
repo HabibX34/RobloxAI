@@ -1,5 +1,28 @@
 # Current implementation status
 
+## Retrieval checkpoint — 18 November 2026
+
+Step 23 now connects explicit local knowledge registrations, bounded
+project/conversation memory and selected fresh Studio reads to chat and
+planning. References carry actual IDs, original-text SHA-256 and line ranges.
+Every search re-reads sources; only bounded hash manifests are retained.
+Changed, absent and unavailable sources are distinguished. Common credential
+forms are redacted from excerpts and newly generated summaries.
+
+Warning-strict combined acceptance passed **175 tests**. A native disposable
+Place1 demonstration with installed Bridge and local `ministral-3:14b`
+identified SpawnLocation and cited the supplied source ID and lines 3–6.
+No game content was edited or published. An exclusive socket adapter refuses
+occupied ports without modifying the ten pinned connection sources.
+See the [retrieval guide](STEP23/PROJECT_RETRIEVAL.md) and
+[dated evidence and regression follow-up](evidence/2026-11-18/README.md).
+The write-release trust decision remains pending.
+
+Final full Windows regression passed **4,699 tests**, **20 skips** and
+**214 subtests** in **223.84s** on CPython 3.14.4. All earlier failures and
+their explicit fixture reviews are retained. Hosted checks and integration
+through PR #30 follow this complete local pass.
+
 ## Conversation memory checkpoint — 18 November 2026
 
 Steps 21 and 22 now have a complete local implementation: explicit bounded
@@ -119,7 +142,8 @@ audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
 | [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
 | [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Summary storage/service/CLI implemented and locally validated in PR #30 | Hosted checks and merge/integration |
 | [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Stable message IDs, confirmed individual deletion and derived-memory invalidation implemented and locally validated in PR #30 | Hosted checks and merge/integration |
-| Steps 23–28 | Open backlog: retrieval, tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
+| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Source-aware retrieval implemented; full local regression and native model demonstration passed | Hosted checks and integration |
+| Steps 24–28 | Open backlog: tests, UI, observability, hardening and release | Implement each issue's acceptance criteria |
 
 New rehearsal evidence is synthetic. It does not accept the native gate,
 enable general Studio writes or close Steps 18–20. The historical connection
@@ -143,7 +167,8 @@ source pins and installed plugins are unchanged.
    Coordinate test/diagnosis/repair with Step 24; a peer result claim cannot
    replace independent verification.
 4. **Product/API work:** implement the general API lifecycle and schemas on
-   stable services, then memory controls and the plugin UI. Optional C++
+   stable services, then the plugin UI. Memory controls and retrieval now
+   have their own delivered implementation above. Optional C++
    inference remains a separate, unimplemented component.
 
 These are remaining deliverables. Each batch needs code, negative/fault tests,

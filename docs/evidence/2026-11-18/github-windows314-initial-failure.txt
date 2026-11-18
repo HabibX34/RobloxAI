@@ -1,0 +1,23 @@
+================================== FAILURES ===================================
+2026-11-18T14:14:57.2222082Z _ PendingExpiryTests.test_context_exit_releases_held_handler_without_waiting_for_full_delay _
+2026-11-18T14:14:57.2222761Z 
+2026-11-18T14:14:57.2224797Z self = <tests.test_v2_pending_expiry.PendingExpiryTests testMethod=test_context_exit_releases_held_handler_without_waiting_for_full_delay>
+2026-11-18T14:14:57.2226251Z 
+2026-11-18T14:14:57.2226955Z     def test_context_exit_releases_held_handler_without_waiting_for_full_delay(self):
+2026-11-18T14:14:57.2228581Z         session = self.session()
+2026-11-18T14:14:57.2235950Z         with ThreadPoolExecutor(max_workers=1) as executor:
+2026-11-18T14:14:57.2236569Z             with session:
+2026-11-18T14:14:57.2237041Z                 read_pair(session)
+2026-11-18T14:14:57.2237530Z                 context, secret, _, _ = v2_pair(session)
+2026-11-18T14:14:57.2238048Z                 port = session.lab.peer.port
+2026-11-18T14:14:57.2238617Z                 post(port, '/v2/poll', event(context, 1), secret)
+2026-11-18T14:14:57.2239331Z                 response = executor.submit(post, port, '/v2/probe', event(context, 2, 'probe'), secret)
+2026-11-18T14:14:57.2240328Z >               self.assertTrue(session._delay_started.wait(1))
+2026-11-18T14:14:57.2246471Z E               AssertionError: False is not true
+2026-11-18T14:14:57.2246892Z 
+2026-11-18T14:14:57.2247211Z tests\test_v2_pending_expiry.py:113: AssertionError
+2026-11-18T14:14:57.2247792Z =========================== short test summary info ===========================
+2026-11-18T14:14:57.2249032Z FAILED tests/test_v2_pending_expiry.py::PendingExpiryTests::test_context_exit_releases_held_handler_without_waiting_for_full_delay - AssertionError: False is not true
+2026-11-18T14:14:57.2250131Z 1 failed, 4679 passed, 214 subtests passed in 286.76s (0:04:46)
+2026-11-18T14:14:57.6173941Z ##[error]Process completed with exit code 1.
+2026-11-18T14:14:57.6424632Z 

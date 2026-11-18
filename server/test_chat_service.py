@@ -29,6 +29,9 @@ from app.storage.project_memory_store import ProjectMemoryStore
 # Persists project-specific summaries independently of conversations.
 
 from app.services.conversation_summary import ConversationSummaryService
+from app.services.project_retrieval import KnowledgeRegistry, ProjectRetrieval
+from app.services.studio_retrieval_session import StudioRetrievalSession
+from app.services.source_redaction import redact_reference
 
 
 # ============================================================
@@ -310,15 +313,26 @@ def run_planner_request(
 
     # Match ChatService's four recent conversation turns (eight entries).
     # Read a snapshot; never append planning prompts to chat history.
-    recent_history = service.get_history()[-8:]
+    retrieve = getattr(service, "retrieve", None)
+    retrieval = retrieve(request) if callable(retrieve) else None
+    context_history = getattr(service, "get_context_history", None)
+    recent_history = (context_history() if callable(context_history) else service.get_history())[-8:]
 
     # ContextManager budgets planning instructions, current request,
     # project memory, and history before the model generates a JSON plan.
+    extra = {}
+    if retrieval is not None and retrieval.render():
+        extra["retrieval_context"] = retrieval.render()
+    summary_reader = getattr(service, "get_summary", None)
+    summary = summary_reader() if callable(summary_reader) else None
+    if summary is not None:
+        extra["conversation_summary"] = redact_reference(summary.text).text
     return planner.create_plan(
         request,
         project_name=service.active_project_name,
         project_memory=memory,
         history=recent_history,
+        **extra,
     )
 
 
@@ -414,6 +428,90 @@ def summary_command(service, argument):
     print("Raw history is unchanged. Regeneration extends coverage by one bounded batch.\n")
 
 
+def create_retrieval_service(config, store, memory_store):
+    """Register no files/targets and open no listener on startup."""
+    options = config.get("retrieval", {})
+    if not options.get("enabled", False):
+        return None, None, None
+    registry = KnowledgeRegistry(store, max_files=options.get("max_files", 24))
+    studio = StudioRetrievalSession()
+    retrieval = ProjectRetrieval(store, memory_store, registry, studio_sources=studio,
+                                 max_hits=options.get("max_hits", 4),
+                                 max_context_chars=options.get("max_context_chars", 6000),
+                                 max_messages=options.get("max_messages", 32))
+    return retrieval, registry, studio
+
+
+def show_retrieval(result, *, show_excerpts=True):
+    if result is None:
+        print("Project retrieval is disabled.\n")
+        return
+    if not result.hits:
+        print("No matching current sources.\n")
+    for hit in result.hits:
+        print(f"Source {hit.source_id!r} | {hit.origin} | {hit.locator!r} | lines {hit.start_line}-{hit.end_line}")
+        print(f"SHA256 {hit.sha256}; credential-pattern redaction: {'yes' if hit.redacted else 'no'}")
+        if show_excerpts:
+            print(repr(hit.excerpt))
+    print(f"Changed: {len(result.changed_sources)}; absent from current snapshot: {len(result.missing_sources)}; unavailable: {len(result.unavailable_sources)}")
+    if result.truncated:
+        print("Retrieval limits clipped excerpts or omitted matches; the current request remains intact.")
+    print()
+
+
+def knowledge_command(service, registry, argument):
+    if registry is None:
+        print("Project retrieval is disabled.\n")
+        return
+    project = service.active_project_name
+    parts = argument.split(maxsplit=1)
+    mode = parts[0].lower() if parts else "list"
+    value = parts[1] if len(parts) == 2 else ""
+    if mode == "list":
+        for identifier, path in registry.list_files(project):
+            print(f"{identifier}: {path!r}")
+    elif mode == "add" and value:
+        print("Registered knowledge source:", registry.register(project, value))
+    elif mode == "remove" and value:
+        print("Registration removed." if registry.remove(project, value) else "Source not registered in this project.")
+    else:
+        print("Usage: /knowledge [list|add <absolute local file>|remove <source ID>]")
+    print()
+
+
+def studio_command(service, session, argument):
+    if session is None:
+        print("Studio retrieval is disabled.\n")
+        return
+    parts = argument.split(maxsplit=1)
+    mode = parts[0].lower() if parts else "status"
+    value = parts[1].strip() if len(parts) == 2 else ""
+    if mode == "start" and not value:
+        port = session.start(service.active_project_name)
+        print(f"Read-only reader at 127.0.0.1:{port}. Pair the installed RobloxAI Bridge.")
+        print("Temporary pairing token (keep local):", session.local_pairing_token)
+        print("Then select hierarchy/script targets explicitly; no targets are selected automatically.")
+    elif mode == "stop" and not value:
+        session.close()
+        print("Studio reader stopped.")
+    elif mode == "status" and not value:
+        status = session.status()
+        print(f"Project: {status['project']}; port: {status['port']}; paired: {status['connected']}")
+        for operation, path, depth in status["targets"]:
+            print(f"{operation}: {path!r}; depth: {depth}")
+    elif mode in {"hierarchy", "script"} and value:
+        depth = None
+        if mode == "hierarchy":
+            tail = value.rsplit(maxsplit=1)
+            value, depth = (tail[0], int(tail[1])) if len(tail) == 2 and tail[1].isdecimal() else (value, 1)
+        session.add_target(service.active_project_name, "studio.inspect_hierarchy" if mode == "hierarchy" else "studio.read_script",
+                           tuple(value.split("/")), max_depth=depth)
+        print("Registered one read-only target for this session.")
+    else:
+        print("Usage: /studio [start|status|stop|hierarchy PATH [depth]|script PATH]")
+    print()
+
+
 def print_help() -> None:
     """Show supported commands without invoking the model."""
 
@@ -426,6 +524,9 @@ def print_help() -> None:
         "  /messages [ID]       List IDs or review one full source message\n"
         "  /delete-message ID   Preview and confirm one permanent deletion\n"
         "  /summary [command]   Show, regenerate or clear a derived summary\n"
+        "  /retrieve QUERY      Search current project sources with citations\n"
+        "  /knowledge COMMAND   List/add/remove local knowledge registrations\n"
+        "  /studio COMMAND      Start/stop a read-only reader; select targets\n"
         "  /clear               Clear current conversation history\n"
         "  /delete N            Delete a conversation\n"
         "  /projects            List projects with saved memory\n"
@@ -471,11 +572,13 @@ def main(database_path: str | Path | None = None) -> None:
     )
 
     summary_provider = None
+    studio_session = None
     try:
         # The new manager is purely a prompt builder; it cannot modify
         # conversations, project memory, Roblox scripts, or Studio objects.
         context_manager = create_context_manager(config)
         summary_service, summary_provider = create_summary_service(config, store, provider)
+        retrieval, registry, studio_session = create_retrieval_service(config, store, memory_store)
 
         # ChatService accepts an optional context_manager dependency.
         # Providing it here enables bounded prompts for real CLI requests.
@@ -486,6 +589,7 @@ def main(database_path: str | Path | None = None) -> None:
             memory_store=memory_store,
             context_manager=context_manager,
             summary_service=summary_service,
+            retrieval_service=retrieval,
         )
 
         # Planner uses the same Ollama instance and the same input budget.
@@ -535,6 +639,21 @@ def main(database_path: str | Path | None = None) -> None:
                     summary_command(service, argument)
                     continue
 
+                if command == "/retrieve":
+                    if not argument:
+                        print("Usage: /retrieve <query>\n")
+                    else:
+                        show_retrieval(service.retrieve(argument))
+                    continue
+
+                if command == "/knowledge":
+                    knowledge_command(service, registry, argument)
+                    continue
+
+                if command == "/studio":
+                    studio_command(service, studio_session, argument)
+                    continue
+
                 if command == "/plan":
                     # Require the request on the same line; an empty plan
                     # command never reaches the provider.
@@ -546,6 +665,9 @@ def main(database_path: str | Path | None = None) -> None:
                     # treated as approval, or sent to Studio for execution.
                     plan = run_planner_request(service, planner, argument)
                     show_plan(plan)
+                    sources = getattr(service, "last_retrieval_result", None)
+                    if sources is not None and sources.hits and planner.last_context_result is not None and "retrieval" not in planner.last_context_result.omitted_sections:
+                        show_retrieval(sources, show_excerpts=False)
 
                     # Optional diagnostics help identify context omissions
                     # without exposing or deleting the original history.
@@ -641,13 +763,18 @@ def main(database_path: str | Path | None = None) -> None:
                 response = service.chat(message)
                 print(f"\nRobloxAI [{response.model}]:")
                 print(f"{response.message}\n")
+                sources = service.last_retrieval_result
+                if sources is not None and sources.hits and service.last_context_result is not None and "retrieval" not in service.last_context_result.omitted_sections:
+                    show_retrieval(sources, show_excerpts=False)
 
             # Report recoverable errors without terminating the chat loop.
-            except (ValueError, RuntimeError, KeyError) as exc:
+            except (ValueError, RuntimeError, KeyError, OSError) as exc:
                 print(f"\nError: {exc}\n")
 
     finally:
         # Release the HTTP session even if CLI startup or chat fails.
+        if studio_session is not None:
+            studio_session.close()
         if summary_provider is not None:
             summary_provider.close()
         provider.close()

@@ -1,0 +1,32 @@
+{
+  "schema": "robloxai-native-retrieval-smoke-v1",
+  "synthetic_messages_only": true,
+  "public_fixture_credentials": true,
+  "canonical_gate_evidence": false,
+  "native_gate_accepted": false,
+  "live_target_verified": false,
+  "permits_studio_mutation": false,
+  "passed": true,
+  "native_hierarchy_read": true,
+  "native_sources": [
+    {
+      "source_id": "studio:9be9d198193c9bf0571eed94cb621f5c3181a20725551b4bd5e3ead42f901450",
+      "locator": "Workspace",
+      "sha256": "2b0d8449efa0ed1738627c686637da9c3c684c771e7a597f9aba24f2706b4951",
+      "lines": [
+        3,
+        6
+      ],
+      "excerpt": "Workspace/Camera : Camera\nWorkspace/SpawnLocation : SpawnLocation\nWorkspace/Terrain : Terrain\n[Hierarchy observation truncated by peer]"
+    }
+  ],
+  "model": "ministral-3:14b",
+  "model_answer": "The current read-only hierarchy snapshot reports the following spawn object:\n\n**Source ID:** `studio:9be9d198193c9bf0571eed94cb621f5c3181a20725551b4bd5e3ead42f901450`\n**Locator:** `Workspace`\n**Line Range:** **3\u20136** (excerpt)\n**Spawn Object:**\n`Workspace/SpawnLocation : SpawnLocation`\n\n---\n**Full Citation (exact as supplied):**\n```plaintext\nWorkspace/Camera : Camera\nWorkspace/SpawnLocation : SpawnLocation\nWorkspace/Terrain : Terrain\n```\n*(Hierarchy observation truncated by peer; no further spawn objects reported.)*",
+  "model_answer_names_observed_spawn": true,
+  "model_answer_cites_supplied_source": true,
+  "estimated_total_tokens": 2145,
+  "registered_file_hit": true,
+  "file_change_detected": true,
+  "removed_registration_not_reused": true,
+  "listener_closed": true
+}

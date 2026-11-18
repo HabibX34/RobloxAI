@@ -31,9 +31,9 @@ class PendingExpiryTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
 
-    def session(self, folder=None):
+    def session(self, folder=None, *, seconds=1):
         return PendingExpirySession(folder or self.root, 'pending_expiry',
-                                    read_port=0, peer_port=0, run_seconds=1)
+                                    read_port=0, peer_port=0, run_seconds=seconds)
 
     def test_second_reply_is_pending_at_expiry_and_socket_finishes_after_closed_audit(self):
         notifications = []
@@ -102,15 +102,23 @@ class PendingExpiryTests(unittest.TestCase):
             self.assertEqual(session.complete_delay(receipt)['socket_result'], 'not_triggered')
 
     def test_context_exit_releases_held_handler_without_waiting_for_full_delay(self):
-        session = self.session()
+        # This case tests cancellation during context exit, not expiry.
+        # Allow setup the real supported window so fsync/HTTP scheduling
+        # cannot expire authority before the handler reaches the barrier.
+        # Keeping the original <1s cleanup assertion against a 20.25s hold
+        # makes the cancellation requirement stronger and independent of
+        # how long pairing/setup took on a busy Windows runner.
+        session = self.session(seconds=20)
         with ThreadPoolExecutor(max_workers=1) as executor:
             with session:
-                read_pair(session)
+                self.assertEqual(read_pair(session)[0], 200)
                 context, secret, _, _ = v2_pair(session)
                 port = session.lab.peer.port
-                post(port, '/v2/poll', event(context, 1), secret)
+                self.assertEqual(post(port, '/v2/poll', event(context, 1), secret)[0], 200)
                 response = executor.submit(post, port, '/v2/probe', event(context, 2, 'probe'), secret)
-                self.assertTrue(session._delay_started.wait(1))
+                self.assertTrue(session._delay_started.wait(3))
+                self.assertFalse(session.lab.finished())
+                self.assertFalse(response.done())
                 started = time.monotonic()
             self.assertLess(time.monotonic() - started, 1)
             self.assertTrue(session._delay_done.is_set())

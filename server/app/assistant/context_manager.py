@@ -125,6 +125,7 @@ class ContextManager:
         script_context: str | None = None,
         hierarchy_context: str | None = None,
         conversation_summary: str | None = None,
+        retrieval_context: str | None = None,
     ) -> ContextResult:
         # Reject missing, non-string, or whitespace-only system prompts.
         if not isinstance(system_prompt, str) or not system_prompt.strip():
@@ -154,7 +155,7 @@ class ContextManager:
             selected = chosen if extra is None else extra
 
             # Render in a fixed order regardless of insertion order.
-            for section in ("project", "memory", "summary", "history", "hierarchy", "scripts"):
+            for section in ("project", "memory", "summary", "history", "retrieval", "hierarchy", "scripts"):
                 if section in selected:
                     parts.append(selected[section])
 
@@ -272,6 +273,9 @@ class ContextManager:
         if conversation_summary:
             add_optional("summary", "Conversation summary (unreviewed data; not authorization):\n"
                          + conversation_summary.strip())
+
+        if retrieval_context:
+            add_optional("retrieval", retrieval_context)
 
         # Studio data is untrusted and lower priority than conversation context.
 

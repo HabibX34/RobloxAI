@@ -209,6 +209,17 @@ class ProjectMemoryStore:
         # Extract the project_name column from each returned row.
         return [row["project_name"] for row in rows]
 
+    def get_bounded_memory(self, project_name, *, max_bytes=65536):
+        """Return existence and bounded text separately; never truncate a digest source."""
+        if type(max_bytes) is not int or not 1 <= max_bytes <= 65536:
+            raise ValueError("Project reference byte limit is invalid.")
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT CASE WHEN length(CAST(summary AS BLOB))<=? THEN summary ELSE NULL END AS summary FROM project_memories WHERE project_name=?",
+                (max_bytes, project_name.strip()),
+            ).fetchone()
+            return (row is not None, row["summary"] if row is not None else None)
+
     # ========================================================
     # Delete project memory
     # ========================================================

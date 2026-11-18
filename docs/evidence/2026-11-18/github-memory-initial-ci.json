@@ -1,0 +1,37 @@
+{
+  "run_id": 44321221161,
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/44321221161",
+  "implementation_commit": "8728245f799ec671f6c5d31a462b58e843a7b8c2",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 134860368400,
+      "name": "Ubuntu / Python 3.14",
+      "conclusion": "success",
+      "summary": "4678 passed, 2 skipped, 214 subtests passed in 157.12s (0:02:37)"
+    },
+    {
+      "id": 134860368953,
+      "name": "Ubuntu / Python 3.11",
+      "conclusion": "success",
+      "summary": "4678 passed, 2 skipped, 214 subtests passed in 119.18s (0:01:59)"
+    },
+    {
+      "id": 134860369189,
+      "name": "Windows / Python 3.11",
+      "conclusion": "success",
+      "summary": "4680 passed, 214 subtests passed in 509.71s (0:08:29)"
+    },
+    {
+      "id": 134860370835,
+      "name": "Windows / Python 3.14",
+      "conclusion": "failure",
+      "summary": "1 failed, 4679 passed, 214 subtests passed in 286.76s",
+      "failed_test": "PendingExpiryTests.test_context_exit_releases_held_handler_without_waiting_for_full_delay",
+      "failed_assertion": "session._delay_started.wait(1) returned false"
+    }
+  ],
+  "analysis": "Cleanup-only test used a one-second active host window. Setup expiry before its handler barrier is a design inference; the CI log does not record per-request scheduling timings.",
+  "followup": "Cleanup-only case now uses the supported 20-second window, checks successful pairing/poll and an active held response, and retains the original under-one-second cleanup assertion. Actual expiry cases and runtime source are unchanged.",
+  "focused_followup": "9 pending-expiry tests passed in 3.58s; later combined network group passed 44 tests in 5.96s."
+}

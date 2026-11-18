@@ -1,5 +1,12 @@
 # ROBLOXAI documentation
 
+## Source-aware retrieval — 18 November 2026
+
+[Project retrieval](STEP23/PROJECT_RETRIEVAL.md) now connects registered
+knowledge, scoped saved context and explicitly selected read-only Studio
+targets to chat/planning. Native Bridge-to-local-model citation checks passed.
+The full regression and hosted follow-up results are in the dated evidence.
+
 ## Conversation memory — 18 November 2026
 
 New [conversation summaries](STEP21/CONVERSATION_SUMMARIES.md) and

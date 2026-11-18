@@ -5,6 +5,13 @@ all 28 steps are complete or a user decision is needed. Status:
 **awaiting user decision**. No release requirement or runtime permission has
 been changed by this document.
 
+**18 November continuation:** the installed Bridge/V2 plugins and the new
+read-only retrieval path have now been exercised in a fresh local Studio
+place. A local model cited a real hierarchy observation. See the
+[native smoke evidence](../evidence/2026-11-18/README.md). These public-fixture
+checks do not establish the strict write guarantees or answer the choice
+below. No game content has been edited or published.
+
 ## Why development needs this decision
 
 The existing [trust design](18.5/v2_live_design/TRUST_MODEL_AND_DECISIONS.md)
@@ -65,11 +72,13 @@ lost replies and durable uncertainty. Retain original journals and private
 backups; publish source-free evidence. General project scope is enabled only
 after that declared implementation and native acceptance pass.
 
-The Studio connector currently returned **zero connected instances**. The
+At the **16 November preparation check**, the Studio connector returned
+**zero connected instances**. The
 process inventory also found no running Roblox Studio process. The native
 gate cannot be claimed from this environment observation. If A is selected,
-the next work includes preparing/connecting the disposable test place; an
-existing game would require its name and explicit selection instead.
+the next writing work includes the guarded candidate and exact A/B fixtures
+in the now-prepared disposable place. An existing game would require its
+name and explicit selection instead.
 
 ## Answer needed
 

@@ -1,0 +1,86 @@
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+from unittest.mock import patch
+
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root.parents[1] / "server"))
+from app.assistant.chat_service import ChatService
+from app.core.config import load_config
+from app.llm.ollama_provider import OllamaProvider
+from app.services.project_retrieval import KnowledgeRegistry, ProjectRetrieval
+from app.services.studio_retrieval_session import StudioRetrievalSession
+from app.storage.conversation_store import ConversationStore
+from app.storage.project_memory_store import ProjectMemoryStore
+from app.tools.studio_bridge import StudioBridge
+import test_chat_service as cli
+
+private = Path(tempfile.mkdtemp(prefix="robloxai-retrieval-smoke-"))
+store = ConversationStore(private / "synthetic-chat.db")
+memory = ProjectMemoryStore(store.database_path)
+registry = KnowledgeRegistry(store)
+project, cid = "DisposableConnectionFixture", "synthetic-retrieval-demo"
+store.create_conversation(cid)
+guide = private / "race-guide.md"
+guide.write_text("RaceService fixture: eight players; coin shop is an unapproved proposal.\n", encoding="utf-8")
+identifier = registry.register(project, guide)
+studio = StudioRetrievalSession()
+retrieval = ProjectRetrieval(store, memory, registry, studio_sources=studio)
+report = {"schema": "robloxai-native-retrieval-smoke-v1", "synthetic_messages_only": True,
+          "public_fixture_credentials": True, "canonical_gate_evidence": False,
+          "native_gate_accepted": False, "live_target_verified": False,
+          "permits_studio_mutation": False, "passed": False}
+provider = None
+try:
+    with patch("app.services.studio_retrieval_session.StudioBridge", lambda: StudioBridge(
+        pairing_token="ROBLOXAI_NATIVE_SMOKE_PUBLIC_FIXTURE_2026_11_18")):
+        studio.start(project)
+    studio.add_target(project, "studio.inspect_hierarchy", ("Workspace",), max_depth=1)
+    print("EXCLUSIVE_READ_ONLY_READER_LISTENING_8765_PUBLIC_FIXTURE", flush=True)
+    deadline = time.monotonic() + 300
+    while not studio.status()["connected"] and time.monotonic() < deadline:
+        time.sleep(.1)
+    if not studio.status()["connected"]:
+        raise RuntimeError("native_pair_timeout")
+    observed = retrieval.search(project, "spawn", conversation_id=cid)
+    native = [h for h in observed.hits if h.origin == "paired_studio_plugin_unverified"]
+    report["native_hierarchy_read"] = any("SpawnLocation" in h.excerpt for h in native)
+    report["native_sources"] = [{"source_id": h.source_id, "locator": h.locator,
+        "sha256": h.sha256, "lines": [h.start_line, h.end_line], "excerpt": h.excerpt} for h in native]
+    config = load_config()
+    provider = OllamaProvider(base_url=config["llm"]["base_url"], model=config["llm"]["model"],
+                              timeout_seconds=config["llm"]["timeout_seconds"], generation=config["generation"])
+    chat = ChatService(provider, store, context_manager=cli.create_context_manager(config), retrieval_service=retrieval)
+    chat.select_project(project)
+    reply = chat.chat("What spawn object does the current read-only hierarchy snapshot report? "
+        "Cite the full source value and line range exactly as supplied in reference context. Do not claim edits.")
+    report["model"] = reply.model
+    report["model_answer"] = reply.message
+    report["model_answer_names_observed_spawn"] = "SpawnLocation" in reply.message
+    report["model_answer_cites_supplied_source"] = any(h.source_id in reply.message for h in chat.last_retrieval_result.hits)
+    report["estimated_total_tokens"] = chat.last_context_result.estimated_total_tokens
+    first = retrieval.search(project, "RaceService", conversation_id=cid)
+    report["registered_file_hit"] = any(h.source_id == "knowledge:" + identifier for h in first.hits)
+    guide.write_text("RaceService revised fixture: eight players, keep the current timer.\n", encoding="utf-8")
+    changed = retrieval.search(project, "RaceService", conversation_id=cid)
+    report["file_change_detected"] = "knowledge:" + identifier in changed.changed_sources
+    registry.remove(project, identifier)
+    removed = retrieval.search(project, "RaceService", conversation_id=cid)
+    report["removed_registration_not_reused"] = not any(h.source_id == "knowledge:" + identifier for h in removed.hits)
+    report["passed"] = all(report[k] for k in ("native_hierarchy_read", "model_answer_names_observed_spawn",
+        "model_answer_cites_supplied_source", "registered_file_hit", "file_change_detected", "removed_registration_not_reused"))
+except Exception as exc:
+    report["error_type"] = type(exc).__name__
+    report["error_message"] = str(exc)
+finally:
+    studio.close()
+    if provider is not None:
+        provider.close()
+    memory.close()
+    store.close()
+    report["listener_closed"] = not studio.status()["running"]
+    (root / "native-retrieval-smoke.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report), flush=True)

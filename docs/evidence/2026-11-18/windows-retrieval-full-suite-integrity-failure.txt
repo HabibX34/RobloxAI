@@ -1,0 +1,296 @@
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+.........ss............................................................. [ 12%]
+........................................................................ [ 13%]
+.................................................................................................................................. [ 16%]
+......................................................................................................................... [ 19%]
+...................................... [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................................................... [ 25%]
+.................................................................... [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+......s................................................................. [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+...............................................s....s................... [ 41%]
+...........................................s............................ [ 43%]
+.......................................................s................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+..........ss.................................................ss......... [ 51%]
+.....................................................ss................. [ 52%]
+......................s................................................. [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+.....................F...F.sF....FFFFFFFFFF............................. [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+...................................................... [ 90%]
+...............................................s........ [ 91%]
+............................................................................... [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+....................................s................................ [ 97%]
+................................s....................................... [ 99%]
+...........................ss.....                                       [100%]
+================================== FAILURES ===================================
+______ test_checkout_combines_distinct_evidence_without_live_completion _______
+
+    def test_checkout_combines_distinct_evidence_without_live_completion():
+        result = acceptance.build_acceptance()
+>       assert result['offline_checks_passed'] is True
+E       assert False is True
+
+tests\test_step18_5i_offline_acceptance.py:27: AssertionError
+_______________________ test_crlf_matches_lf_inventory ________________________
+
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_crlf_matches_lf_inventory0')
+
+    def test_crlf_matches_lf_inventory(tmp_path):
+        checkout = copied_checkout(tmp_path)
+        for name in SOURCE_PINS:
+            path = checkout / name
+            path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+>       assert all(row['status'] == 'matched' for row in acceptance.source_integrity(checkout))
+E       assert False
+E        +  where False = all(<generator object test_crlf_matches_lf_inventory.<locals>.<genexpr> at 0x000002317356D490>)
+
+tests\test_step18_5i_offline_acceptance.py:72: AssertionError
+_________________ test_bad_execution_blocked_without_payload __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C554E0>
+
+    def test_bad_execution_blocked_without_payload(monkeypatch):
+        def failed():
+            raise RuntimeError('DO-NOT-EXPOSE-private-data')
+        monkeypatch.setattr(execution, 'build_execution_evidence', failed)
+        result = acceptance.build_acceptance()
+>       assert result['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:97: AssertionError
+________ test_valid_other_checkout_cannot_claim_execution_of_its_bytes ________
+
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_valid_other_checkout_cann0')
+
+    def test_valid_other_checkout_cannot_claim_execution_of_its_bytes(tmp_path):
+        checkout = copied_checkout(tmp_path)
+        report = acceptance.build_acceptance(root=checkout)
+>       assert report['source_inventory_matched'] is True
+E       assert False is True
+
+tests\test_step18_5i_offline_acceptance.py:126: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[independently_attested] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171DED160>
+flag = 'independently_attested'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[studio_identity_verified] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C56C10>
+flag = 'studio_identity_verified'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[can_deliver_commands] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C56C80>
+flag = 'can_deliver_commands'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[permits_studio_mutation] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C55CC0>
+flag = 'permits_studio_mutation'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[production_writes_enabled] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C55C50>
+flag = 'production_writes_enabled'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[source_modified] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C557F0>
+flag = 'source_modified'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+_ test_escalated_nested_evidence_cannot_be_reported_as_pass[journal_modified] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023171C55550>
+flag = 'journal_modified'
+
+    @pytest.mark.parametrize('flag', execution.FLAGS)
+    def test_escalated_nested_evidence_cannot_be_reported_as_pass(monkeypatch, flag):
+        original = execution.build_execution_evidence
+        def escalated():
+            report = original()
+            report[flag] = True
+            return report
+        monkeypatch.setattr(execution, 'build_execution_evidence', escalated)
+>       assert acceptance.build_acceptance()['candidate_status'] == 'blocked_offline_execution'
+E       AssertionError: assert 'blocked_source_integrity' == 'blocked_offline_execution'
+E         
+E         - blocked_offline_execution
+E         + blocked_source_integrity
+
+tests\test_step18_5i_offline_acceptance.py:140: AssertionError
+______________ test_success_json_from_unrelated_directory[False] ______________
+
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat0')
+pretty = False
+
+    @pytest.mark.parametrize('pretty', [False, True])
+    def test_success_json_from_unrelated_directory(tmp_path, pretty):
+        result = run(*(['--pretty'] if pretty else []), cwd=tmp_path)
+>       assert result.returncode == 0 and result.stderr == ''
+E       assert (1 == 0)
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...dio_connected":false,"studio_identity_verified":false,"windows_candidate_regression":"pending_user_run"}\n', stderr='').returncode
+
+tests\test_step18_5i_offline_cli.py:25: AssertionError
+______________ test_success_json_from_unrelated_directory[True] _______________
+
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat1')
+pretty = True
+
+    @pytest.mark.parametrize('pretty', [False, True])
+    def test_success_json_from_unrelated_directory(tmp_path, pretty):
+        result = run(*(['--pretty'] if pretty else []), cwd=tmp_path)
+>       assert result.returncode == 0 and result.stderr == ''
+E       assert (1 == 0)
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...": false,\n  "studio_identity_verified": false,\n  "windows_candidate_regression": "pending_user_run"\n}\n', stderr='').returncode
+
+tests\test_step18_5i_offline_cli.py:25: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_step18_5i_offline_acceptance.py::test_checkout_combines_distinct_evidence_without_live_completion
+FAILED tests/test_step18_5i_offline_acceptance.py::test_crlf_matches_lf_inventory
+FAILED tests/test_step18_5i_offline_acceptance.py::test_bad_execution_blocked_without_payload
+FAILED tests/test_step18_5i_offline_acceptance.py::test_valid_other_checkout_cannot_claim_execution_of_its_bytes
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[independently_attested]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[studio_identity_verified]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[can_deliver_commands]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[permits_studio_mutation]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[production_writes_enabled]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[source_modified]
+FAILED tests/test_step18_5i_offline_acceptance.py::test_escalated_nested_evidence_cannot_be_reported_as_pass[journal_modified]
+FAILED tests/test_step18_5i_offline_cli.py::test_success_json_from_unrelated_directory[False]
+FAILED tests/test_step18_5i_offline_cli.py::test_success_json_from_unrelated_directory[True]
+13 failed, 4683 passed, 20 skipped, 214 subtests passed in 220.66s (0:03:40)

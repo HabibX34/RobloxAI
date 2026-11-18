@@ -85,3 +85,12 @@ logs_directory = "../logs"             # Directory containing application logs.
 enabled = true
 profile = "conversation-summary"
 fallback_to_main = false
+
+# Retrieval searches only this conversation/project, saved project memory,
+# explicitly registered text files and explicitly selected read-only targets.
+[retrieval]
+enabled = true
+max_hits = 4
+max_context_chars = 6000
+max_messages = 32
+max_files = 24

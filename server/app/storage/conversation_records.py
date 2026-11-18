@@ -135,6 +135,17 @@ class ConversationRecords:
         with self.store._connect() as connection:
             return self._messages(connection, conversation_id, project_name)
 
+    def bounded_reference_messages(self, conversation_id, *, project_name, limit=32, max_bytes=65536):
+        """Read a bounded recent window without loading oversized text values."""
+        if type(limit) is not int or not 1 <= limit <= 64 or type(max_bytes) is not int or not 1 <= max_bytes <= 65536:
+            raise ValueError("Reference message limits are invalid.")
+        with self.store._connect() as connection:
+            rows = connection.execute(
+                "SELECT message_id,role,CASE WHEN length(CAST(content AS BLOB))<=? THEN content ELSE NULL END FROM messages WHERE conversation_id=? AND project_key=? ORDER BY message_id DESC LIMIT ?",
+                (max_bytes, conversation_id, project_key(project_name), limit),
+            ).fetchall()
+            return list(reversed(rows))
+
     def append_turn(self, conversation_id, message, response, *, project_name=None,
                     expected_history_digest):
         # If a user deletes/edits context during generation, reject the
