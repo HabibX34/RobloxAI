@@ -148,3 +148,9 @@ binding; active-port sharing remains disabled. The corrected complete local
 run passed **4,700 tests / 20 skips / 214 subtests in 224.08s**, including a
 new real-kernel socket-policy check. See the dated follow-up evidence for
 the original pass, later failure, exact source revision and corrected matrix.
+
+Corrected hosted [run 44339318115](https://github.com/HabibX34/RobloxAI/actions/runs/44339318115)
+passed all four Windows/Ubuntu Python 3.11/3.14 jobs: Windows **4,720 passed**,
+Ubuntu **4,718 passed / 2 skipped**, and **214 subtests** per job. PR #30 is
+merged and Step 23 issue #24 is closed. The release trust choice remains a
+separate requirement for the remaining editing/recovery/release work.

@@ -208,6 +208,26 @@ identifies this corrected snapshot without rewriting earlier source hashes.
 The [structured failed repeat run](github-retrieval-repeat-ci-failure.json)
 records all four job conclusions. The fix is pushed only after this local pass.
 
+## Corrected hosted acceptance and integration
+
+All four jobs in [run 44339318115](https://github.com/HabibX34/RobloxAI/actions/runs/44339318115)
+passed on corrected implementation `6eec9e2`:
+
+| Job | Result |
+| --- | --- |
+| Windows Python 3.11 | 4,720 passed; 214 subtests; 361.09s |
+| Windows Python 3.14 | 4,720 passed; 214 subtests; 317.47s |
+| Ubuntu Python 3.11 | 4,718 passed; 2 skipped; 214 subtests; 151.24s |
+| Ubuntu Python 3.14 | 4,718 passed; 2 skipped; 214 subtests; 150.59s |
+
+[Exact corrected CI record](github-retrieval-port-policy-ci-success.json).
+PR #30 merged at `8eff3ca3fb026535e9f25cca4a697c8ab9a0673d`; issues #1,
+#2 and #24 closed. The [fresh integration snapshot](integration-checkpoint.json)
+records all 28 numbered issues: **20 closed**, **8 open**. The final
+documentation follow-up changes no implementation bytes. The release trust
+choice remains pending; no general writer, native-gate acceptance or release
+tag is implied by this component integration.
+
 The final Bridge widget observation was “Disconnected; temporary secret
 cleared.” An initial disconnect attempt while the host was closing did not
 visibly clear it; the later double-click did. The

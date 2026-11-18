@@ -422,3 +422,31 @@ The corrected full local Windows CPython 3.14.4 suite passed **4,700 tests,
 preserves the original retrieval manifest unchanged and identifies the two
 changed source files explicitly. This local pass precedes the fix's code
 push and corrected hosted matrix validation.
+
+## 18 November 2026 — Corrected hosted acceptance and merged integration
+
+[Run 44339318115](https://github.com/HabibX34/RobloxAI/actions/runs/44339318115)
+passed all four jobs on corrected implementation
+`6eec9e2572288012ee9bb7acaa25c2b2fb1f325f`. Windows Python 3.11/3.14 each
+passed **4,720 tests and 214 subtests** (361.09s / 317.47s). Ubuntu Python
+3.11/3.14 each passed **4,718 tests, 2 skips and 214 subtests** (151.24s /
+150.59s). Exact job IDs and summary lines are in the
+[corrected hosted record](evidence/2026-11-18/github-retrieval-port-policy-ci-success.json).
+The real Linux restart/live-port/kernel-option checks and unchanged Windows
+exclusive policy passed with the complete regression suite.
+
+Rechecked the clean checkout, unchanged `main` base, expected PR head,
+mergeable/clean status and passing matrix. Merged
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30) with an expected-head
+guard, preserving the tested commit history. Merge commit:
+`8eff3ca3fb026535e9f25cca4a697c8ab9a0673d`. GitHub closed issues #1, #2
+and #24. A fresh all-issue snapshot confirms **20 of 28 numbered steps
+closed**, with Steps **18, 19, 20, 24, 25, 26, 27 and 28** still open.
+[Integration/step snapshot](evidence/2026-11-18/integration-checkpoint.json).
+
+Fast-forwarded the clean local checkout to the merged result. This final
+documentation record preserves the corrected implementation's source bytes;
+all earlier source manifests, failures and native public-fixture limitations
+remain intact. No release tag or game change was made. Further AI-editing
+development awaits the required trust-model choice; “continue” has not been
+treated as an answer to that product decision.

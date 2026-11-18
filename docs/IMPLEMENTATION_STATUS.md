@@ -1,5 +1,12 @@
 # Current implementation status
 
+**20 of 28 numbered steps are closed.** Steps 21–23 were integrated by
+[PR #30](https://github.com/HabibX34/RobloxAI/pull/30) at merge commit
+`8eff3ca3fb026535e9f25cca4a697c8ab9a0673d` on 18 November 2026.
+The [live GitHub step snapshot](evidence/2026-11-18/integration-checkpoint.json)
+confirms that Steps 18–20 and 24–28 remain open. The next editing milestone
+needs the [release trust choice](STEP18/RELEASE_TRUST_DECISION.md).
+
 ## Listener follow-up — 18 November 2026
 
 A repeat hosted run on the documentation follow-up exposed an intermittent
@@ -9,8 +16,11 @@ sharing disabled, and retains Windows exclusive binding. A new test checks
 the actual kernel socket options; existing live-port/restart assertions stay.
 Focused warning-strict retrieval checks passed **37 tests**. The corrected
 complete local Windows suite passed **4,700 tests**, **20 skips** and
-**214 subtests in 224.08s**. Corrected hosted validation follows this local
-pass. The [follow-up evidence](evidence/2026-11-18/README.md#linux-restart-follow-up)
+**214 subtests in 224.08s**. The corrected hosted matrix passed all four
+jobs: Windows **4,720 passed**, Ubuntu **4,718 passed / 2 skipped**, with
+**214 subtests** in every job.
+[Exact corrected CI results](evidence/2026-11-18/github-retrieval-port-policy-ci-success.json).
+The [follow-up evidence](evidence/2026-11-18/README.md#linux-restart-follow-up)
 and separate source manifest preserve both the earlier pass and later failure.
 The write-release trust decision remains pending.
 
@@ -158,9 +168,9 @@ audit and restart refusal. [Evidence](evidence/2026-11-15/README.md)
 | [Step 18 / #21](https://github.com/HabibX34/RobloxAI/issues/21) | In progress. Five native connection scenarios are eligible for manual review; v0.18 synthetic exchange source is present in this candidate | Manual native gate decision; trusted read/policy/approval binding; command/editor transport; verification and uncertain-write recovery |
 | [Step 19 / #22](https://github.com/HabibX34/RobloxAI/issues/22) | In progress. Bounded read, planning, scheduler and report-review workflows have prior acceptance | Integrated authorized act/verify/test/diagnose/repair workflow and cumulative limits |
 | [Step 20 / #23](https://github.com/HabibX34/RobloxAI/issues/23) | In progress. Read/review checkpoints, owned attempts, stop and fresh review on restart have prior acceptance | General operation/approval recovery, write reconciliation and full migration/crash matrix |
-| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Complete summary storage/service/CLI implementation delivered through PR #30; full local/hosted checks and live-model fixture passed | Integration state is recorded in PR #30; preserve regression coverage |
-| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Complete stable-ID review, confirmed deletion and derived-memory invalidation delivered through PR #30; full local/hosted checks passed | Integration state is recorded in PR #30; preserve regression coverage |
-| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Complete retrieval implementation delivered through PR #30; full local/hosted checks and native model demonstration passed | Integration state is recorded in PR #30; preserve regression coverage |
+| [Step 21 / #2](https://github.com/HabibX34/RobloxAI/issues/2) | Complete and merged through PR #30; full local/hosted checks and live-model summary fixture passed | Preserve regression coverage |
+| [Step 22 / #1](https://github.com/HabibX34/RobloxAI/issues/1) | Complete and merged through PR #30; stable-ID review, confirmed deletion and derived-memory invalidation verified | Preserve regression coverage |
+| [Step 23 / #24](https://github.com/HabibX34/RobloxAI/issues/24) | Complete and merged through PR #30; full local/hosted checks and native retrieval/model demonstration passed | Preserve regression coverage |
 | [Step 24 / #25](https://github.com/HabibX34/RobloxAI/issues/25) | Planned; depends on trusted edits and orchestration | Bounded stoppable Studio tests, honest failure diagnostics and repair under cumulative budgets; disposable test scope distinct from production |
 | [Step 25 / #26](https://github.com/HabibX34/RobloxAI/issues/26) | Planned; current plugin widgets are diagnostic connections | In-Studio chat/plans/diffs/progress/cancellation and policy-driven decisions; proposed, observed and executed states distinguished |
 | [Step 26 / #27](https://github.com/HabibX34/RobloxAI/issues/27) | Planned; existing journals are component evidence | Integrated plan/action/policy/outcome audit, resource accounting, configurable retention and redacted diagnostics |
