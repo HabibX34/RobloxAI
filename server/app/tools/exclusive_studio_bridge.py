@@ -13,7 +13,12 @@ from app.tools.studio_bridge import LocalStudioBridgeServer
 
 
 class _ExclusiveHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address = False
+    # On Linux address reuse permits restart across closed-connection
+    # TIME_WAIT, but still rejects an active listening socket. Windows
+    # uses the distinct exclusive option below instead. Never enable
+    # SO_REUSEPORT, which could share delivery between active listeners.
+    # https://man7.org/linux/man-pages/man7/socket.7.html
+    allow_reuse_address = os.name != "nt"
     allow_reuse_port = False
     daemon_threads = True
 

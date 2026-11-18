@@ -179,6 +179,35 @@ in the retrieval manifest. Integration state is tracked by
 [PR #30](https://github.com/HabibX34/RobloxAI/pull/30); the independent
 production-writing decision remains pending.
 
+## Linux restart follow-up
+
+The documentation follow-up at `6b7306a` retained identical implementation
+source but its repeat CI run exposed an intermittent real Linux restart
+failure. Ubuntu Python 3.14 could not rebind the reader port after a completed
+HTTP request: **4,716 passed, one failed, 2 skipped, 214 subtests in 152.64s**.
+[Exact failure](github-ubuntu314-restart-failure.txt),
+[run 44337280253](https://github.com/HabibX34/RobloxAI/actions/runs/44337280253).
+The earlier successful matrix remains an actual dated result; this later
+failure requires a fix rather than treating that earlier pass as sufficient.
+
+The socket adapter now uses Windows exclusive binding with address reuse
+off, and Linux address reuse with port sharing off. This permits Linux
+restart across closed-connection state while still refusing a live listener,
+consistent with the [Linux socket reference](https://man7.org/linux/man-pages/man7/socket.7.html).
+Existing live-port and restart assertions are retained. A new real-kernel
+socket-option test verifies the platform policy, including disabled port
+sharing. Focused warning-strict retrieval integration passed **37 tests in
+2.39s** on Windows before the full rerun. The ten reviewed connection pins
+are unchanged. The Windows native smoke exercised the unchanged Windows
+binding behavior; no new Studio game operation is needed for this Linux fix.
+
+The [corrected complete local suite](windows-retrieval-port-policy-full-suite.txt)
+passed **4,700 tests, 20 skips and 214 subtests in 224.08s** on Windows
+CPython 3.14.4. The [follow-up source manifest](retrieval-port-policy-validation.json)
+identifies this corrected snapshot without rewriting earlier source hashes.
+The [structured failed repeat run](github-retrieval-repeat-ci-failure.json)
+records all four job conclusions. The fix is pushed only after this local pass.
+
 The final Bridge widget observation was “Disconnected; temporary secret
 cleared.” An initial disconnect attempt while the host was closing did not
 visibly clear it; the later double-click did. The

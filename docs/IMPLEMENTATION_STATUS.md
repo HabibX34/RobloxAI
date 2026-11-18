@@ -1,5 +1,19 @@
 # Current implementation status
 
+## Listener follow-up — 18 November 2026
+
+A repeat hosted run on the documentation follow-up exposed an intermittent
+Linux same-port restart failure after the initial four-job pass below.
+The reader adapter now permits Linux closed-address reuse, keeps port
+sharing disabled, and retains Windows exclusive binding. A new test checks
+the actual kernel socket options; existing live-port/restart assertions stay.
+Focused warning-strict retrieval checks passed **37 tests**. The corrected
+complete local Windows suite passed **4,700 tests**, **20 skips** and
+**214 subtests in 224.08s**. Corrected hosted validation follows this local
+pass. The [follow-up evidence](evidence/2026-11-18/README.md#linux-restart-follow-up)
+and separate source manifest preserve both the earlier pass and later failure.
+The write-release trust decision remains pending.
+
 ## Retrieval checkpoint — 18 November 2026
 
 Step 23 now connects explicit local knowledge registrations, bounded

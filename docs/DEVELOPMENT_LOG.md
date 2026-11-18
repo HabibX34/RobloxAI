@@ -394,3 +394,31 @@ only; it preserves the tested source bytes. Integration is tracked in
 [PR #30](https://github.com/HabibX34/RobloxAI/pull/30). General Studio writing
 is still disabled pending the concrete trust-model choice. The native
 public-fixture smoke remains separate from canonical gate acceptance.
+
+## 18 November 2026 — Linux reader restart correction
+
+The documentation-only follow-up `6b7306a` triggered another full matrix.
+Although its implementation bytes were identical to the earlier four-job
+pass, Ubuntu Python 3.14 exposed a real restart failure: **4,716 passed,
+one failed, 2 skipped and 214 subtests in 152.64s**. The same-port restart
+after a completed HTTP exchange was refused with `EADDRINUSE`. The exact
+[hosted failure](evidence/2026-11-18/github-ubuntu314-restart-failure.txt)
+is retained. Closed TCP connection state is the diagnosis inferred from the
+socket policy and platform documentation; no kernel-state trace was captured.
+
+Corrected the separate reader adapter to use Linux `SO_REUSEADDR` while
+keeping `SO_REUSEPORT` off. On Linux this permits closed-address reuse and
+continues to reject an active listener. Windows keeps address reuse off
+and retains `SO_EXCLUSIVEADDRUSE`. The official platform references are
+linked in the retrieval guide. All previous ownership and restart assertions
+remain; a new test reads the actual kernel socket options to enforce the
+platform policy deterministically. Focused warning-strict retrieval checks
+passed **37 tests in 2.39s** on Windows. All ten pinned connection sources
+remain unchanged; the Windows native smoke's binding behavior is preserved.
+The corrected full local suite must pass before this runtime change is pushed.
+
+The corrected full local Windows CPython 3.14.4 suite passed **4,700 tests,
+20 skips and 214 subtests in 224.08s**. The new source/evidence manifest
+preserves the original retrieval manifest unchanged and identifies the two
+changed source files explicitly. This local pass precedes the fix's code
+push and corrected hosted matrix validation.

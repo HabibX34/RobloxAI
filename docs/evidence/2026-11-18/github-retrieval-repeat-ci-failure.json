@@ -1,0 +1,43 @@
+{
+  "schema": "robloxai-retrieval-repeat-ci-failure-v1",
+  "date": "2026-11-18",
+  "commit": "6b7306a85275afd4c8e6bf3db2fdcd97e787c08b",
+  "workflow_run_id": 44337280253,
+  "workflow_url": "https://github.com/HabibX34/RobloxAI/actions/runs/44337280253",
+  "implementation_bytes_identical_to": "1de7b4e67363fc6f6fd230ff53c3dc947cc29c1f",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "job_id": 134917293275,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success"
+    },
+    {
+      "job_id": 134917293571,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success"
+    },
+    {
+      "job_id": 134917293638,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "failure"
+    },
+    {
+      "job_id": 134917293842,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success"
+    }
+  ],
+  "failed_case": "test_reader_stop_allows_same_port_restart_after_a_completed_request",
+  "failed_job_summary": {
+    "passed": 4716,
+    "failed": 1,
+    "skipped": 2,
+    "subtests_passed": 214,
+    "seconds": 152.64
+  },
+  "diagnosis": "Closed TCP connection state inferred from EADDRINUSE and Linux address-reuse policy; no kernel-state trace captured.",
+  "followup": "Enable Linux address reuse, retain Windows exclusive binding, keep port sharing off, and verify actual kernel options and live-port/restart behavior.",
+  "native_gate_accepted": false,
+  "permits_studio_mutation": false
+}

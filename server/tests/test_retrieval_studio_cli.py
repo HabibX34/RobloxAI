@@ -10,6 +10,7 @@ from hashlib import sha256
 import json
 import http.client
 import socket
+import sys
 import time
 from uuid import uuid4
 
@@ -207,6 +208,24 @@ def test_reader_stop_allows_same_port_restart_after_a_completed_request():
             connection.close()
         first.close()
         second.close()
+
+
+def test_reader_socket_policy_keeps_live_port_exclusion():
+    """Check actual kernel socket options, not only the server class flags."""
+    session = StudioRetrievalSession()
+    try:
+        session.start("Alpha", port=0)
+        channel = session.server._httpd.socket
+        assert channel.getsockname()[0] == "127.0.0.1"
+        if sys.platform == "win32":
+            assert channel.getsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE) == 1
+            assert channel.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR) == 0
+        else:
+            assert channel.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR) == 1
+        if hasattr(socket, "SO_REUSEPORT"):
+            assert channel.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT) == 0
+    finally:
+        session.close()
 
 
 class Model:

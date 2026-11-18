@@ -62,10 +62,14 @@ Studio sources use fresh, correlated existing Bridge requests, with one
 three-second total read deadline. Disconnection, timeout, wrong target/type
 or source-digest mismatch yields unavailable data; old source text is never
 reused. The existing authenticated read-only handler is retained. A separate
-socket adapter disables address reuse and sets Windows exclusive binding
-before bind. An occupied port is refused without taking over its listener.
+socket adapter disables address/port reuse on Windows and sets exclusive
+binding before bind. Linux enables address reuse for closed TCP connections
+while keeping port sharing disabled. An active occupied listener is refused
+on both platforms.
 [Microsoft's socket-option reference](https://learn.microsoft.com/en-us/windows/win32/winsock/so-exclusiveaddruse)
 describes the required Windows behavior.
+[Linux's socket reference](https://man7.org/linux/man-pages/man7/socket.7.html)
+distinguishes address reuse from sharing an active listening port.
 
 The adapter obtains the unchanged handler from an immediately closed,
 unserved ephemeral loopback server before creating the exclusive listener.
@@ -137,3 +141,10 @@ Final complete Windows regression passed **4,699 tests**, **20 skips** and
 **214 subtests in 223.84s** on CPython 3.14.4. The 20 platform/capability
 skips match the pre-existing local suite. Hosted matrix results are separate
 from this local acceptance and are linked in the dated evidence.
+
+A later repeated hosted run caught a Linux port-restart defect. The adapter
+now permits closed-address reuse on Linux and keeps Windows exclusive
+binding; active-port sharing remains disabled. The corrected complete local
+run passed **4,700 tests / 20 skips / 214 subtests in 224.08s**, including a
+new real-kernel socket-policy check. See the dated follow-up evidence for
+the original pass, later failure, exact source revision and corrected matrix.

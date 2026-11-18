@@ -1,0 +1,112 @@
+=================================== FAILURES ===================================
+2026-11-18T15:37:39.0091730Z _____ test_reader_stop_allows_same_port_restart_after_a_completed_request ______
+2026-11-18T15:37:39.0092625Z 
+2026-11-18T15:37:39.0093349Z self = <app.services.studio_retrieval_session.StudioRetrievalSession object at 0x7e18fedf8270>
+2026-11-18T15:37:39.0094387Z project_name = 'Alpha', port = 52621
+2026-11-18T15:37:39.0094882Z 
+2026-11-18T15:37:39.0095242Z     def start(self, project_name, *, port=8765):
+2026-11-18T15:37:39.0124181Z         scope = project_key(project_name)
+2026-11-18T15:37:39.0129877Z         if not scope:
+2026-11-18T15:37:39.0130709Z             raise RetrievalError("Select a project before starting its Studio reader.")
+2026-11-18T15:37:39.0131636Z         if type(port) is not int or not 0 <= port <= 65535:
+2026-11-18T15:37:39.0132380Z             raise ValueError("Invalid local reader port.")
+2026-11-18T15:37:39.0133055Z         with self._lock:
+2026-11-18T15:37:39.0133605Z             if self.bridge is not None:
+2026-11-18T15:37:39.0134459Z                 raise RetrievalError("Stop the current Studio reader before starting another session.")
+2026-11-18T15:37:39.0135473Z             bridge, server = StudioBridge(), None
+2026-11-18T15:37:39.0136125Z             try:
+2026-11-18T15:37:39.0136919Z >               server = ExclusiveLocalStudioBridgeServer(bridge, port=port)
+2026-11-18T15:37:39.0143920Z                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18T15:37:39.0144549Z 
+2026-11-18T15:37:39.0144932Z app/services/studio_retrieval_session.py:35: 
+2026-11-18T15:37:39.0145690Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-18T15:37:39.0146468Z app/tools/exclusive_studio_bridge.py:49: in __init__
+2026-11-18T15:37:39.0147310Z     self._httpd = _ExclusiveHTTPServer(("127.0.0.1", port), handler)
+2026-11-18T15:37:39.0148441Z                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18T15:37:39.0149354Z /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/socketserver.py:457: in __init__
+2026-11-18T15:37:39.0150262Z     self.server_bind()
+2026-11-18T15:37:39.0150927Z app/tools/exclusive_studio_bridge.py:26: in server_bind
+2026-11-18T15:37:39.0151642Z     super().server_bind()
+2026-11-18T15:37:39.0152451Z /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/http/server.py:148: in server_bind
+2026-11-18T15:37:39.0153393Z     socketserver.TCPServer.server_bind(self)
+2026-11-18T15:37:39.0154120Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-18T15:37:39.0154676Z 
+2026-11-18T15:37:39.0155246Z self = <app.tools.exclusive_studio_bridge._ExclusiveHTTPServer object at 0x7e18fedf9e10>
+2026-11-18T15:37:39.0155988Z 
+2026-11-18T15:37:39.0156306Z     def server_bind(self):
+2026-11-18T15:37:39.0156913Z         """Called by constructor to bind the socket.
+2026-11-18T15:37:39.0157762Z     
+2026-11-18T15:37:39.0158258Z         May be overridden.
+2026-11-18T15:37:39.0158786Z     
+2026-11-18T15:37:39.0159244Z         """
+2026-11-18T15:37:39.0159885Z         if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+2026-11-18T15:37:39.0160848Z             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+2026-11-18T15:37:39.0162073Z         # Since Linux 6.12.9, SO_REUSEPORT is not allowed
+2026-11-18T15:37:39.0162813Z         # on other address families than AF_INET/AF_INET6.
+2026-11-18T15:37:39.0163462Z         if (
+2026-11-18T15:37:39.0164084Z             self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+2026-11-18T15:37:39.0164965Z             and self.address_family in (socket.AF_INET, socket.AF_INET6)
+2026-11-18T15:37:39.0165707Z         ):
+2026-11-18T15:37:39.0166395Z             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+2026-11-18T15:37:39.0167224Z >       self.socket.bind(self.server_address)
+2026-11-18T15:37:39.0168094Z E       OSError: [Errno 98] Address already in use
+2026-11-18T15:37:39.0168615Z 
+2026-11-18T15:37:39.0169233Z /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/socketserver.py:478: OSError
+2026-11-18T15:37:39.0169941Z 
+2026-11-18T15:37:39.0170686Z The above exception was the direct cause of the following exception:
+2026-11-18T15:37:39.0171342Z 
+2026-11-18T15:37:39.0171852Z     def test_reader_stop_allows_same_port_restart_after_a_completed_request():
+2026-11-18T15:37:39.0172851Z         first, second = StudioRetrievalSession(), StudioRetrievalSession()
+2026-11-18T15:37:39.0173679Z         connection = None
+2026-11-18T15:37:39.0174221Z         try:
+2026-11-18T15:37:39.0174757Z             port = first.start("Alpha", port=0)
+2026-11-18T15:37:39.0175577Z             connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+2026-11-18T15:37:39.0176621Z             hello = {"type": "hello", "versions": [1], "capabilities": sorted(contract.READ_OPERATIONS),
+2026-11-18T15:37:39.0177721Z                      "plugin_version": "keepalive-fixture"}
+2026-11-18T15:37:39.0178640Z             connection.request("POST", "/v1/connect", json.dumps(hello),
+2026-11-18T15:37:39.0179665Z                 {"Content-Type": "application/json", "X-RobloxAI-Token": first.local_pairing_token,
+2026-11-18T15:37:39.0180607Z                  "X-RobloxAI-Nonce": str(uuid4())})
+2026-11-18T15:37:39.0181312Z             response = connection.getresponse()
+2026-11-18T15:37:39.0181984Z             assert response.status == 200
+2026-11-18T15:37:39.0182711Z             assert response.getheader("Connection") == "close"
+2026-11-18T15:37:39.0183420Z             response.read()
+2026-11-18T15:37:39.0184111Z             first.close()
+2026-11-18T15:37:39.0184757Z >           assert second.start("Alpha", port=port) == port
+2026-11-18T15:37:39.0185469Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18T15:37:39.0185926Z 
+2026-11-18T15:37:39.0186271Z tests/test_retrieval_studio_cli.py:204: 
+2026-11-18T15:37:39.0186981Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-18T15:37:39.0187797Z 
+2026-11-18T15:37:39.0188433Z self = <app.services.studio_retrieval_session.StudioRetrievalSession object at 0x7e18fedf8270>
+2026-11-18T15:37:39.0189405Z project_name = 'Alpha', port = 52621
+2026-11-18T15:37:39.0189887Z 
+2026-11-18T15:37:39.0190247Z     def start(self, project_name, *, port=8765):
+2026-11-18T15:37:39.0190994Z         scope = project_key(project_name)
+2026-11-18T15:37:39.0191607Z         if not scope:
+2026-11-18T15:37:39.0192347Z             raise RetrievalError("Select a project before starting its Studio reader.")
+2026-11-18T15:37:39.0193321Z         if type(port) is not int or not 0 <= port <= 65535:
+2026-11-18T15:37:39.0194093Z             raise ValueError("Invalid local reader port.")
+2026-11-18T15:37:39.0194766Z         with self._lock:
+2026-11-18T15:37:39.0195313Z             if self.bridge is not None:
+2026-11-18T15:37:39.0196205Z                 raise RetrievalError("Stop the current Studio reader before starting another session.")
+2026-11-18T15:37:39.0197163Z             bridge, server = StudioBridge(), None
+2026-11-18T15:37:39.0197952Z             try:
+2026-11-18T15:37:39.0198644Z                 server = ExclusiveLocalStudioBridgeServer(bridge, port=port)
+2026-11-18T15:37:39.0199456Z                 server.start()
+2026-11-18T15:37:39.0200313Z             except BaseException as exc:
+2026-11-18T15:37:39.0200930Z                 if server is not None:
+2026-11-18T15:37:39.0201534Z                     server.close()
+2026-11-18T15:37:39.0202112Z                 bridge.stop()
+2026-11-18T15:37:39.0202705Z                 if isinstance(exc, OSError):
+2026-11-18T15:37:39.0203718Z >                   raise RetrievalError("Local reader port is unavailable; existing listeners were preserved.") from exc
+2026-11-18T15:37:39.0205228Z E                   app.services.project_retrieval.RetrievalError: Local reader port is unavailable; existing listeners were preserved.
+2026-11-18T15:37:39.0206205Z 
+2026-11-18T15:37:39.0206625Z app/services/studio_retrieval_session.py:42: RetrievalError
+2026-11-18T15:37:39.0207620Z =========================== short test summary info ============================
+2026-11-18T15:37:39.0209077Z SKIPPED [1] tests/test_robloxai_python_process_runner.py:77: Windows PowerShell parser is only present on Windows
+2026-11-18T15:37:39.0210484Z SKIPPED [1] tests/test_robloxai_python_process_runner.py:122: Read-only CIM status integration is Windows-only
+2026-11-18T15:37:39.0212664Z FAILED tests/test_retrieval_studio_cli.py::test_reader_stop_allows_same_port_restart_after_a_completed_request - app.services.project_retrieval.RetrievalError: Local reader port is unavailable; existing listeners were preserved.
+2026-11-18T15:37:39.0214561Z 1 failed, 4716 passed, 2 skipped, 214 subtests passed in 152.64s (0:02:32)
+2026-11-18T15:37:39.1929013Z ##[error]Process completed with exit code 1.
+2026-11-18T15:37:39.2075590Z
+
