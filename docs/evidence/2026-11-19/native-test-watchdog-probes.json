@@ -1,0 +1,29 @@
+{
+  "schema": "robloxai-native-test-watchdog-probes-v1",
+  "studio_id": "2a61c28e-3021-490b-a99e-fc820d1d0e1b",
+  "scope": "Separate empty unsaved Place1 0/0; public finite three-second probe; no cloud or editor acceptance fixtures modified",
+  "mcp_thread": {
+    "elapsed_seconds": 3.000002900000254,
+    "place_id": 0,
+    "iterations": 34431540,
+    "watchdog_interrupted": false,
+    "normal_return": true,
+    "watchdog_configured": true,
+    "finite_fallback_seconds": 3,
+    "body_executed": true
+  },
+  "normal_server_script_with_server_timeout": {
+    "RobloxAI_WatchdogNormalReturn": false,
+    "RobloxAI_WatchdogStarted": true
+  },
+  "normal_server_script_console": "Script timeout: exhausted allowed execution time; ServerScriptService.RobloxAI_Watchdog_Probe line 10",
+  "edit_timeout_before_new_play": {
+    "RobloxAI_WatchdogNormalReturn": true,
+    "RobloxAI_WatchdogDone": true,
+    "RobloxAI_WatchdogStarted": true,
+    "RobloxAI_WatchdogInterrupted": false,
+    "RobloxAI_WatchdogElapsed": 3.0000511999969603
+  },
+  "final_state": "Edit; RobloxAI_Watchdog_Probe disabled",
+  "accepts_general_test_hard_stop": false
+}

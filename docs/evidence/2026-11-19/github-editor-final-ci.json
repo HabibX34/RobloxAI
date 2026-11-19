@@ -1,0 +1,41 @@
+{
+  "schema": "robloxai-github-ci-evidence-v1",
+  "head_sha": "cf9d1070df68931ba94aeb3f8539cbd83965f028",
+  "merge_sha": "efd57c3685a45ce998691a1e686769b8b9b46fa9",
+  "run_id": 44504587656,
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/44504587656",
+  "jobs": [
+    {
+      "id": 135492748704,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "summary": [
+        "2026-11-19T10:24:50.8367872Z 4798 passed, 214 subtests passed in 292.59s (0:04:52)"
+      ]
+    },
+    {
+      "id": 135492749031,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "summary": [
+        "2026-11-19T10:28:10.9841302Z 4798 passed, 214 subtests passed in 487.04s (0:08:07)"
+      ]
+    },
+    {
+      "id": 135492749057,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "summary": [
+        "2026-11-19T10:22:31.4740837Z 4796 passed, 2 skipped, 214 subtests passed in 168.24s (0:02:48)"
+      ]
+    },
+    {
+      "id": 135492749074,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "summary": [
+        "2026-11-19T10:21:53.5305965Z 4796 passed, 2 skipped, 214 subtests passed in 131.88s (0:02:11)"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,11 @@ Started 19 November 2026 after the user's explicit choice A. Development
 branch: `codex/trusted-local-editor`. This is the supported trust contract;
 the older strict-design and simulation records remain historical.
 
+**Integrated:** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) merged at
+`efd57c3685a45ce998691a1e686769b8b9b46fa9` after the final four-job hosted
+matrix passed on `cf9d107`. Step 18 is closed for this supported source-edit
+boundary. General autonomous jobs/tests/UI remain separate open stages.
+
 ## Contract
 
 Trust the local operator, PC and installed plugin. Pairing authenticates

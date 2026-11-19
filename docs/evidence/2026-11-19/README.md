@@ -1,5 +1,11 @@
 # Trusted local editor development evidence — 19 November 2026
 
+**Integrated:** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) merged at
+`efd57c3685a45ce998691a1e686769b8b9b46fa9`. The final head `cf9d107` passed
+the [four-job hosted matrix](github-editor-final-ci.json). Step 18 is closed;
+the [live issue snapshot](editor-integration-checkpoint.json) confirms 21/28.
+Later native runtime probes are separate Step 24 research, not editor acceptance.
+
 The user explicitly selected choice A. This candidate trusts the operator's
 local PC/plugin while preserving scope, source CAS, approvals, backups,
 budgets, expiry, stop and uncertainty controls. It does not claim platform

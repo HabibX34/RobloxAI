@@ -1,5 +1,25 @@
 # Development log
 
+## 19 November 2026 — Step 18 merged and closed
+
+The final editor/reconciliation head `cf9d1070df68931ba94aeb3f8539cbd83965f028`
+passed all four hosted jobs in run 44504587656. Windows 3.14: 4,798 passes /
+214 subtests (292.59s); Windows 3.11: 4,798 / 214 (487.04s); Ubuntu 3.14:
+4,796 / 2 skips / 214 (168.24s); Ubuntu 3.11: 4,796 / 2 skips / 214
+(131.88s). PR #32 merged at `efd57c3685a45ce998691a1e686769b8b9b46fa9`.
+Issue #21 closed as completed; the live all-28 snapshot confirms **21 closed**
+and seven open. Updated the master roadmap and current issue bodies.
+
+Continued on `codex/autonomous-workflow`. Native test runtime research used
+a separate empty unsaved Place1, not the accepted source-edit fixtures or the
+cloud game. Three-second finite probes found that an MCP tool thread returned
+normally despite a one-second ScriptContext timeout; a real server Script
+configured in its Server DataModel timed out; an Edit timeout did not carry
+into a new Play server in this experiment. The test Script is disabled and
+the place is back in Edit. These findings do not accept a generic hard stop.
+The next test worker must use owned disposable execution with enforceable
+process limits, rather than infer a guarantee from a method's presence.
+
 ## 19 November 2026 — Trusted local Studio choice A accepted
 
 The user explicitly selected “A — Trust local Studio (recommended)”.
