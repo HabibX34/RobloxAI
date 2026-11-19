@@ -62,6 +62,20 @@ def test_kernel_ownership_and_exact_intent_are_required(owned_job):
         store.open_attempt(job, store.get(job)['intent_fingerprint'], owner=owner)
 
 
+def test_disappearing_sqlite_rollback_journal_is_not_a_damaged_database(owned_job,monkeypatch):
+    from pathlib import Path
+    store,job,_,_=owned_job
+    original=Path.lstat
+    seen=[]
+    def during_commit(path,*args,**kwargs):
+        if path.name=='workflow.sqlite3-journal':
+            seen.append(path)
+            raise FileNotFoundError('SQLite committed and removed its journal')
+        return original(path,*args,**kwargs)
+    monkeypatch.setattr(Path,'lstat',during_commit)
+    assert store.get(job)['job_id']==job and seen
+
+
 def test_durable_stop_fences_reservation_receipt_decision_and_restart(owned_job):
     store, job, attempt, owner = owned_job
     runtime = DurableJobRuntime(store, attempt, JobRuntimeLimits())

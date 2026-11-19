@@ -1,5 +1,54 @@
 # Current implementation status
 
+## Panel, privacy and hardening candidate — 19 November 2026
+
+The numbered count remains **23/28** pending final candidate integration. The
+user explicitly approved the disposable full `require_approval=false` workflow
+test, resolving its earlier automatic-review block. Both the first authorized
+native run and the final provider-pinned repeat passed real model/edit/failing
+test/new repair/passing test. The final run used two model calls, 16 actions and
+three passing cases; independent MCP source readback matched. [Actual result](evidence/2026-11-19/native-full-workflow-approval-false-final-provider-pin.json).
+
+The separate Studio panel, source-free audit/explicit diagnostic retention and
+integrated provider/console/storage hardening are implemented. Warning-strict
+integration passed **104 tests (29.66s)**. The 19-file freeze and ten historical
+connection pins are unchanged. Final installed native UI acceptance passed a
+reviewed complete job and a second-job Stop with no stale pass badge. The
+hosts-closed full Windows suite passed **4,893 tests / 21 skips / 214 subtests
+in 278.05s**. The earlier two fixed-port bind failures are retained separately;
+the same frozen source passed after native hosts closed. Exact-head hosted
+integration remains required before closing Steps 19/25/26/27.
+
+A pre-commit exact-byte package rule/equality assertion was then added; runtime
+and native-tested plugin/controller bytes are unchanged. Its focused check passed,
+and its final complete repeat passed **4,893 tests / 21 skips / 214 subtests
+in 274.95s**, with the new freeze unchanged. The candidate is ready for its PR
+and exact-head hosted matrix; no release tag is implied.
+
+Current guides: [panel](STEP25/WORKFLOW_PANEL.md),
+[audit/privacy](STEP26/AUDIT_AND_PRIVACY.md),
+[hardening](STEP27/SECURITY_AND_HARDENING.md),
+[candidate scope/setup/demo/checklist](STEP28/RELEASE_CANDIDATE.md).
+Step 28 additionally requires explicit user validation before its release tag.
+Older dated checkpoints below preserve their original pending status.
+
+## Durable workflow and native tests integrated — 19 November 2026
+
+**23 of 28 numbered steps are complete.** [PR #33](https://github.com/HabibX34/RobloxAI/pull/33)
+merged at `5674e6ababdbf5a5919b42f83a0eb1d9c1ac1cba`. Steps **20 and 24**
+are closed within the documented choice-A ModuleScript workflow/native test
+scope. All four exact-head hosted jobs passed: Windows **4,875 passed / 1 skip**,
+Ubuntu **4,868 passed / 8 skips**, each with **214 subtests**.
+[Exact CI and scope](evidence/2026-11-19/github-owned-workflow-ci.json).
+
+Remaining: **19, 25, 26, 27 and 28**. Step 19 retains its additional full native
+approvals-disabled case, which was rejected by automatic approval review and
+awaits an explicit user answer. Work continues on the separate Studio panel,
+audit/privacy and hardening. The new panel controller passed 18 focused tests;
+the Lua plugin compiled in native Studio without executing its body. Those are
+development checks, not a completed native panel demonstration or full-suite
+acceptance for the next candidate. Older dated checkpoints follow.
+
 ## Owned workflow candidate — 19 November 2026
 
 The next candidate adds a real bounded ModuleScript read/model/edit/test/repair

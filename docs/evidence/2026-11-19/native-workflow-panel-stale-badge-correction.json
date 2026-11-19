@@ -1,0 +1,17 @@
+{
+  "schema":"robloxai-native-panel-correction-v1",
+  "completed_job":"515ba537-2ebc-4adb-8584-4c92f0542c7f",
+  "cancelled_new_job":"8856510d-2db5-4e25-8ba4-89b5d3a352b5",
+  "first_job_actual_native_cases_passed":3,
+  "first_job_operator_reviews":["plan","write","test"],
+  "first_job_verified_transactions":1,
+  "second_job_cancelled_before_write_review":true,
+  "second_job_new_transactions":0,
+  "fault":"UI retained the previous job's passing case text when the new job had no native test receipt",
+  "correction":"Compute every trust/test badge from the current snapshot; clear code and test projections when absent or disconnected",
+  "final_native_panel_acceptance":"passed on installed package e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019",
+  "final_completed_job":"38483227-e86d-4f34-a057-5721fe69cc03",
+  "final_cancelled_new_job":"dc9ed2da-90be-4b40-8f30-e4efc35c4e06",
+  "final_native_ui_witness":"native-workflow-panel-ui-witness.json",
+  "original_pre_correction_report":"native-workflow-panel-pre-badge-fix.json"
+}

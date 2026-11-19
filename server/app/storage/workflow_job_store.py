@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import stat
 from uuid import UUID, uuid4
 
 from app.services.local_editor_session import private_directory
@@ -74,12 +75,17 @@ class WorkflowJobStore(InspectionRuntimeStoreMixin):
     def _paths(self):
         private_directory(self.root)
         for path in (self._path, self._path.with_name(self._path.name + '-journal')):
-            if path.exists() or path.is_symlink():
+            try:
                 info = path.lstat()
-                if path.is_symlink() or getattr(info, 'st_file_attributes', 0) & 0x400 or info.st_nlink != 1:
-                    raise WorkflowStoreError('linked_workflow_database_refused')
-                if not path.is_file() or info.st_size > 128 * 1024**2:
-                    raise WorkflowStoreError('workflow_database_size_limit')
+            except FileNotFoundError:
+                # SQLite removes its rollback journal on commit. Do not turn
+                # that normal concurrent lifecycle into a controller failure.
+                # Existing-only connection modes still refuse a missing DB.
+                continue
+            if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400 or info.st_nlink != 1:
+                raise WorkflowStoreError('linked_workflow_database_refused')
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 128 * 1024**2:
+                raise WorkflowStoreError('workflow_database_size_limit')
 
     @contextmanager
     def _transaction(self, *, write, minimum_schema=1, existing_only=False, schema_version=None):

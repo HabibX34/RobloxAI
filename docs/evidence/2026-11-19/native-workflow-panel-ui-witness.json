@@ -1,0 +1,30 @@
+{
+  "schema": "robloxai-native-panel-ui-witness-v1",
+  "date": "2026-11-19",
+  "studio_id": "1c1ccf19-da61-496d-9ae9-13010b561002",
+  "installed_package_sha256": "e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019",
+  "completed_job": "38483227-e86d-4f34-a057-5721fe69cc03",
+  "second_cancelled_job": "dc9ed2da-90be-4b40-8f30-e4efc35c4e06",
+  "completed": {
+    "WorkflowTests": "Native test: passed\nPositive · passed (1 checks)\nNegative · passed (1 checks)\nZero · passed (1 checks)",
+    "WorkflowStatus": "Job completed · workflow_verified",
+    "WorkflowTrust": "Verified · current source and every registered native case passed; worker cleanup confirmed."
+  },
+  "second_pending": {
+    "WorkflowTests": "Native cases have not run for this job.",
+    "WorkflowStatus": "Working · Stop job stays available above.",
+    "WorkflowTrust": "Proposed source · b63630975e9b → 696684ac95ab"
+  },
+  "cancelled": {
+    "WorkflowTests": "Native cases have not run for this job.",
+    "WorkflowStatus": "Job cancelled · operator_cancelled",
+    "WorkflowTrust": "Proposed source · b63630975e9b → 696684ac95ab"
+  },
+  "disconnected": {
+    "WorkflowTests": "No current native test evidence.",
+    "WorkflowStatus": "Connection ended · stop status unconfirmed; check the local host.",
+    "WorkflowTrust": "No current job evidence · disconnected."
+  },
+  "method": "Observed native screenshots and independent readonly Studio MCP UI labels; no UI state or receipts injected",
+  "can_authorize_execution": false
+}

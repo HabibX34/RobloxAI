@@ -1,7 +1,8 @@
 # General module workflow persistence and recovery
 
-19 November 2026. Native acceptance passed; full regression/CI and integration
-are pending. This extends the supported bounded module workflow, while keeping
+19 November 2026. Integrated by [PR #33](https://github.com/HabibX34/RobloxAI/pull/33)
+after native acceptance, full local regression and four green exact-head CI jobs.
+This extends the supported bounded module workflow, while keeping
 the accepted inspection and conversation databases unchanged.
 
 `workflow.sqlite3` in a private directory stores versioned validated plans,
@@ -68,4 +69,10 @@ blocked by its changed policy fingerprint. Its terminal history is retained;
 it was not reset or represented as the successful crash-recovery job.
 
 Full local Windows regression passed **4,855 tests / 21 skips / 214 subtests
-in 258.08s**. Hosted CI and integration remain pending.
+in 258.08s**. [Final core hosted matrix](../evidence/2026-11-19/github-owned-workflow-ci.json).
+The later provider-hardening candidate pins actual provider configuration for
+new jobs. Older prototype jobs without that immutable pin remain auditable but
+cannot automatically resume under the newer controller; their definitions and
+charges are preserved. The actual abrupt-crash experiment above remains evidence
+for its original core version. Current pinned-job crash/review recovery has
+separate regression coverage; no newer native crash is inferred from the old run.

@@ -1,0 +1,19 @@
+{
+  "schema": "robloxai-explicit-user-test-approval-v1",
+  "date": "2026-11-19",
+  "answer": "Allow this disposable test",
+  "scope": "Additional full native workflow on the selected disposable local ModuleScript with require_approval=false",
+  "retained_controls": [
+    "pairing",
+    "exact operator scope",
+    "source checks",
+    "backups",
+    "budgets",
+    "stop"
+  ],
+  "prior_auto_review_rejection_preserved": true,
+  "execution_result": "completed",
+  "job_id": "dfc53ba3-ad27-40db-8a23-2fb15053d029",
+  "native_cases_passed": 3,
+  "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "robloxai-native-extracted-projection-checks-v1",
+  "date": "2026-11-19",
+  "result": {
+    "native_plugin_ui": false,
+    "actual_projection_source": true,
+    "passed": 8,
+    "simulated_ui_dependencies": true
+  },
+  "scope": "Exact trustText/testsText functions extracted from the current plugin; simulated UI dependencies in native Studio. Installed UI acceptance is recorded separately.",
+  "can_authorize_execution": false
+}

@@ -1,5 +1,16 @@
 # ROBLOXAI documentation
 
+**Current candidate — 19 November 2026:** the durable module workflow and owned
+native tests are merged; **23/28 numbered stages are closed**. Final panel,
+audit/privacy and hardening checks continue, including the explicitly approved
+native false-mode workflow, which passed. Start with
+[current status](IMPLEMENTATION_STATUS.md),
+[the release candidate/demo/checklist](STEP28/RELEASE_CANDIDATE.md),
+[panel use](STEP25/WORKFLOW_PANEL.md),
+[audit/privacy](STEP26/AUDIT_AND_PRIVACY.md) and
+[hardening](STEP27/SECURITY_AND_HARDENING.md).
+The dated issue tables and checkpoints below are historical snapshots.
+
 **19 November 2026:** Step 18 is merged and closed; **21/28 steps are complete**.
 The [current status](IMPLEMENTATION_STATUS.md) and [merged editor guide](STEP18/TRUSTED_LOCAL_EDITOR.md)
 link native editing/recovery evidence and the green final hosted matrix.

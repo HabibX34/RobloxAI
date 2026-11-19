@@ -1,0 +1,19 @@
+{
+  "schema": "robloxai-exact-head-ci-v1",
+  "pr": "https://github.com/HabibX34/RobloxAI/pull/33",
+  "source_head": "bcf7487c81ba3ed86dd03695c68f131548f59a5a",
+  "run_id": 44549932922,
+  "conclusion": "success",
+  "merge_commit": "5674e6ababdbf5a5919b42f83a0eb1d9c1ac1cba",
+  "jobs": [
+    {"id":135650607651,"name":"windows-latest / Python 3.14","conclusion":"success","passed":4875,"skipped":1,"subtests":214,"seconds":352.40},
+    {"id":135650608187,"name":"windows-latest / Python 3.11","conclusion":"success","passed":4875,"skipped":1,"subtests":214,"seconds":348.53},
+    {"id":135650608211,"name":"ubuntu-latest / Python 3.14","conclusion":"success","passed":4868,"skipped":8,"subtests":214,"seconds":188.12},
+    {"id":135650608405,"name":"ubuntu-latest / Python 3.11","conclusion":"success","passed":4868,"skipped":8,"subtests":214,"seconds":157.98}
+  ],
+  "local_full_suite":{"passed":4855,"skipped":21,"subtests":214,"seconds":258.08},
+  "newly_closed_steps":[20,24],
+  "complete_numbered_steps":23,
+  "remaining_steps":[19,25,26,27,28],
+  "additional_approval_false_native_test":"not_executed_explicit_user_answer_pending"
+}

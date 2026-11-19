@@ -1,7 +1,8 @@
 # Owned offline Studio module tests
 
-19 November 2026. Native worker and integrated repair acceptance passed locally;
-full regression, hosted CI and integration are still pending.
+19 November 2026. Native worker and integrated repair acceptance, full local
+regression and all four exact-head hosted jobs passed. Integrated by
+[PR #33](https://github.com/HabibX34/RobloxAI/pull/33).
 
 The fixed adapter requires explicit enablement, an operator-selected installed
 `RobloxStudioBeta.exe` with its exact SHA-256, and immutable operator-registered
@@ -75,4 +76,4 @@ are explicitly labelled; they do not count as native Studio evidence.
 
 Full local Windows regression passed **4,855 tests / 21 skips / 214 subtests
 in 258.08s**. The [source manifest](../evidence/2026-11-19/owned-workflow-source-manifest.json)
-was unchanged throughout that run. Exact-head hosted CI is required next.
+was unchanged throughout that run. [Exact core hosted matrix and merge](../evidence/2026-11-19/github-owned-workflow-ci.json).

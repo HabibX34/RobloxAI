@@ -1,0 +1,698 @@
+{
+  "schema": "robloxai-native-full-workflow-acceptance-v1",
+  "public_fixture_setup": true,
+  "approval_required": false,
+  "operator_reviewed_scopes": true,
+  "first_draft_deliberately_fault_injected": true,
+  "actual_ollama_model": "ministral-3:14b",
+  "events": [
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "inspected",
+      "receipt_sha256": "9d5fb95cd2ce5b0353c50bbd884d5935a0b77826d356f6541941f8973682687e"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "draft_intent",
+      "receipt_sha256": "3b7c24c42c19733c5817e9d7055f6c9408af2b996314545a729ae83999e693c3"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "drafted",
+      "receipt_sha256": "e3db1f4f345da6af2821b0c3fa3f32ab9584a211f5335237d3494f7a125aa2af"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "edit_preview",
+      "receipt_sha256": "251f16214c240fb807280c04a753db5f8ca25d424bb0ac18bf2cc53b7cff4306"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "edit_result",
+      "receipt_sha256": "12fb9b75be4dc3a7b7374a87aeec660c32914ef5e1a7d09a88ae1f267c82ee08"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "step_verified",
+      "receipt_sha256": "91ee6932f7f5c5001ba3cabc68ad402b9e7dfb479e3b7d4944ed7de38bb9078e"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "test_intent",
+      "receipt_sha256": "eec7ba62aa9b5055693e4a8b27eb5bd7f8a4545507472f2954036aa2f8db2fd7"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "test_result",
+      "receipt_sha256": "3a3b01ffbefcbee6e5913c22766b7b6086e9c2afef13187af192ed209caa9e04"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "diagnosed",
+      "receipt_sha256": "d6c18969b9b87e2f64da8b64df4561d3a18c3b771f4e4aff7c60654dc4e8f630"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "draft_intent",
+      "receipt_sha256": "d82eb27e1feefc57832d43d3df5c23367ae47deb2387e56ab58309b79a62c8fe"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "drafted",
+      "receipt_sha256": "d0434277a5680b72777d298f6b77d7554d7052b461e6656031f46265c30337b1"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "edit_preview",
+      "receipt_sha256": "b1384f7ee9502ab8073ed864af3ba597f1be1a53b0d59c9e1943a9768ad61249"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "edit_result",
+      "receipt_sha256": "3ecc3849babca6dc6cc9e6a41bb27e3724114d8958bcfddfcf93f90e1a9d8067"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "test_intent",
+      "receipt_sha256": "9a99cafb9418532bea628f9297e45b867ecdd3d3381e72ce26d158d98f7c496e"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "test_result",
+      "receipt_sha256": "e015216ea158606b753551e46cbcc2c71863e03d40e812ac44a0ef0cfd45b813"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "step_verified",
+      "receipt_sha256": "7d88902572c0732bfd740375bcfd6ae663defa12c78828ddae66571f91aa4a69"
+    },
+    {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "kind": "step_verified",
+      "receipt_sha256": "402d71a7badd82fe2192cbffaf4c65c5b802e167c40b75d484f6fa5a0e96fe86"
+    }
+  ],
+  "place_claims": {
+    "place_id": 0,
+    "universe_id": 0,
+    "place_name": "RobloxAI_WorkflowAcceptance.rbxlx"
+  },
+  "studio_id": "6d019802-8b8c-455b-96dc-33875e29cdac",
+  "existing_cloud_game_in_scope": false,
+  "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+  "controlled_first_proposal_source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+  "result": {
+    "schema": "robloxai-module-workflow-result-v1",
+    "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+    "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+    "outcome": "completed",
+    "reason": "workflow_verified",
+    "native_result": {
+      "schema": "robloxai-owned-native-module-test-v1",
+      "request_id": "72bfa0be-aac2-43cb-8659-1907fcf8197c",
+      "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+      "outcome": "passed",
+      "cases": [
+        {
+          "id": "Positive",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        },
+        {
+          "id": "Negative",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        },
+        {
+          "id": "Zero",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        }
+      ],
+      "reason": "cases_complete",
+      "cleanup_confirmed": true,
+      "created_pid": 41316,
+      "seconds": 13.458
+    },
+    "failure_type": null,
+    "private_failure_ref": null,
+    "runtime": {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+      "limits": {
+        "actions": 40,
+        "input_characters": 262144,
+        "model_calls": 6,
+        "output_tokens": 12288,
+        "retries_per_step": 2,
+        "seconds": 900
+      },
+      "sequence": 20,
+      "phase": "completed",
+      "actions_reserved": 16,
+      "model_calls": 2,
+      "output_tokens_reserved": 4096,
+      "input_characters_reserved": 2473,
+      "retries": {
+        "S3": 1
+      },
+      "created_at": 1795115591.300066,
+      "deadline_at": 1795116491.300066,
+      "state_sha256": "28df3c8533725cf87aee7ce91b66336e6869c8d49f5956d099e3cd9bf7f5c37a",
+      "remaining_seconds": 859.7001080513,
+      "input_accounting": "unicode_characters_not_tokens",
+      "deadline_includes_downtime": true,
+      "can_authorize_execution": false,
+      "quiescence_confirmed": false
+    },
+    "can_authorize_execution": false
+  },
+  "journal": [
+    {
+      "transaction_id": "d6390d90-c2da-454b-9569-c2c68bf8c4d0",
+      "preview_id": "e973402d-ebc1-47d5-8de0-de679cff17d3",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "backup_id": "be741ae0-92a4-49f2-ba4f-58c14f2871df",
+      "plan_fingerprint": "44efd19939cec021ce8f496aaa4a7b0d7671949c21da1ee6ff8ab7cad8827d14",
+      "action_fingerprint": "cf182b577b71ef58f4ab155e90e333af175c02ae660b659698f7690b39b69924",
+      "policy_fingerprint": "9763545a3580c2bfa6b39218a7195a02dff1df67a61796eadf6e95bef09bca79",
+      "context_sha256": "2a05a87a3e2dfbbe7e702c70152f31633e8268cfe3de20464ed6ad6c29236dbe",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T14:32:35.617Z",
+      "updated_at": "2026-11-19T14:32:36.012Z"
+    },
+    {
+      "transaction_id": "8b6eaded-d967-44b5-8aee-fa6204d990f5",
+      "preview_id": "3f7b305a-9564-4b55-b11d-53f24389a822",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "proposed_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "backup_id": "9cac3cc4-a216-4d4b-b5ba-f7f94d4e7a0b",
+      "plan_fingerprint": "e69bc09af995795275f93f0db5a6eb3024a2d758f9cb877c75f30b514a50ddd0",
+      "action_fingerprint": "0b45b57b9c38ffcd29836706f300a6af7aa610f2103667dc46f7a67bf96cf5e5",
+      "policy_fingerprint": "9763545a3580c2bfa6b39218a7195a02dff1df67a61796eadf6e95bef09bca79",
+      "context_sha256": "170057fbc33bca6ddb4fee6fec0dc9cb1a6e577c9b95b43b09d1e2f083066734",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T14:38:21.66Z",
+      "updated_at": "2026-11-19T14:38:22.062Z"
+    },
+    {
+      "transaction_id": "4f22f5df-b40b-453e-9936-d2d321d02d99",
+      "preview_id": "669cc03d-3f08-4fe5-aad0-87642d17db14",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "backup_id": "027ba8ae-1d25-4910-95f0-f6f5a40d48e2",
+      "plan_fingerprint": "07ef0516c5c8bcb0a5112725177293192b82acede3a24a4d5fcb126b5fe1b32d",
+      "action_fingerprint": "a1d2ff2d84f1d5f3708401872e6a5b895d71195a3d75a94810c9616dba599fd4",
+      "policy_fingerprint": "9763545a3580c2bfa6b39218a7195a02dff1df67a61796eadf6e95bef09bca79",
+      "context_sha256": "2e4552cbee45ed72ca146663a747193eb249c56642f8e8c58471a3dc31f1e6c9",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T14:41:09.936Z",
+      "updated_at": "2026-11-19T14:41:10.338Z"
+    },
+    {
+      "transaction_id": "5fb0d1b7-a757-4a88-9d97-89db7b241e68",
+      "preview_id": "3766ec1f-a3d9-46cf-b847-9797c57f93a1",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "backup_id": "5c95f790-04b7-4482-95e7-1421ba842294",
+      "plan_fingerprint": "d5b67c5e5ec5c84049984a3b99d56a26eeec9a4f3088895da9d6baf1df47a92b",
+      "action_fingerprint": "375b13109ed06816409eca20a4aed3623a7f7b6741265d4a9d4b45b965c1c08a",
+      "policy_fingerprint": "d878e6b5888ea3ec846e9137cfebaf30a0a5db78120e6ce384ded7cc7979da5a",
+      "context_sha256": "9f66724147e4e297a1263fc4cd43215bef338c263b7996fcf16cd5e9a33bb707",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T18:50:20.571Z",
+      "updated_at": "2026-11-19T18:50:20.972Z"
+    },
+    {
+      "transaction_id": "4f07ebeb-5692-44fd-acdc-0ac9ab625057",
+      "preview_id": "576ea58c-5aa2-40c3-8570-b8ec2ca51ea9",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "proposed_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "backup_id": "b4a5f8f0-d035-4cb3-9612-a0b8b1947634",
+      "plan_fingerprint": "55ffdbe08355d410c62d72c546af21ad2cbf81f30b57af278d2062ac1df88fc8",
+      "action_fingerprint": "868dcfcb8633552f71206517e8326022900e01884d27e6317d285bf8d06af089",
+      "policy_fingerprint": "d878e6b5888ea3ec846e9137cfebaf30a0a5db78120e6ce384ded7cc7979da5a",
+      "context_sha256": "588cd44eedc0760b05dc315003af31d5e94d47e6b97263e80b9ae546303f315f",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T19:13:17.661Z",
+      "updated_at": "2026-11-19T19:13:18.045Z"
+    },
+    {
+      "transaction_id": "355f6353-0d04-4033-934d-d308d639030c",
+      "preview_id": "047dd225-3da6-4e1d-96d9-4daa04a25029",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "backup_id": "f57583ba-bc3c-4834-ae55-6cc5975c44ca",
+      "plan_fingerprint": "e88cfcbab19789b02dc1f493e7d6965d0b349c6bb3b212440840d208bacd9ce0",
+      "action_fingerprint": "6eae31d9c874b4b3c145ded978904223221c9a3c11f96fd3e8028b06e58a9b28",
+      "policy_fingerprint": "d878e6b5888ea3ec846e9137cfebaf30a0a5db78120e6ce384ded7cc7979da5a",
+      "context_sha256": "588cd44eedc0760b05dc315003af31d5e94d47e6b97263e80b9ae546303f315f",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T19:13:37.011Z",
+      "updated_at": "2026-11-19T19:13:37.412Z"
+    }
+  ],
+  "backups_verified": true,
+  "history": {
+    "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+    "intent_fingerprint": "a968d1bf6271002af9e5820b49129a9fa84df2544be245ec766b5267019cc079",
+    "events": [
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 1,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "inspected",
+        "payload_json": "{\"class\":\"ModuleScript\",\"context_sha256\":\"588cd44eedc0760b05dc315003af31d5e94d47e6b97263e80b9ae546303f315f\",\"source_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"target\":[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]}",
+        "previous_sha256": null,
+        "sha256": "9d5fb95cd2ce5b0353c50bbd884d5935a0b77826d356f6541941f8973682687e",
+        "payload": {
+          "class": "ModuleScript",
+          "context_sha256": "588cd44eedc0760b05dc315003af31d5e94d47e6b97263e80b9ae546303f315f",
+          "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "target": [
+            "ServerStorage",
+            "RobloxAI_Workflow_Fixture"
+          ]
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 2,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "draft_intent",
+        "payload_json": "{\"baseline_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"call_id\":\"f7266e52-e55e-449f-9885-88a28122ad9a\",\"input_sha256\":\"65b752ebbeed7e8c894c565d59f98c2a011de4398ef06a105acd559d105662a8\",\"provider_sha256\":\"2ae6033122e410112d10c722a126ece2cd9c744bdb5f04bca84fb4e21dfd7499\",\"step_id\":\"S2\"}",
+        "previous_sha256": "9d5fb95cd2ce5b0353c50bbd884d5935a0b77826d356f6541941f8973682687e",
+        "sha256": "3b7c24c42c19733c5817e9d7055f6c9408af2b996314545a729ae83999e693c3",
+        "payload": {
+          "baseline_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "call_id": "f7266e52-e55e-449f-9885-88a28122ad9a",
+          "input_sha256": "65b752ebbeed7e8c894c565d59f98c2a011de4398ef06a105acd559d105662a8",
+          "provider_sha256": "2ae6033122e410112d10c722a126ece2cd9c744bdb5f04bca84fb4e21dfd7499",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 3,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "drafted",
+        "payload_json": "{\"baseline_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"call_id\":\"f7266e52-e55e-449f-9885-88a28122ad9a\",\"outcome\":\"source\",\"response_ref\":\"8e5f746f15b9e7cc9568de381982aa636d5ee294c93d26e48bd7aa6265dcaa85\",\"source_ref\":\"023338696316e54745924c12e9a3631db63de06fce2bf0c3b9cb894600abce81\"}",
+        "previous_sha256": "3b7c24c42c19733c5817e9d7055f6c9408af2b996314545a729ae83999e693c3",
+        "sha256": "e3db1f4f345da6af2821b0c3fa3f32ab9584a211f5335237d3494f7a125aa2af",
+        "payload": {
+          "baseline_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "call_id": "f7266e52-e55e-449f-9885-88a28122ad9a",
+          "outcome": "source",
+          "response_ref": "8e5f746f15b9e7cc9568de381982aa636d5ee294c93d26e48bd7aa6265dcaa85",
+          "source_ref": "023338696316e54745924c12e9a3631db63de06fce2bf0c3b9cb894600abce81"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 4,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "edit_preview",
+        "payload_json": "{\"expected_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"preview_id\":\"576ea58c-5aa2-40c3-8570-b8ec2ca51ea9\",\"proposed_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"repair\":false,\"source_ref\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"step_id\":\"S2\"}",
+        "previous_sha256": "e3db1f4f345da6af2821b0c3fa3f32ab9584a211f5335237d3494f7a125aa2af",
+        "sha256": "251f16214c240fb807280c04a753db5f8ca25d424bb0ac18bf2cc53b7cff4306",
+        "payload": {
+          "expected_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "preview_id": "576ea58c-5aa2-40c3-8570-b8ec2ca51ea9",
+          "proposed_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "repair": false,
+          "source_ref": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 5,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "edit_result",
+        "payload_json": "{\"backup_id\":\"b4a5f8f0-d035-4cb3-9612-a0b8b1947634\",\"code\":\"verified_readback\",\"independently_attested\":false,\"observed_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"outcome\":\"verified\",\"preview_id\":\"576ea58c-5aa2-40c3-8570-b8ec2ca51ea9\",\"provenance\":\"trusted_local_plugin_readback\",\"repair\":false,\"step_id\":\"S2\",\"transaction_id\":\"4f07ebeb-5692-44fd-acdc-0ac9ab625057\"}",
+        "previous_sha256": "251f16214c240fb807280c04a753db5f8ca25d424bb0ac18bf2cc53b7cff4306",
+        "sha256": "12fb9b75be4dc3a7b7374a87aeec660c32914ef5e1a7d09a88ae1f267c82ee08",
+        "payload": {
+          "backup_id": "b4a5f8f0-d035-4cb3-9612-a0b8b1947634",
+          "code": "verified_readback",
+          "independently_attested": false,
+          "observed_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "outcome": "verified",
+          "preview_id": "576ea58c-5aa2-40c3-8570-b8ec2ca51ea9",
+          "provenance": "trusted_local_plugin_readback",
+          "repair": false,
+          "step_id": "S2",
+          "transaction_id": "4f07ebeb-5692-44fd-acdc-0ac9ab625057"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 6,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "step_verified",
+        "payload_json": "{\"recovered_without_write_replay\":false,\"source_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"step_id\":\"S2\"}",
+        "previous_sha256": "12fb9b75be4dc3a7b7374a87aeec660c32914ef5e1a7d09a88ae1f267c82ee08",
+        "sha256": "91ee6932f7f5c5001ba3cabc68ad402b9e7dfb479e3b7d4944ed7de38bb9078e",
+        "payload": {
+          "recovered_without_write_replay": false,
+          "source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 7,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "test_intent",
+        "payload_json": "{\"module_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "91ee6932f7f5c5001ba3cabc68ad402b9e7dfb479e3b7d4944ed7de38bb9078e",
+        "sha256": "eec7ba62aa9b5055693e4a8b27eb5bd7f8a4545507472f2954036aa2f8db2fd7",
+        "payload": {
+          "module_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 8,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "test_result",
+        "payload_json": "{\"cases\":[{\"assertions\":1,\"id\":\"Positive\",\"reason\":\"case_failed\",\"status\":\"failed\"},{\"assertions\":1,\"id\":\"Negative\",\"reason\":\"case_failed\",\"status\":\"failed\"},{\"assertions\":1,\"id\":\"Zero\",\"reason\":\"checks_passed\",\"status\":\"passed\"}],\"cleanup_confirmed\":true,\"created_pid\":42460,\"module_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"outcome\":\"failed\",\"reason\":\"cases_complete\",\"request_id\":\"c5fd9043-12b5-4f07-a7fe-29bbc43ad24b\",\"schema\":\"robloxai-owned-native-module-test-v1\",\"seconds\":16.726,\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "eec7ba62aa9b5055693e4a8b27eb5bd7f8a4545507472f2954036aa2f8db2fd7",
+        "sha256": "3a3b01ffbefcbee6e5913c22766b7b6086e9c2afef13187af192ed209caa9e04",
+        "payload": {
+          "cases": [
+            {
+              "assertions": 1,
+              "id": "Positive",
+              "reason": "case_failed",
+              "status": "failed"
+            },
+            {
+              "assertions": 1,
+              "id": "Negative",
+              "reason": "case_failed",
+              "status": "failed"
+            },
+            {
+              "assertions": 1,
+              "id": "Zero",
+              "reason": "checks_passed",
+              "status": "passed"
+            }
+          ],
+          "cleanup_confirmed": true,
+          "created_pid": 42460,
+          "module_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "outcome": "failed",
+          "reason": "cases_complete",
+          "request_id": "c5fd9043-12b5-4f07-a7fe-29bbc43ad24b",
+          "schema": "robloxai-owned-native-module-test-v1",
+          "seconds": 16.726,
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 9,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "diagnosed",
+        "payload_json": "{\"failed_cases\":[\"Positive\",\"Negative\"],\"source_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\"}",
+        "previous_sha256": "3a3b01ffbefcbee6e5913c22766b7b6086e9c2afef13187af192ed209caa9e04",
+        "sha256": "d6c18969b9b87e2f64da8b64df4561d3a18c3b771f4e4aff7c60654dc4e8f630",
+        "payload": {
+          "failed_cases": [
+            "Positive",
+            "Negative"
+          ],
+          "source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 10,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "draft_intent",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"f99663fc-1568-4558-8a00-be3a8eebdc23\",\"input_sha256\":\"268610153c1e3b3ed7c1d4b2a137e2d829eae8d6b3931cdee6cc715bfd9105cc\",\"provider_sha256\":\"2ae6033122e410112d10c722a126ece2cd9c744bdb5f04bca84fb4e21dfd7499\",\"step_id\":\"S3\"}",
+        "previous_sha256": "d6c18969b9b87e2f64da8b64df4561d3a18c3b771f4e4aff7c60654dc4e8f630",
+        "sha256": "d82eb27e1feefc57832d43d3df5c23367ae47deb2387e56ab58309b79a62c8fe",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "f99663fc-1568-4558-8a00-be3a8eebdc23",
+          "input_sha256": "268610153c1e3b3ed7c1d4b2a137e2d829eae8d6b3931cdee6cc715bfd9105cc",
+          "provider_sha256": "2ae6033122e410112d10c722a126ece2cd9c744bdb5f04bca84fb4e21dfd7499",
+          "step_id": "S3"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 11,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "drafted",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"f99663fc-1568-4558-8a00-be3a8eebdc23\",\"outcome\":\"source\",\"response_ref\":\"821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218\",\"source_ref\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\"}",
+        "previous_sha256": "d82eb27e1feefc57832d43d3df5c23367ae47deb2387e56ab58309b79a62c8fe",
+        "sha256": "d0434277a5680b72777d298f6b77d7554d7052b461e6656031f46265c30337b1",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "f99663fc-1568-4558-8a00-be3a8eebdc23",
+          "outcome": "source",
+          "response_ref": "821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218",
+          "source_ref": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 12,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "edit_preview",
+        "payload_json": "{\"expected_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"preview_id\":\"047dd225-3da6-4e1d-96d9-4daa04a25029\",\"proposed_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"repair\":true,\"source_ref\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"step_id\":\"S2\"}",
+        "previous_sha256": "d0434277a5680b72777d298f6b77d7554d7052b461e6656031f46265c30337b1",
+        "sha256": "b1384f7ee9502ab8073ed864af3ba597f1be1a53b0d59c9e1943a9768ad61249",
+        "payload": {
+          "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "preview_id": "047dd225-3da6-4e1d-96d9-4daa04a25029",
+          "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "repair": true,
+          "source_ref": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 13,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "edit_result",
+        "payload_json": "{\"backup_id\":\"f57583ba-bc3c-4834-ae55-6cc5975c44ca\",\"code\":\"verified_readback\",\"independently_attested\":false,\"observed_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"outcome\":\"verified\",\"preview_id\":\"047dd225-3da6-4e1d-96d9-4daa04a25029\",\"provenance\":\"trusted_local_plugin_readback\",\"repair\":true,\"step_id\":\"S2\",\"transaction_id\":\"355f6353-0d04-4033-934d-d308d639030c\"}",
+        "previous_sha256": "b1384f7ee9502ab8073ed864af3ba597f1be1a53b0d59c9e1943a9768ad61249",
+        "sha256": "3ecc3849babca6dc6cc9e6a41bb27e3724114d8958bcfddfcf93f90e1a9d8067",
+        "payload": {
+          "backup_id": "f57583ba-bc3c-4834-ae55-6cc5975c44ca",
+          "code": "verified_readback",
+          "independently_attested": false,
+          "observed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "outcome": "verified",
+          "preview_id": "047dd225-3da6-4e1d-96d9-4daa04a25029",
+          "provenance": "trusted_local_plugin_readback",
+          "repair": true,
+          "step_id": "S2",
+          "transaction_id": "355f6353-0d04-4033-934d-d308d639030c"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 14,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "test_intent",
+        "payload_json": "{\"module_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "3ecc3849babca6dc6cc9e6a41bb27e3724114d8958bcfddfcf93f90e1a9d8067",
+        "sha256": "9a99cafb9418532bea628f9297e45b867ecdd3d3381e72ce26d158d98f7c496e",
+        "payload": {
+          "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 15,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "test_result",
+        "payload_json": "{\"cases\":[{\"assertions\":1,\"id\":\"Positive\",\"reason\":\"checks_passed\",\"status\":\"passed\"},{\"assertions\":1,\"id\":\"Negative\",\"reason\":\"checks_passed\",\"status\":\"passed\"},{\"assertions\":1,\"id\":\"Zero\",\"reason\":\"checks_passed\",\"status\":\"passed\"}],\"cleanup_confirmed\":true,\"created_pid\":41316,\"module_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"outcome\":\"passed\",\"reason\":\"cases_complete\",\"request_id\":\"72bfa0be-aac2-43cb-8659-1907fcf8197c\",\"schema\":\"robloxai-owned-native-module-test-v1\",\"seconds\":13.458,\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "9a99cafb9418532bea628f9297e45b867ecdd3d3381e72ce26d158d98f7c496e",
+        "sha256": "e015216ea158606b753551e46cbcc2c71863e03d40e812ac44a0ef0cfd45b813",
+        "payload": {
+          "cases": [
+            {
+              "assertions": 1,
+              "id": "Positive",
+              "reason": "checks_passed",
+              "status": "passed"
+            },
+            {
+              "assertions": 1,
+              "id": "Negative",
+              "reason": "checks_passed",
+              "status": "passed"
+            },
+            {
+              "assertions": 1,
+              "id": "Zero",
+              "reason": "checks_passed",
+              "status": "passed"
+            }
+          ],
+          "cleanup_confirmed": true,
+          "created_pid": 41316,
+          "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "outcome": "passed",
+          "reason": "cases_complete",
+          "request_id": "72bfa0be-aac2-43cb-8659-1907fcf8197c",
+          "schema": "robloxai-owned-native-module-test-v1",
+          "seconds": 13.458,
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 16,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "step_verified",
+        "payload_json": "{\"native_result_sha256\":\"3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623\",\"step_id\":\"S3\"}",
+        "previous_sha256": "e015216ea158606b753551e46cbcc2c71863e03d40e812ac44a0ef0cfd45b813",
+        "sha256": "7d88902572c0732bfd740375bcfd6ae663defa12c78828ddae66571f91aa4a69",
+        "payload": {
+          "native_result_sha256": "3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623",
+          "step_id": "S3"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 17,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "step_verified",
+        "payload_json": "{\"native_result_sha256\":\"3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623\",\"source_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"step_id\":\"S4\"}",
+        "previous_sha256": "7d88902572c0732bfd740375bcfd6ae663defa12c78828ddae66571f91aa4a69",
+        "sha256": "402d71a7badd82fe2192cbffaf4c65c5b802e167c40b75d484f6fa5a0e96fe86",
+        "payload": {
+          "native_result_sha256": "3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623",
+          "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "step_id": "S4"
+        }
+      },
+      {
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "sequence": 18,
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "kind": "completed",
+        "payload_json": "{\"final_source_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"native_result_sha256\":\"3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623\",\"schedule\":{\"can_authorize_execution\":false,\"steps\":[{\"depends_on\":[],\"id\":\"S1\",\"kind\":\"inspect\",\"state\":\"verified\"},{\"depends_on\":[\"S1\"],\"id\":\"S2\",\"kind\":\"implement\",\"state\":\"verified\"},{\"depends_on\":[\"S2\"],\"id\":\"S3\",\"kind\":\"test\",\"state\":\"verified\"},{\"depends_on\":[\"S3\"],\"id\":\"S4\",\"kind\":\"review\",\"state\":\"verified\"}]}}",
+        "previous_sha256": "402d71a7badd82fe2192cbffaf4c65c5b802e167c40b75d484f6fa5a0e96fe86",
+        "sha256": "838872794115bb9b7a0babe5e820d0912ae6c9043b8a9a01ad706e44621de00a",
+        "payload": {
+          "final_source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "native_result_sha256": "3f567771ff9160f3e3f35f1abe232fefc972e6a61327e818689bf71a219ed623",
+          "schedule": {
+            "can_authorize_execution": false,
+            "steps": [
+              {
+                "depends_on": [],
+                "id": "S1",
+                "kind": "inspect",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S1"
+                ],
+                "id": "S2",
+                "kind": "implement",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S2"
+                ],
+                "id": "S3",
+                "kind": "test",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S3"
+                ],
+                "id": "S4",
+                "kind": "review",
+                "state": "verified"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+        "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+        "ordinal": 1,
+        "status": "completed",
+        "started_at": "2026-11-19T22:13:11.289968+03:00",
+        "finished_at": "2026-11-19T22:13:51.592452+03:00",
+        "reason": "workflow_verified"
+      }
+    ],
+    "decisions": [],
+    "runtime": {
+      "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+      "attempt_id": "0a080127-edd3-4dc1-921a-11f8518ebd6a",
+      "limits": {
+        "actions": 40,
+        "input_characters": 262144,
+        "model_calls": 6,
+        "output_tokens": 12288,
+        "retries_per_step": 2,
+        "seconds": 900
+      },
+      "sequence": 20,
+      "phase": "completed",
+      "actions_reserved": 16,
+      "model_calls": 2,
+      "output_tokens_reserved": 4096,
+      "input_characters_reserved": 2473,
+      "retries": {
+        "S3": 1
+      },
+      "created_at": 1795115591.300066,
+      "deadline_at": 1795116491.300066,
+      "state_sha256": "28df3c8533725cf87aee7ce91b66336e6869c8d49f5956d099e3cd9bf7f5c37a",
+      "remaining_seconds": 859.6840250492096,
+      "input_accounting": "unicode_characters_not_tokens",
+      "deadline_includes_downtime": true,
+      "can_authorize_execution": false,
+      "quiescence_confirmed": false
+    },
+    "cancelled": false,
+    "can_authorize_execution": false
+  },
+  "studio_id_provenance": "Corrected after host close from current MCP inventory and independent GetEditorSource witness; diagnostic helper retained a historical default ID."
+}

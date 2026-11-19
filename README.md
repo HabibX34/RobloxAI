@@ -2,8 +2,10 @@
 
 RobloxAI is a local AI development assistant for Roblox projects. This checkout
 supports persistent chat, bounded context, structured planning, authenticated
-Studio inspection and opt-in development diagnostics. The full edit, test and
-repair workflow is still being implemented.
+Studio inspection and an opt-in selected-ModuleScript edit, test and repair
+workflow. The separate Studio panel, local audit and hardening candidate is
+under final validation. Start with the [reproducible candidate demo](docs/STEP28/RELEASE_CANDIDATE.md)
+for its exact supported Windows scope, setup and remaining release gate.
 
 Start with the [current status](docs/IMPLEMENTATION_STATUS.md) and
 [development log](docs/DEVELOPMENT_LOG.md). The [documentation index](docs/README.md)
@@ -94,9 +96,13 @@ to register local references, `/studio start` to pair the installed Bridge,
 `/studio hierarchy` or `/studio script` to select read targets, and `/retrieve`
 to inspect actual source pointers. See the
 [project retrieval guide](docs/STEP23/PROJECT_RETRIEVAL.md).
-General Studio writes, the complete plugin UI and the general backend HTTP API
-remain unfinished. `server/app/main.py` and the API route scaffolds do not yet
-serve the previously advertised `/api/chat` or port-8000 documentation page.
+The [trusted local editor](docs/STEP18/TRUSTED_LOCAL_EDITOR.md),
+[module workflow](docs/STEP19/MODULE_WORKFLOW.md),
+[Studio panel](docs/STEP25/WORKFLOW_PANEL.md) and
+[audit/privacy tools](docs/STEP26/AUDIT_AND_PRIVACY.md) use separate explicit
+launchers and scopes. They do not expose arbitrary tools, bulk scene edits or
+production save/publish. `server/app/main.py` and the API route scaffolds do not
+serve a generic `/api/chat` or port-8000 documentation page.
 
 The GitHub workflow runs synthetic regression on Windows/Ubuntu with Python
 3.11/3.14. Native Studio acceptance is a separate evidence gate.

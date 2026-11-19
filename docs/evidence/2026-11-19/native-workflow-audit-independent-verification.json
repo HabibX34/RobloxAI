@@ -1,0 +1,12 @@
+{
+  "schema": "robloxai-native-audit-independent-verification-v1",
+  "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+  "validated_private_receipt_chain_matches_export": true,
+  "provider_and_controller_pin_match": true,
+  "reservations_deadline_and_state_unchanged": true,
+  "sqlite_bytes_unchanged_by_passive_read": true,
+  "source_task_names_paths_and_pairing_credentials_absent": true,
+  "dry_run_only_removed": 0,
+  "events": 18,
+  "can_authorize_execution": false
+}
