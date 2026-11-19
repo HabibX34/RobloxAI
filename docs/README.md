@@ -1,5 +1,13 @@
 # ROBLOXAI documentation
 
+## Trusted local editor development — 19 November 2026
+
+The user selected **A, trusted local Studio**. The
+[decision record](STEP18/RELEASE_TRUST_DECISION.md) and
+[candidate guide](STEP18/TRUSTED_LOCAL_EDITOR.md) track the new scoped editor.
+Host tests and extracted Luau guard tests pass; real native editor acceptance
+is separate. The numbered roadmap remains 20/28 complete during development.
+
 ## Source-aware retrieval — 18 November 2026
 
 [Project retrieval](STEP23/PROJECT_RETRIEVAL.md) now connects registered

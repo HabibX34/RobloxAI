@@ -1,0 +1,142 @@
+{
+  "schema": "robloxai-native-trusted-editor-acceptance-v1",
+  "approval_required": true,
+  "public_fixture_pairing_credentials": true,
+  "independently_attested": false,
+  "trust_model": "A_trusted_local_pc_operator_plugin",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "place_claims": {
+    "place_id": 0,
+    "universe_id": 0,
+    "place_name": "Place1"
+  },
+  "plugin_source_sha256": "629a0a4343a973e7247c58d95d013e8c8d3d1ccbe6dea240c8dae64699fa4c34",
+  "events": [
+    {
+      "command": "status",
+      "at": "2026-11-19T09:36:44.596456+00:00",
+      "paired": false,
+      "read_connected": false,
+      "rows": 0,
+      "unresolved": 0
+    },
+    {
+      "command": "status",
+      "at": "2026-11-19T09:37:14.083362+00:00",
+      "paired": true,
+      "read_connected": true,
+      "rows": 0,
+      "unresolved": 0
+    },
+    {
+      "command": "unreviewed",
+      "at": "2026-11-19T09:37:24.430639+00:00",
+      "refused": true,
+      "code": "policy_or_review_blocks_edit",
+      "preflight": "review_required",
+      "no_intent": true
+    },
+    {
+      "command": "unarmed",
+      "at": "2026-11-19T09:37:30.104095+00:00",
+      "result": {
+        "transaction_id": "b5180e0a-bb91-4303-a6d1-b9eaca4dcaaa",
+        "preview_id": "fe2635c0-532b-4d1f-90f6-9f6da412e228",
+        "backup_id": "d732c7cb-59b3-4625-8dea-2e6d2fa5bcbc",
+        "outcome": "denied",
+        "code": "session_stopped",
+        "observed_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "apply-a",
+      "at": "2026-11-19T09:38:00.666642+00:00",
+      "result": {
+        "transaction_id": "5ab9c790-4b27-4bf3-9134-f9148c6e0468",
+        "preview_id": "2cb8c729-00b7-4783-8c71-005dbfec3589",
+        "backup_id": "57bf21c5-e3b6-498c-81fe-822c84597f0c",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "74b4bfadd7f1aed1ded183a671a5a14b21fb381cb97ac85b9144705488fb00f2",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "restore-a",
+      "at": "2026-11-19T09:38:18.966484+00:00",
+      "result": {
+        "transaction_id": "6d5ea80b-66b7-4017-bb42-2ca4a2c03496",
+        "preview_id": "b3af5fdf-74e0-4939-9717-388697d38e60",
+        "backup_id": "0003ab23-a318-4f51-9085-a788e390ed56",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "preview-conflict",
+      "at": "2026-11-19T09:38:47.823530+00:00",
+      "registered": true,
+      "expected_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66"
+    },
+    {
+      "command": "apply-conflict",
+      "at": "2026-11-19T09:39:07.324063+00:00",
+      "refused": true,
+      "exception_type": "ChangeConflictError",
+      "no_intent": true
+    },
+    {
+      "command": "reset-a",
+      "at": "2026-11-19T09:39:17.496864+00:00",
+      "result": {
+        "transaction_id": "2eba0d56-6c4d-47ad-9cc6-bec0ef35e0f0",
+        "preview_id": "be489f94-2fb7-4aa0-9771-b02fe34b9268",
+        "backup_id": "167e6ded-eb55-434e-80c8-92591e5ce4b3",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified",
+        "verified"
+      ],
+      "fault_injected": false
+    }
+  ],
+  "listener_closed": true,
+  "final_journal_states": [
+    "conflict",
+    "verified",
+    "verified",
+    "verified"
+  ]
+}

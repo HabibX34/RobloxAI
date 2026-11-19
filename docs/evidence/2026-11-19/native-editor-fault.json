@@ -1,0 +1,85 @@
+{
+  "schema": "robloxai-native-trusted-editor-acceptance-v1",
+  "approval_required": false,
+  "public_fixture_pairing_credentials": true,
+  "independently_attested": false,
+  "trust_model": "A_trusted_local_pc_operator_plugin",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "place_claims": {
+    "place_id": 0,
+    "universe_id": 0,
+    "place_name": "Place1"
+  },
+  "plugin_source_sha256": "629a0a4343a973e7247c58d95d013e8c8d3d1ccbe6dea240c8dae64699fa4c34",
+  "events": [
+    {
+      "command": "status",
+      "at": "2026-11-19T09:45:15.266665+00:00",
+      "paired": true,
+      "read_connected": true,
+      "rows": 7,
+      "unresolved": 0
+    },
+    {
+      "command": "pending-review",
+      "at": "2026-11-19T09:45:15.457047+00:00",
+      "refused": true,
+      "exception_type": "WriteGateError",
+      "no_intent": true,
+      "review_status": "pending"
+    },
+    {
+      "command": "denied-review",
+      "at": "2026-11-19T09:45:15.675733+00:00",
+      "refused": true,
+      "exception_type": "PreviewError",
+      "no_intent": true,
+      "review_status": "rejected"
+    },
+    {
+      "command": "lost-result-b",
+      "at": "2026-11-19T09:45:30.647364+00:00",
+      "result": {
+        "transaction_id": "f4184a9a-d58f-4628-b7f0-4fb68d3044e1",
+        "preview_id": "3285c52f-66a4-4744-8d27-b44d0d2892b3",
+        "backup_id": "c8018a3a-b871-4eda-8b59-8fe16ca7fe67",
+        "outcome": "unknown",
+        "code": "host_stopped",
+        "observed_sha256": null,
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified",
+        "verified",
+        "conflict",
+        "verified",
+        "verified",
+        "unknown"
+      ],
+      "fault_injected": true
+    },
+    {
+      "command": "status",
+      "at": "2026-11-19T09:46:02.758055+00:00",
+      "paired": false,
+      "read_connected": false,
+      "rows": 8,
+      "unresolved": 1
+    }
+  ],
+  "listener_closed": true,
+  "final_journal_states": [
+    "conflict",
+    "verified",
+    "verified",
+    "verified",
+    "conflict",
+    "verified",
+    "verified",
+    "unknown"
+  ]
+}
