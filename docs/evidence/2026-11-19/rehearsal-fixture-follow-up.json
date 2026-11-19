@@ -1,0 +1,14 @@
+{
+  "schema": "robloxai-rehearsal-fixture-validation-v1",
+  "strict_original_test_functions_preserved": 13,
+  "all_test_function_asts_unchanged": true,
+  "fixture_sha256_lf": "95a83cc6e532ec2967337c12c1e2ec8fa347684c930b94ef25918387961ea989",
+  "production_rehearsal_changed": false,
+  "failed_full_run": "windows-editor-reconciliation-full-suite.txt",
+  "focused": {
+    "passed": 91,
+    "subtests_passed": 28,
+    "seconds": 23.14
+  },
+  "change": "Both existing test clients send complete HTTP header/body frames in one sendall; strict route/framing expectations unchanged."
+}

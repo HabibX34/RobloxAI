@@ -1,4 +1,23 @@
-# Release trust decision required
+# Release trust decision — choice A accepted
+
+## Accepted user decision — recorded 19 November 2026
+
+The user explicitly answered **“A — Trust local Studio (recommended)”**.
+The supported release will trust the operator's local PC and installed
+Studio plugin. Policy/approvals, exact source checks, private backups,
+scope, expiry, budgets, stop and uncertain-outcome quarantine remain
+mandatory. An already-authorized in-flight edit may finish after backend
+disconnection; independent platform attestation and atomic external
+revocation are not release guarantees for this model.
+
+This resolves the design choice. It does not claim that a writer exists or
+native acceptance has passed. Start with the exact disposable A/B scope
+below, then accept wider explicitly selected scopes after implementation
+and native checks. Historical strict-design evidence and its false authority
+flags remain unchanged. See [trusted local editor](TRUSTED_LOCAL_EDITOR.md).
+
+The remainder preserves the original comparison; its “awaiting decision”
+statements describe the pre-answer checkpoint.
 
 Prepared 16 November 2026 (Asia/Riyadh), during the request to continue until
 all 28 steps are complete or a user decision is needed. Status:
@@ -86,5 +105,6 @@ May the first integrated release use **A, trusted local Studio**, with the
 limits above, and use a **new disposable place** for native acceptance? Or
 should **B, the current strict guarantees**, remain the release requirement?
 
-Until answered, production/model-controlled writes and native acceptance
-remain unapproved. Steps 18–28 are not marked complete.
+At preparation time, production/model-controlled writes and native acceptance
+remained unapproved. Choice A is now accepted as recorded above; remaining
+stages still require implementation and acceptance evidence.

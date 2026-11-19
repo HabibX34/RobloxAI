@@ -1,5 +1,67 @@
 # Development log
 
+## 19 November 2026 — Trusted local Studio choice A accepted
+
+The user explicitly selected “A — Trust local Studio (recommended)”.
+Recorded the revised supported release contract and exact initial A/B
+disposable scope in the Step 18 docs. Approval, backup, source/policy/scope
+checks, expiry and uncertainty controls remain mandatory. An authorized
+in-flight edit may finish after disconnect; no independent attestation or
+atomic external revocation is promised. Historical strict gate records stay
+unchanged; the answer does not itself accept an implementation or enable
+general writes.
+
+The first branch-creation attempt failed because automatic approval review
+hit a usage limit. On continuation it succeeded; development is isolated on
+`codex/trusted-local-editor`. Reuse the existing trusted registries and add
+a separately versioned editor peer. Native tests will target the fresh
+unsaved Place1, not the open cloud game.
+
+Delivered a separate opt-in editor console and plugin, strict loopback
+command/result transport, pinned Instance selection, existing trusted
+policy/plan/action/review integration, private backup-first durable intent,
+one-shot source CAS and fresh readback. The ten historical connection pins
+are unchanged. Focused warning-strict checks passed 56 tests; full Windows
+regression passed 4,756 tests, 20 skips and 214 subtests in 236.49s.
+
+Native Studio 0.748.0.7481526 accepted the exact installed candidate. Both
+approval modes passed real apply and conditional restore; unarmed, stale
+baseline, unselected target, replaced Instance and explicit pending/rejected
+review cases refused. A controlled result-loss fault left B changed but the
+backend unknown, disarmed the plugin and preserved one unresolved intent.
+Same-journal restart refused before listeners with identical journal bytes
+and all eight backups verified. No cloud game, gameplay, save or publication
+was involved. The test harness's premature authority check and narrow error
+catch were corrected; their original records are retained. Supported
+reconciliation and broader Steps 18–20 integration follow. See the
+[native evidence](evidence/2026-11-19/README.md).
+
+The next increment implements explicit read-only uncertainty reconciliation.
+Schema 2 preserves every old edit row and appends the operator's current
+observation after two fresh reads, pinned context and an exact acknowledgement.
+The normal editor still refuses unresolved history; the reconciliation host
+independently rejects all edit offers and cannot construct a dispatcher.
+Migration/downgrade, bad confirmation, changed source/intent, policy, expiry,
+stop, concurrency, corrupt backup/history and HTTP-route boundaries passed.
+
+All 22 new focused tests passed. The first full run exposed an older rehearsal
+client's split-frame Windows early-close reset. Both fixture helpers now send
+complete frames; all 13 original test-function ASTs and strict assertions are
+identical. Combined warning-strict acceptance passed 91 tests / 28 subtests
+(23.14s), and corrected full Windows regression passed **4,778 tests / 20 skips /
+214 subtests in 246.22s**. Failed and successful logs are retained.
+
+Native same-journal reconciliation migrated schema 1 to 2 preserving the old
+eight rows. A bad acknowledgement retained quarantine. The correct displayed
+transaction/hash/classification and second read appended one observation,
+with delivery still disabled. A new normal session restored B conditionally
+from its original backup using a new transaction, preserving the unknown row.
+Passive restart sent no action. Disabled Script and LocalScript fixtures then
+passed source apply/restore with separate MCP read witnesses. All four sources
+are baseline; Script/LocalScript stayed disabled. No gameplay/save/publish or
+cloud game edit occurred. Hosted CI passed all four jobs on first commit
+`e1b4ef2`; reconciliation source requires its own hosted pass before merge.
+
 ## 15 November 2026 — Source sync and runnable local foundation
 
 ### Inputs and scope

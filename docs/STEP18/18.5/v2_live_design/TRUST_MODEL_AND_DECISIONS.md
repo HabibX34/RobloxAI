@@ -1,5 +1,13 @@
 # Trust model and explicit design decisions
 
+> Historical strict-design record. On 19 November 2026 the user explicitly
+> selected trusted local Studio (choice A). The new supported contract is in
+> [the decision record](../../RELEASE_TRUST_DECISION.md) and
+> [trusted local editor guide](../../TRUSTED_LOCAL_EDITOR.md). The original
+> strict guarantees, tables and evidence below retain their historical
+> meaning; the new editor uses a separately versioned protocol and does not
+> relabel this design's unresolved guarantees as proven.
+
 ## Actors and claims
 
 | Component / observation | What it can establish | What it cannot establish |

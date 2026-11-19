@@ -1,0 +1,18 @@
+{
+  "schema": "robloxai-native-editor-final-recovery-audit-v1",
+  "normal_restart_succeeded": true,
+  "same_journal": true,
+  "original_unknown_preserved": true,
+  "row_count": 9,
+  "unresolved_count": 0,
+  "resolution_count": 1,
+  "all_backups_hash_verified": true,
+  "backup_count": 9,
+  "no_dispatcher_or_offer_on_restart": true,
+  "no_plugin_connected": true,
+  "historical_pins_unchanged": 10,
+  "journal_sha256_before": "e28508068c109186f4515c0b726ab1d8b53ba2262023914128aee48565ed657d",
+  "journal_sha256_after": "e28508068c109186f4515c0b726ab1d8b53ba2262023914128aee48565ed657d",
+  "journal_unchanged_by_passive_restart": true,
+  "both_standard_ports_closed": true
+}

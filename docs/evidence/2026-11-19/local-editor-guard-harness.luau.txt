@@ -1,0 +1,342 @@
+-- ============================================================================
+-- ROBLOXAI | ACTUAL PLUGIN CALLBACK CORE WITH SIMULATED EDITOR DEPENDENCIES
+-- Purpose: Run unchanged extracted functions in Luau; no DataModel mutation.
+-- This is NOT native ScriptEditorService or real edit acceptance evidence.
+-- ============================================================================
+local SHA_K = {
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+}
+local MOD32 = 4294967296
+local function sha256(value)
+    -- Small, conventional SHA-256 implementation for at most 64 KiB.
+    -- No dynamic module downloads or model-generated Luau are evaluated.
+    local bytes = {}
+    for index = 1, #value do bytes[index] = string.byte(value, index) end
+    local bitLength = #value * 8
+    bytes[#bytes + 1] = 128
+    while #bytes % 64 ~= 56 do bytes[#bytes + 1] = 0 end
+    for power = 7, 0, -1 do
+        bytes[#bytes + 1] = math.floor(bitLength / (256 ^ power)) % 256
+    end
+    local H = {
+        0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+        0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19,
+    }
+    for chunk = 1, #bytes, 64 do
+        local w = {}
+        for i = 0, 15 do
+            local p = chunk + i * 4
+            w[i + 1] = bytes[p] * 16777216 + bytes[p + 1] * 65536
+                + bytes[p + 2] * 256 + bytes[p + 3]
+        end
+        for i = 17, 64 do
+            local a, b = w[i - 15], w[i - 2]
+            local s0 = bit32.bxor(bit32.rrotate(a, 7), bit32.rrotate(a, 18), bit32.rshift(a, 3))
+            local s1 = bit32.bxor(bit32.rrotate(b, 17), bit32.rrotate(b, 19), bit32.rshift(b, 10))
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) % MOD32
+        end
+        local a,b,c,d,e,f,g,h = table.unpack(H)
+        for i = 1, 64 do
+            local big1 = bit32.bxor(bit32.rrotate(e, 6), bit32.rrotate(e, 11), bit32.rrotate(e, 25))
+            local choose = bit32.bxor(bit32.band(e, f), bit32.band(bit32.bnot(e), g))
+            local t1 = (h + big1 + choose + SHA_K[i] + w[i]) % MOD32
+            local big0 = bit32.bxor(bit32.rrotate(a, 2), bit32.rrotate(a, 13), bit32.rrotate(a, 22))
+            local majority = bit32.bxor(bit32.band(a, b), bit32.band(a, c), bit32.band(b, c))
+            local t2 = (big0 + majority) % MOD32
+            h,g,f,e,d,c,b,a = g,f,e,(d + t1) % MOD32,c,b,a,(t1 + t2) % MOD32
+        end
+        local working = {a,b,c,d,e,f,g,h}
+        for i = 1, 8 do H[i] = (H[i] + working[i]) % MOD32 end
+    end
+    local digest = {}
+    for i = 1, 8 do digest[i] = string.format("%08x", H[i]) end
+    return table.concat(digest)
+end
+
+
+
+
+local PROTOCOL = "robloxai-trusted-local-editor-v1"
+local MAX_SOURCE, MAX_CALLBACKS, MAX_SPENT = 16384, 16, 128
+local function runCase(mode)
+    local baseline, proposed = "return {value=1}\n", "return {value=2}\n"
+    local source, now, calls, invocations = baseline, 0, 0, 0
+    local target = {"ServerStorage", "RobloxAI_Scoped_Test_A"}
+    local obj = {Name=target[2],ClassName="ModuleScript"}
+    function obj:GetChildren() return {} end
+    local replacement = {Name=target[2],ClassName="ModuleScript"}
+    function replacement:GetChildren() return {} end
+    local root = {Name="ServerStorage",children={obj}}
+    function root:GetChildren() return self.children end
+    local game = {Name="FixturePlace",PlaceId=0,GameId=0}
+    function game:GetChildren() return {root} end
+    local os = {clock=function() return now end}
+    local RunService = {IsRunning=function() return mode=="play" end}
+    local HttpService = {JSONEncode=function(_,path) return table.concat(path,"/") end}
+    local running, armed, generation = true, mode~="unarmed", 1
+    local readSession = "11111111-1111-4111-8111-111111111111"
+    local editorSession = "private-synthetic-session"
+    local peerNonce = "22222222-2222-4222-8222-222222222222"
+    local context = {read_session_id=readSession,plugin_nonce=peerNonce,
+        host_epoch="33333333-3333-4333-8333-333333333333"}
+    local nonce = "44444444-4444-4444-8444-444444444444"
+    local scope = {project="DisposableEditor",place={place_id=0,universe_id=0,place_name="FixturePlace"},
+        targets={{path=target,class_name="ModuleScript"}}}
+    local pinnedTargets = {[table.concat(target,"/")]={instance=obj,nonce=nonce}}
+    local spent, spentCount = {}, 0
+    local ScriptEditorService = {}
+    function ScriptEditorService:UpdateSourceAsync(selected, callback)
+        assert(selected==obj)
+        calls += 1
+        if mode=="editor_error" then error("synthetic editor failure") end
+        local count = mode=="callback_limit" and 17 or (
+            (mode=="retry_conflict" or mode=="cancel_retry" or mode=="expire_retry"
+             or mode=="replace_retry" or mode=="place_retry") and 2 or 1)
+        for index=1,count do
+            if mode=="class_changed" then obj.ClassName="Script" end
+            if index==2 then
+                if mode=="retry_conflict" then source="return {external=true}\n" end
+                if mode=="cancel_retry" then running=false end
+                if mode=="expire_retry" then now=6 end
+                if mode=="replace_retry" then root.children={replacement} end
+                if mode=="place_retry" then game.PlaceId=99 end
+            end
+            invocations += 1
+            local value = callback(source)
+            if value==nil then return end
+            if index==count then source=value end
+        end
+        if mode=="stop_after_commit" then running=false end
+    end
+    function ScriptEditorService:GetEditorSource(selected)
+        assert(selected==obj)
+        return mode=="postcheck_mismatch" and "return {other=true}\n" or source
+    end
+    local function exact(value, fields)
+    if type(value) ~= "table" then return false end
+    local count = 0
+    for key in pairs(value) do
+        if not fields[key] then return false end
+        count += 1
+    end
+    local wanted = 0
+    for key in pairs(fields) do
+        wanted += 1
+        if value[key] == nil then return false end
+    end
+    return count == wanted
+end
+
+local function uuid(value)
+    if type(value) ~= "string" or #value ~= 36 or not value:match("^[0-9a-f%-]+$") then return false end
+    return value:sub(9,9) == "-" and value:sub(14,14) == "-" and value:sub(19,19) == "-"
+        and value:sub(24,24) == "-" and value:sub(15,15) == "4"
+        and value:sub(20,20):match("[89ab]") ~= nil and #value:gsub("-", "") == 32
+end
+
+local function samePath(left, right)
+    if type(left) ~= "table" or type(right) ~= "table" or #left ~= #right then return false end
+    for i, part in ipairs(left) do if part ~= right[i] then return false end end
+    return true
+end
+
+local function pathValid(path)
+    if type(path) ~= "table" or #path < 2 or #path > 12 then return false end
+    local roots = {ServerStorage=true, ServerScriptService=true, ReplicatedStorage=true,
+        ReplicatedFirst=true, StarterPlayer=true, StarterGui=true, StarterPack=true, Workspace=true,
+        Lighting=true, SoundService=true, Teams=true, Players=true, TestService=true, Chat=true, TextChatService=true}
+    if not roots[path[1]] then return false end
+    local n = 0
+    for key, part in pairs(path) do
+        if type(key) ~= "number" or key % 1 ~= 0 or key < 1 or key > #path then return false end
+        if type(part) ~= "string" or #part == 0 or #part > 400 or utf8.len(part) == nil
+            or utf8.len(part) > 100 or utf8.nfcnormalize(part) ~= part
+            or part == "." or part == ".." or part:find("[/\\%c]")
+            or part:match("^%s") or part:match("%s$") then return false end
+        n += 1
+    end
+    return n == #path
+end
+
+local function resolve(path)
+    if not pathValid(path) then return nil end
+    local parent = game
+    for _, name in ipairs(path) do
+        local found = nil
+        for _, child in ipairs(parent:GetChildren()) do
+            if child.Name == name then
+                if found then return nil end
+                found = child
+            end
+        end
+        if not found then return nil end
+        parent = found
+    end
+    return parent
+end
+
+local function placeClaim()
+    return {place_id=game.PlaceId, universe_id=game.GameId, place_name=game.Name}
+end
+
+local function samePlace(left, right)
+    return exact(left, {place_id=true, universe_id=true, place_name=true})
+        and exact(right, {place_id=true, universe_id=true, place_name=true})
+        and left.place_id == right.place_id and left.universe_id == right.universe_id
+        and left.place_name == right.place_name
+end
+
+
+    local function matchesContext(value)
+    return exact(value, {host_epoch=true, plugin_nonce=true, read_session_id=true}) and context
+        and value.host_epoch == context.host_epoch and value.plugin_nonce == peerNonce
+        and value.read_session_id == readSession
+end
+
+local function permitted(path, className)
+    if not scope or not pathValid(path) then return false end
+    for _, target in ipairs(scope.targets) do
+        if samePath(path, target.path) and className == target.class_name then return true end
+    end
+    return false
+end
+
+local function selectedInstance(path)
+    local key = HttpService:JSONEncode(path)
+    local selected = pinnedTargets[key]
+    if not selected or resolve(path) ~= selected.instance then return nil end
+    return selected
+end
+
+
+    local COMMAND_FIELDS = {protocol=true,type=true,transaction_id=true,request_id=true,context=true,
+    target=true,class_name=true,project=true,expected_sha256=true,proposed_sha256=true,
+    expected_source=true,proposed_source=true,lease_ms=true,instance_nonce=true}
+
+local function apply(command, pollStarted, ownGeneration)
+    local outcome, code = "denied", "invalid_command"
+    if not exact(command, COMMAND_FIELDS) or command.protocol ~= PROTOCOL or command.type ~= "replace_source"
+        or not uuid(command.transaction_id) or not uuid(command.request_id) or not matchesContext(command.context)
+        or command.project ~= scope.project or not permitted(command.target, command.class_name)
+        or type(command.expected_source) ~= "string" or type(command.proposed_source) ~= "string"
+        or #command.expected_source > MAX_SOURCE or #command.proposed_source > MAX_SOURCE
+        or not utf8.len(command.expected_source) or not utf8.len(command.proposed_source)
+        or type(command.lease_ms) ~= "number" or command.lease_ms % 1 ~= 0
+        or command.lease_ms < 1 or command.lease_ms > 5000
+        or command.expected_sha256 ~= sha256(command.expected_source)
+        or command.proposed_sha256 ~= sha256(command.proposed_source)
+        or command.expected_source == command.proposed_source then return outcome, code end
+    if spent[command.request_id] or spentCount >= MAX_SPENT then return "denied", "session_stopped" end
+    spent[command.request_id], spentCount = true, spentCount+1
+    local selected = selectedInstance(command.target)
+    if not selected or selected.nonce ~= command.instance_nonce then return "denied", "scope_changed" end
+    local obj = selected.instance
+    local deadline = pollStarted + command.lease_ms/1000
+    local selectedPlace = scope.place
+    local ownRead, ownEditor = readSession, editorSession
+    local callbacks, offered, failure = 0, false, nil
+    local function guard()
+        if not running or not armed or generation ~= ownGeneration
+            or readSession ~= ownRead or editorSession ~= ownEditor then return "session_stopped" end
+        if os.clock() >= deadline then return "lease_expired" end
+        if RunService:IsRunning() or not samePlace(placeClaim(), selectedPlace)
+            or resolve(command.target) ~= obj or not obj or obj.ClassName ~= command.class_name
+            or not permitted(command.target, obj.ClassName) or selectedInstance(command.target) ~= selected
+            or selected.nonce ~= command.instance_nonce then return "scope_changed" end
+        return nil
+    end
+    failure = guard()
+    if failure then return "denied", failure end
+    local ok = pcall(function()
+        ScriptEditorService:UpdateSourceAsync(obj, function(current)
+            -- Non-yielding callback: repeat every condition on EVERY retry.
+            -- No network call or authority lookup is attempted in here.
+            callbacks += 1
+            failure = guard()
+            if callbacks > MAX_CALLBACKS then failure = "callback_limit" end
+            if failure then return nil end
+            if current ~= command.expected_source then
+                failure = "source_conflict"
+                return nil
+            end
+            offered = true
+            return command.proposed_source
+        end)
+    end)
+    if not ok then return "unknown", "editor_error" end
+    if failure then
+        -- nil cancels the update; a later retry never inherits an earlier
+        -- callback's checks. Host independently observes current bytes.
+        return failure == "source_conflict" and "conflict" or "denied", failure
+    end
+    local readOK, observed = pcall(function() return ScriptEditorService:GetEditorSource(obj) end)
+    if not offered or not readOK or observed ~= command.proposed_source or guard() then
+        return "unknown", "postcheck_failed"
+    end
+    return "applied", "source_updated"
+end
+
+
+    local command={protocol=PROTOCOL,type="replace_source",
+        transaction_id="55555555-5555-4555-8555-555555555555",
+        request_id="66666666-6666-4666-8666-666666666666",context=context,
+        project=scope.project,target=target,class_name="ModuleScript",instance_nonce=nonce,
+        expected_source=baseline,proposed_source=proposed,
+        expected_sha256=sha256(baseline),proposed_sha256=sha256(proposed),lease_ms=5000}
+    if mode=="expired" then now=6 end
+    if mode=="duplicate" then spent[command.request_id]=true end
+    if mode=="spent_limit" then spentCount=MAX_SPENT end
+    if mode=="bad_hash" then command.proposed_sha256=sha256("different") end
+    if mode=="extra_fields" then command.authorized=true end
+    if mode=="wrong_instance_nonce" then command.instance_nonce=context.host_epoch end
+    if mode=="replaced_before_command" then root.children={replacement} end
+    if mode=="duplicate_path" then root.children={obj,replacement} end
+    local outcome, code = apply(command,0,1)
+    return {outcome=outcome,code=code,calls=calls,callbacks=invocations,
+        source_sha256=sha256(source),source_is_baseline=source==baseline,source_is_proposed=source==proposed}
+end
+local expected = {
+    {"normal","applied","source_updated"},
+    {"unarmed","denied","session_stopped"},
+    {"expired","denied","lease_expired"},
+    {"retry_conflict","conflict","source_conflict"},
+    {"cancel_retry","denied","session_stopped"},
+    {"expire_retry","denied","lease_expired"},
+    {"replace_retry","denied","scope_changed"},
+    {"place_retry","denied","scope_changed"},
+    {"class_changed","denied","scope_changed"},
+    {"callback_limit","denied","callback_limit"},
+    {"editor_error","unknown","editor_error"},
+    {"postcheck_mismatch","unknown","postcheck_failed"},
+    {"stop_after_commit","unknown","postcheck_failed"},
+    {"duplicate","denied","session_stopped"},
+    {"spent_limit","denied","session_stopped"},
+    {"bad_hash","denied","invalid_command"},
+    {"extra_fields","denied","invalid_command"},
+    {"wrong_instance_nonce","denied","scope_changed"},
+    {"replaced_before_command","denied","scope_changed"},
+    {"duplicate_path","denied","scope_changed"},
+    {"play","denied","scope_changed"},
+}
+local results, passed = {}, true
+for _, spec in ipairs(expected) do
+    local result = runCase(spec[1])
+    result.case = spec[1]
+    result.passed = result.outcome==spec[2] and result.code==spec[3]
+    if spec[1]=="normal" then result.passed = result.passed and result.source_is_proposed end
+    if result.outcome=="denied" then result.passed = result.passed and result.source_is_baseline end
+    if spec[1]=="callback_limit" then result.passed = result.passed and result.callbacks==17 end
+    if spec[1]=="retry_conflict" then result.passed = result.passed and result.callbacks==2 end
+    passed = passed and result.passed
+    results[#results+1] = result
+end
+return {schema="robloxai-local-editor-luau-guard-tests-v1",passed=passed,cases=results,
+    actual_luau_runtime=true,simulated_editor_api=true,native_editor_write=false,
+    plugin_source_sha256="629a0a4343a973e7247c58d95d013e8c8d3d1ccbe6dea240c8dae64699fa4c34"}

@@ -1,0 +1,138 @@
+{
+  "schema": "robloxai-native-trusted-editor-acceptance-v1",
+  "approval_required": false,
+  "public_fixture_pairing_credentials": true,
+  "independently_attested": false,
+  "trust_model": "A_trusted_local_pc_operator_plugin",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "place_claims": {
+    "place_id": 0,
+    "universe_id": 0,
+    "place_name": "Place1"
+  },
+  "plugin_source_sha256": "629a0a4343a973e7247c58d95d013e8c8d3d1ccbe6dea240c8dae64699fa4c34",
+  "events": [
+    {
+      "command": "status",
+      "at": "2026-11-19T09:41:41.820718+00:00",
+      "paired": true,
+      "read_connected": true,
+      "rows": 4,
+      "unresolved": 0
+    },
+    {
+      "command": "scope-denied",
+      "at": "2026-11-19T09:41:47.057419+00:00",
+      "refused": true,
+      "code": "selected_read_target_required",
+      "no_intent": true
+    },
+    {
+      "command": "pending-review",
+      "at": "2026-11-19T09:41:47.216299+00:00",
+      "error_type": "WriteGateError"
+    },
+    {
+      "command": "denied-review",
+      "at": "2026-11-19T09:41:47.432589+00:00",
+      "error_type": "PreviewError"
+    },
+    {
+      "command": "unarmed",
+      "at": "2026-11-19T09:41:48.309209+00:00",
+      "result": {
+        "transaction_id": "33466214-de8e-4b16-9766-289f3bdb9fe6",
+        "preview_id": "b0037573-b66d-4003-81b0-bc9e1a16653c",
+        "backup_id": "aa5619bf-988e-46f3-be1d-dd1e5ca14840",
+        "outcome": "denied",
+        "code": "session_stopped",
+        "observed_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified",
+        "verified",
+        "conflict"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "apply-a",
+      "at": "2026-11-19T09:42:37.409421+00:00",
+      "result": {
+        "transaction_id": "72bb1813-c594-4cc8-87bc-e2aaae79745d",
+        "preview_id": "250109a4-7cc1-4dfa-ad3b-c21b2db0f234",
+        "backup_id": "dafae634-fbe4-41c5-8b42-62e2c5581a9d",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "74b4bfadd7f1aed1ded183a671a5a14b21fb381cb97ac85b9144705488fb00f2",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified",
+        "verified",
+        "conflict",
+        "verified"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "restore-a",
+      "at": "2026-11-19T09:42:49.039543+00:00",
+      "result": {
+        "transaction_id": "ea42b232-d482-4369-9d09-3c85120de0e5",
+        "preview_id": "da80f302-8e5f-4b58-a810-877c9a2a5ac8",
+        "backup_id": "d793d65d-e9ef-45a0-af8a-360fee66f69a",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "c4e37f97fcabbe030f098e89b087972fed40c980d7131f03b89ba6b341c28e66",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "backup_matches_baseline": true,
+      "journal_states": [
+        "conflict",
+        "verified",
+        "verified",
+        "verified",
+        "conflict",
+        "verified",
+        "verified"
+      ],
+      "fault_injected": false
+    },
+    {
+      "command": "read-replaced-b",
+      "at": "2026-11-19T09:43:38.378535+00:00",
+      "refused": true,
+      "exception_type": "EditorError",
+      "no_intent": true
+    },
+    {
+      "command": "status",
+      "at": "2026-11-19T09:43:38.381884+00:00",
+      "paired": true,
+      "read_connected": true,
+      "rows": 7,
+      "unresolved": 0
+    }
+  ],
+  "listener_closed": true,
+  "final_journal_states": [
+    "conflict",
+    "verified",
+    "verified",
+    "verified",
+    "conflict",
+    "verified",
+    "verified"
+  ]
+}

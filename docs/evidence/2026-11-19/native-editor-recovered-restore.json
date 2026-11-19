@@ -1,0 +1,93 @@
+{
+  "schema": "robloxai-native-reviewed-reconciliation-v1",
+  "mode": "restore",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "public_fixture_pairing_credentials": true,
+  "same_private_journal": true,
+  "original_transaction_id": "f4184a9a-d58f-4628-b7f0-4fb68d3044e1",
+  "schema_version_before": 2,
+  "original_unknown_row": {
+    "transaction_id": "f4184a9a-d58f-4628-b7f0-4fb68d3044e1",
+    "preview_id": "3285c52f-66a4-4744-8d27-b44d0d2892b3",
+    "project": "RobloxAI_Disposable",
+    "target": "[\"ServerStorage\",\"RobloxAI_Scoped_Test_B\"]",
+    "expected_sha256": "a2c9d8ff4dec991907b0a1247653b4ab4cd3c66114edd1050b1fc9ac54462960",
+    "proposed_sha256": "bd55514b43b0d19a00c90afef05ad20dfeb4a4fd9aa53f92905f0db6b97bd6e6",
+    "backup_id": "c8018a3a-b871-4eda-8b59-8fe16ca7fe67",
+    "plan_fingerprint": "daafb70b68dff5d56fe7d30fc41ca9d08539f4e664d73053ead422b54971ea74",
+    "action_fingerprint": "fa6689f6d5f97ed9d15096761104ded502b342d222519e5b26f429078527acca",
+    "policy_fingerprint": "6a51a09796aa871d34f2dfd8edb52f4f1c10441cdba17200aa28875d4ef0c389",
+    "context_sha256": "abc0840e7b0813368f2f6e9815bb0e2c8501f84f27427da57b6e837503c1bef8",
+    "state": "unknown",
+    "code": "unverified_outcome",
+    "created_at": "2026-11-19T09:45:30.417Z",
+    "updated_at": "2026-11-19T09:45:30.639Z"
+  },
+  "events": [
+    {
+      "command": "status",
+      "at": "2026-11-19T10:11:26.856937+00:00",
+      "paired": true,
+      "delivery_enabled": true,
+      "unresolved": 0,
+      "resolutions": 1
+    },
+    {
+      "command": "restore",
+      "at": "2026-11-19T10:11:38.761543+00:00",
+      "result": {
+        "transaction_id": "43158de8-415e-4d12-a329-2a8e953484ab",
+        "preview_id": "e11dabe8-873c-4159-bc4e-2714ebab5859",
+        "backup_id": "c59eb23d-1016-4e20-bb0a-a7a480e2fc6f",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "a2c9d8ff4dec991907b0a1247653b4ab4cd3c66114edd1050b1fc9ac54462960",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "new_transaction": true,
+      "original_unknown_unchanged": true,
+      "resolutions": 1,
+      "unresolved": 0
+    },
+    {
+      "command": "status",
+      "at": "2026-11-19T10:12:11.145268+00:00",
+      "paired": true,
+      "delivery_enabled": true,
+      "unresolved": 0,
+      "resolutions": 1
+    }
+  ],
+  "listener_closed": true,
+  "all_prior_edit_rows_preserved": true,
+  "schema_version_after": 2,
+  "final_edit_states": [
+    "conflict",
+    "verified",
+    "verified",
+    "verified",
+    "conflict",
+    "verified",
+    "verified",
+    "unknown",
+    "verified"
+  ],
+  "final_unresolved": 0,
+  "reconciliation_records": [
+    {
+      "transaction_id": "f4184a9a-d58f-4628-b7f0-4fb68d3044e1",
+      "intent_sha256": "58962d937f73e7eea65483f8ede3948006b26ecfdc64c71d846319fd1961b3c0",
+      "prior_state": "unknown",
+      "observed_sha256": "bd55514b43b0d19a00c90afef05ad20dfeb4a4fd9aa53f92905f0db6b97bd6e6",
+      "classification": "proposal_observed",
+      "context_sha256": "9d9b7e29a4b0b2248e4d2bb3542bd649159ebfd37c7ce69a9ea4ecd3e8b238ef",
+      "instance_nonce": "ecb5595b-6f26-4f02-9ecc-2fba6be0d27e",
+      "read_request_id": "823cff3c-0626-49db-974e-b1d292d6efac",
+      "receipt_observed_at": "2026-11-19T10:10:30.086794+00:00",
+      "policy_fingerprint": "340c33629fdb4b02ef5800f6b6d9cea96bd64adaef85fbcfa749904a863a5b89",
+      "operator_reviewed_at": "2026-11-19T10:10:30.086982+00:00",
+      "confirmation_sha256": "6731ac86ea4c7182643f6aa9ab2b17296c3c3bf7dd8c76fe4043c179c0403d9d"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "robloxai-native-disabled-script-class-acceptance-v1",
+  "public_fixture_pairing_credentials": true,
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "events": [
+    {
+      "command": "apply Script",
+      "at": "2026-11-19T10:15:56.098901+00:00",
+      "result": {
+        "transaction_id": "3c5db0ea-4ee2-4ab0-b480-cc8d9732abe8",
+        "preview_id": "82dfb434-5653-48f0-833f-6e562e0fffe7",
+        "backup_id": "97a1b459-6765-474a-b1fa-d75677467c7d",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "9e76b92391d12c7ffad2792375790dbd13c9b3e380e9c159a03c16df8b1ee66a",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "script_class": "Script",
+      "backup_matches_baseline": true
+    },
+    {
+      "command": "restore Script",
+      "at": "2026-11-19T10:16:04.963293+00:00",
+      "result": {
+        "transaction_id": "0b0c3a1f-05d5-4b2d-89dc-e0305ec18edb",
+        "preview_id": "513f24ab-b1f0-424e-a821-1aa6523c813a",
+        "backup_id": "4307c0cd-95d0-49b4-8812-62d5686936a5",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "d68455a8e2d961b3eb37b6c969fdf5c66d6c048b6c8d321f4876addfb265a33a",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "script_class": "Script",
+      "backup_matches_baseline": true
+    },
+    {
+      "command": "apply LocalScript",
+      "at": "2026-11-19T10:16:30.509989+00:00",
+      "result": {
+        "transaction_id": "92021068-b0ff-484e-a7c5-1b2924ebb74a",
+        "preview_id": "4bb783e6-af8d-4bac-8989-4d3f203db486",
+        "backup_id": "1318b995-9c27-468c-8bc6-6b90bc74d981",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "c759b041a43a7eef25dcdc17101f04590d2e4ec0d519af054ac0569ff229befd",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "script_class": "LocalScript",
+      "backup_matches_baseline": true
+    },
+    {
+      "command": "restore LocalScript",
+      "at": "2026-11-19T10:16:41.963585+00:00",
+      "result": {
+        "transaction_id": "55fd76ca-8f38-4cb5-aae1-c2e6adbf17ac",
+        "preview_id": "85ae6e83-a5ae-41ca-a715-bdd78e5aeb4f",
+        "backup_id": "abe96b78-89d0-4229-a71a-71e4e45e1c30",
+        "outcome": "verified",
+        "code": "verified_readback",
+        "observed_sha256": "7308813687f7b6ddb9649b93cb7427935e9dfa4f55896d17b117762f082d0825",
+        "provenance": "trusted_local_plugin_readback",
+        "independently_attested": false
+      },
+      "script_class": "LocalScript",
+      "backup_matches_baseline": true
+    }
+  ],
+  "listener_closed": true,
+  "journal_rows": 13,
+  "unresolved": 0,
+  "resolution_count": 1
+}

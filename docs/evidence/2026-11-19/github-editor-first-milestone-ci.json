@@ -1,0 +1,41 @@
+{
+  "schema": "robloxai-github-ci-evidence-v1",
+  "run_id": 44500098938,
+  "head_sha": "e1b4ef2c0d8d2c7392a61e3f37430536da73e75a",
+  "url": "https://github.com/HabibX34/RobloxAI/actions/runs/44500098938",
+  "jobs": [
+    {
+      "id": 135477294675,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "summaries": [
+        "2026-11-19T09:57:19.0985889Z 4776 passed, 214 subtests passed in 353.17s (0:05:53)"
+      ]
+    },
+    {
+      "id": 135477295317,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "summaries": [
+        "2026-11-19T09:53:08.5679922Z 4774 passed, 2 skipped, 214 subtests passed in 143.31s (0:02:23)"
+      ]
+    },
+    {
+      "id": 135477295398,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "summaries": [
+        "2026-11-19T09:53:08.4411359Z 4774 passed, 2 skipped, 214 subtests passed in 144.71s (0:02:24)"
+      ]
+    },
+    {
+      "id": 135477295412,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "summaries": [
+        "2026-11-19T09:57:16.4832570Z 4776 passed, 214 subtests passed in 373.72s (0:06:13)"
+      ]
+    }
+  ],
+  "scope": "Initial editor commit; does not cover subsequent reconciliation development"
+}

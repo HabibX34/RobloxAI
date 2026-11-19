@@ -1,0 +1,64 @@
+{
+  "schema": "robloxai-native-editor-separate-read-witnesses-v1",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "trust_model": "A",
+  "independently_attested": false,
+  "observations": [
+    {
+      "case": "approval_true_apply",
+      "A_matches_proposal": true,
+      "B_matches_baseline": true,
+      "place_id": 0,
+      "universe_id": 0,
+      "name": "Place1",
+      "edit_mode": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_true_restore",
+      "A_matches_baseline": true,
+      "B_matches_baseline": true,
+      "edit_mode": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_true_source_changed_after_preview",
+      "A_preserved_external_fixture_edit": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_true_conflict_reset",
+      "A_matches_baseline": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_false_apply",
+      "A_matches_proposal": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_false_restore",
+      "A_matches_baseline": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "approval_false_replaced_instance",
+      "replacement_has_identical_baseline": true,
+      "A_matches_baseline": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "lost_result_after_real_editor_mutation",
+      "A_matches_baseline": true,
+      "B_matches_proposal": true,
+      "backend_outcome": "unknown",
+      "separate_mcp_read": true,
+      "studio_version": "0.748.0.7481526"
+    }
+  ]
+}

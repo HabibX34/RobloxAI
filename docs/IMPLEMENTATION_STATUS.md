@@ -1,11 +1,47 @@
 # Current implementation status
 
+## Choice A development — 19 November 2026
+
+The user explicitly selected **trusted local Studio (A)**. The release choice
+is resolved; see the [accepted decision](STEP18/RELEASE_TRUST_DECISION.md).
+On branch `codex/trusted-local-editor`, a separate opt-in editor candidate
+now binds registered previews/policy/reviews to one live read session and
+selected Instance nonces. Private backups and durable one-shot intent precede
+delivery; a peer claim requires fresh source readback, and uncertainty blocks
+restart. The plugin defaults to disconnected/disarmed and rechecks its pinned
+Instance, exact baseline, scope, lease and retry cap on every callback.
+
+Full Windows regression passed **4,756 tests and 214 subtests**, with 20 skips
+in 236.49s; focused warning-strict acceptance passed **56 Python tests**.
+The candidate compiled in Studio, and its extracted callback core passed
+**21 Luau cases with simulated editor dependencies**. Separately, the installed
+plugin performed real apply/conditional-restore tests in disposable Place1
+under both approval settings. Native default denial, stale source, replaced
+Instance, deliberate pending/rejected review and lost-result quarantine were
+observed. The same journal refused restart before listeners, unchanged.
+[Dated evidence](evidence/2026-11-19/README.md).
+
+The follow-up adds reviewed read-only reconciliation: two fresh reads,
+exact current acknowledgement, append-only provenance and no edit delivery.
+Native same-journal migration/reconciliation/new conditional restore passed;
+the original unknown row and backups remain intact. All three supported source
+classes passed native apply/restore (Script/LocalScript stayed disabled).
+Combined warning-strict acceptance: **91 passed / 28 subtests**. Corrected full
+Windows regression: **4,778 passed / 20 skipped / 214 subtests in 246.22s**.
+The failed old rehearsal-fixture run is retained; its strict test assertions
+were preserved in the complete-frame correction. [Current guide](STEP18/TRUSTED_LOCAL_EDITOR.md).
+
+All four hosted jobs passed the first editor commit `e1b4ef2`; the subsequent
+reconciliation/fixture source needs its own CI pass and merge before Step 18
+closure. General runner/test/recovery integration and the other open stages
+remain. [PR #32](https://github.com/HabibX34/RobloxAI/pull/32).
+
 **20 of 28 numbered steps are closed.** Steps 21–23 were integrated by
 [PR #30](https://github.com/HabibX34/RobloxAI/pull/30) at merge commit
 `8eff3ca3fb026535e9f25cca4a697c8ab9a0673d` on 18 November 2026.
 The [live GitHub step snapshot](evidence/2026-11-18/integration-checkpoint.json)
-confirms that Steps 18–20 and 24–28 remain open. The next editing milestone
-needs the [release trust choice](STEP18/RELEASE_TRUST_DECISION.md).
+confirms that Steps 18–20 and 24–28 remain open. The release trust choice is
+now A; those stages still need their implementation and native acceptance.
 
 ## Final fixture validation — 18 November 2026
 

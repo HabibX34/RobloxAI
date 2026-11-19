@@ -1,0 +1,173 @@
+"""Supervised native acceptance harness, not a product entrypoint.
+
+Uses public disposable source/token fixtures; actual host/services/plugin.
+Only explicitly entered commands can dispatch an edit to the two targets.
+No arbitrary code/target/publish input and no automatic uncertain replay.
+"""
+from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'server'))
+from app.services.autonomy_policy import DEFAULT_ENABLED_OPERATIONS, TrustedWorkScope
+from app.services.local_editor_session import LocalEditorSession
+from app.services.local_editor_workspace import LocalEditorWorkspace
+from app.services.trusted_write_dispatcher import WriteGateError
+from app.services.change_preview_service import PreviewError
+from app.tools.local_editor_contract import EditorScope, EditorError
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--approval', choices=['true', 'false'], default='true')
+parser.add_argument('--private-root', type=Path)
+parser.add_argument('--case', choices=['fault'])
+args = parser.parse_args()
+ROOT = args.private_root or Path(tempfile.mkdtemp(prefix='RobloxAI_TrustedEditor_20261119_'))
+(Path(__file__).parent / 'private-root.txt').write_text(str(ROOT), encoding='utf-8')
+TARGET_A = ('ServerStorage', 'RobloxAI_Scoped_Test_A')
+TARGET_B = ('ServerStorage', 'RobloxAI_Scoped_Test_B')
+OLD_A = '-- RobloxAI disposable fixture A\nreturn {value = 1}\n'
+NEW_A = '-- RobloxAI disposable fixture A\nreturn {value = 2}\n'
+OLD_B = '-- RobloxAI disposable fixture B\nreturn {value = 1}\n'
+NEW_B = '-- RobloxAI disposable fixture B\nreturn {value = 2}\n'
+scope = EditorScope('RobloxAI_Disposable', ((TARGET_A, 'ModuleScript'), (TARGET_B, 'ModuleScript')), 0, 0, 'Place1', True)
+work_scopes = tuple(TrustedWorkScope('native-reviewed-' + path[-1], scope.project_name,
+    'studio.replace_script_source', path, datetime.now(timezone.utc)+timedelta(minutes=30))
+    for path, _ in scope.targets)
+scope_ids = {s.target_prefix: s.scope_id for s in work_scopes}
+config = {'assistant': {'require_approval': args.approval == 'true', 'autonomy': {
+    'enabled_operations': sorted(DEFAULT_ENABLED_OPERATIONS | {'studio.replace_script_source'}),
+    'writable_projects': [scope.project_name], 'max_actions_per_run': 40, 'max_run_seconds': 3600}}}
+report_path = REPO / 'docs/evidence/2026-11-19' / ('native-editor-' + (args.case or 'approval-' + args.approval) + '.json')
+report = {'schema': 'robloxai-native-trusted-editor-acceptance-v1', 'approval_required': args.approval=='true',
+    'public_fixture_pairing_credentials': True, 'independently_attested': False,
+    'trust_model': 'A_trusted_local_pc_operator_plugin',
+    'studio_id': 'bc934eae-ba3f-4d3c-b5a9-671a96988a2c', 'place_claims': scope.place_claims,
+    'plugin_source_sha256': sha256((REPO/'studio_plugin/RobloxAI_Trusted_Local_Editor.lua').read_bytes()).hexdigest(),
+    'events': [], 'listener_closed': False}
+
+def save():
+    report_path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+
+def record(command, **facts):
+    event = {'command': command, 'at': datetime.now(timezone.utc).isoformat(), **facts}
+    report['events'].append(event)
+    save()
+    print(json.dumps(event), flush=True)
+
+backup_a = None
+conflict_preview = None
+session = None
+try:
+    session = LocalEditorSession(scope, ROOT, enabled=True, read_port=8765, editor_port=8767,
+        read_token='R'*48, editor_token='E'*48)
+    workspace = LocalEditorWorkspace(session, config, trusted_scopes=work_scopes)
+    save()
+    print('NATIVE_EDITOR_LISTENING_8765_8767_PUBLIC_FIXTURE_CODE_R48_PIPE_E48', flush=True)
+    for line in sys.stdin:
+        command = line.strip()
+        try:
+            if command == 'stop':
+                break
+            if command == 'status':
+                # Observe setup only. binding() is an authority check which
+                # deliberately revokes an unavailable/mismatched session.
+                paired = bool(session.channel._context and session.channel._instances
+                    and not session.channel._closed and session.bridge.connected)
+                record(command, paired=paired, read_connected=session.bridge.connected,
+                    rows=len(session.journal.rows()), unresolved=len(session.journal.unresolved()))
+                continue
+            if command == 'unreviewed':
+                preview = workspace.propose(TARGET_A, NEW_A)
+                before = len(session.journal.rows())
+                preflight = workspace.gate.preflight(preview.preview_id)
+                try:
+                    workspace.editor.prepare(preview.preview_id)
+                except EditorError as exc:
+                    record(command, refused=True, code=str(exc), preflight=preflight.outcome,
+                        no_intent=len(session.journal.rows())==before)
+                else:
+                    raise AssertionError('Unreviewed operation unexpectedly prepared')
+                continue
+            if command in {'scope-denied', 'pending-review', 'denied-review', 'read-replaced-b'}:
+                before = len(session.journal.rows())
+                if command == 'scope-denied':
+                    try:
+                        workspace.propose(('ServerScriptService', 'UnselectedFixture'), NEW_A)
+                    except EditorError as exc:
+                        record(command, refused=True, code=str(exc), no_intent=len(session.journal.rows())==before)
+                    else:
+                        raise AssertionError('Unselected target unexpectedly proposed')
+                elif command == 'read-replaced-b':
+                    try:
+                        workspace.propose(TARGET_B, NEW_B)
+                    except Exception as exc:
+                        record(command, refused=True, exception_type=type(exc).__name__, no_intent=len(session.journal.rows())==before)
+                    else:
+                        raise AssertionError('Replacement instance inherited the prior selection')
+                else:
+                    preview = workspace.propose(TARGET_A, NEW_A)
+                    request = workspace.orchestrator.request_review(preview.proposal_id, step_id=preview.step_id)
+                    shown = workspace.orchestrator.preview_review(preview.proposal_id, request.request_id)
+                    if command == 'denied-review':
+                        # Negative fixture decision, not a simulated human approval.
+                        workspace.approvals.reject(request.request_id, confirmation=shown.reject_phrase)
+                    try:
+                        workspace.editor.prepare(preview.preview_id, scope_id=scope_ids[TARGET_A])
+                    except (EditorError, WriteGateError, PreviewError) as exc:
+                        record(command, refused=True, exception_type=type(exc).__name__, no_intent=len(session.journal.rows())==before,
+                            review_status=workspace.approvals.get_status(request.request_id))
+                    else:
+                        raise AssertionError('Deliberate review state unexpectedly bypassed')
+                continue
+            if command == 'preview-conflict':
+                conflict_preview = workspace.propose(TARGET_A, NEW_A)
+                record(command, registered=True, expected_sha256=conflict_preview.expected_sha256)
+                continue
+            if command == 'apply-conflict':
+                before = len(session.journal.rows())
+                try:
+                    workspace.editor.prepare(conflict_preview.preview_id, scope_id=scope_ids[TARGET_A])
+                except Exception as exc:
+                    record(command, refused=True, exception_type=type(exc).__name__,
+                        no_intent=len(session.journal.rows())==before)
+                else:
+                    raise AssertionError('Changed baseline unexpectedly prepared')
+                continue
+            if command in {'unarmed', 'apply-a', 'reset-a', 'restore-a', 'lost-result-b'}:
+                if command == 'restore-a':
+                    preview = workspace.propose_restore(backup_a)
+                else:
+                    target = TARGET_B if command == 'lost-result-b' else TARGET_A
+                    source = NEW_B if target == TARGET_B else OLD_A if command == 'reset-a' else NEW_A
+                    preview = workspace.propose(target, source)
+                if command == 'lost-result-b':
+                    def drop_report(*_):
+                        session.channel.close()
+                        raise EditorError('injected_result_loss')
+                    session.channel.report = drop_report
+                pending = workspace.editor.prepare(preview.preview_id, scope_id=scope_ids[preview.target])
+                result = workspace.editor.finish(pending)
+                if command == 'apply-a' and result.outcome == 'verified':
+                    backup_a = result.backup_id
+                backup = session.vault.load(result.backup_id)
+                record(command, result=asdict(result), backup_matches_baseline=backup.original_source==preview.original_source,
+                    journal_states=[r['state'] for r in session.journal.rows()],
+                    fault_injected=command=='lost-result-b')
+                continue
+            record(command, refused=True, code='unsupported_harness_command')
+        except Exception as exc:
+            record(command, error_type=type(exc).__name__)
+finally:
+    if session is not None:
+        session.close()
+        report['listener_closed'] = True
+        report['final_journal_states'] = [r['state'] for r in session.journal.rows()]
+    save()
+    print('NATIVE_EDITOR_HOST_CLOSED', flush=True)

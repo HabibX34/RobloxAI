@@ -1,0 +1,23 @@
+{
+  "schema": "robloxai-native-editor-restart-quarantine-v1",
+  "refused": true,
+  "code": "unresolved_editor_intent_blocks_restart_before_listeners",
+  "listener_constructor_calls": 0,
+  "journal_sha256_before": "d3422514cdd41d32c615d2f6d21c30e1b433742b5d3d7461d9ee4faab5315974",
+  "journal_sha256_after": "d3422514cdd41d32c615d2f6d21c30e1b433742b5d3d7461d9ee4faab5315974",
+  "row_count": 8,
+  "unresolved_count": 1,
+  "states": [
+    "conflict",
+    "verified",
+    "verified",
+    "verified",
+    "conflict",
+    "verified",
+    "verified",
+    "unknown"
+  ],
+  "all_backups_hash_verified": true,
+  "both_ports_closed": true,
+  "journal_unchanged": true
+}

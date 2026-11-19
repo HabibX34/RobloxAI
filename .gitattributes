@@ -4,6 +4,9 @@
 # Generated/reviewed plugin candidates are byte-compared with LF output.
 # Keep their checkout bytes consistent on Windows as well as Linux.
 *.lua text eol=lf
+*.luau text eol=lf
+studio_plugin/RobloxAI_Trusted_Local_Editor.rbxmx -text
+docs/evidence/2026-11-19/*.json -text -whitespace
 
 # Preserve supplied historical reports and raw console evidence exactly.
 docs/reference_reports/ARCHITECTURE_AUDIT_2026-10-21.md -text -whitespace

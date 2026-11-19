@@ -38,12 +38,29 @@ class RehearsalHttpTests(unittest.TestCase):
         self.token, self.challenge = self.exchange.local_pairing_material()
 
     def request(self, route, data, secret, *, pairing=False):
-        with closing(http.client.HTTPConnection('127.0.0.1', self.server.port, timeout=3)) as connection:
-            header = 'X-RobloxAI-Token' if pairing else 'X-RobloxAI-Session'
-            connection.request('POST', route, design.canonical(data),
-                               {'Content-Type': 'application/json', header: secret})
-            response = connection.getresponse()
+        raw = design.canonical(data).encode('utf-8')
+        header = 'X-RobloxAI-Token' if pairing else 'X-RobloxAI-Session'
+        headers = [('Host', f'127.0.0.1:{self.server.port}'), ('Content-Type', 'application/json'),
+                   ('Content-Length', str(len(raw))), (header, secret)]
+        with self.complete_frame(route, headers, raw) as response:
             return response.status, json.loads(response.read()), response.getheader('X-RobloxAI-Session')
+
+    def complete_frame(self, route, headers, raw, *, method='POST'):
+        from contextlib import contextmanager
+
+        @contextmanager
+        def response_to_frame():
+            # A strict server may reject a route/header before reading the
+            # body. Send both together so Windows cannot reset a later body
+            # write instead of returning the response being asserted.
+            head = (f'{method} {route} HTTP/1.1\r\n' + ''.join(f'{k}: {v}\r\n' for k,v in headers)
+                    + 'Connection: close\r\n\r\n').encode('ascii')
+            with closing(socket.create_connection(('127.0.0.1', self.server.port), timeout=3)) as connection:
+                connection.sendall(head + raw)
+                with http.client.HTTPResponse(connection) as response:
+                    response.begin()
+                    yield response
+        return response_to_frame()
 
     def pair(self):
         status, response, session = self.request('/rehearsal/pair', {
@@ -160,12 +177,7 @@ class RehearsalHttpTests(unittest.TestCase):
                 self.assertEqual(body, {'error': 'rehearsal_request_refused'})
 
     def raw_request(self, headers, raw=b'{}', *, method='POST'):
-        with closing(http.client.HTTPConnection('127.0.0.1', self.server.port, timeout=3)) as connection:
-            connection.putrequest(method, '/rehearsal/pair', skip_host=True, skip_accept_encoding=True)
-            for name, value in headers:
-                connection.putheader(name, value)
-            connection.endheaders(raw)
-            response = connection.getresponse()
+        with self.complete_frame('/rehearsal/pair', headers, raw, method=method) as response:
             response.read()
             return response.status
 
