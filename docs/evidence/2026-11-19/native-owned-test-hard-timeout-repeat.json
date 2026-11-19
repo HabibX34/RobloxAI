@@ -1,0 +1,23 @@
+{
+  "schema": "robloxai-native-worker-fault-acceptance-v1",
+  "public_fixture_setup": true,
+  "existing_studio_selected": false,
+  "results": [
+    {
+      "experiment": "non_yielding_timeout",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "a257cc16-1606-4899-91c1-2b33cbb65713",
+        "module_sha256": "1a658f3cacf084d85c393cb69a8ca0ee51fa38c8bfbc3be58845f800daaca611",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "timeout",
+        "cases": [],
+        "reason": "native_test_deadline",
+        "cleanup_confirmed": true,
+        "created_pid": 40868,
+        "seconds": 25.246
+      },
+      "actual_server_busy_marker_observed": true
+    }
+  ]
+}

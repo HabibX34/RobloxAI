@@ -14,6 +14,7 @@ from app.services.approval_service import ApprovalService
 from app.services.autonomy_policy import AutonomyPolicy, policy_from_config
 from app.services.change_preview_service import ChangePreviewService
 from app.services.local_editor_session import LocalEditorSession
+from app.services.read_only_executor import TrustedReadOnlyExecutor
 from app.services.trusted_write_dispatcher import TrustedWriteDispatcher
 from app.tools.local_editor_contract import EditorError, source_digest
 from app.tools.studio_inspection import StudioInspector
@@ -28,7 +29,7 @@ class _OperatorPlan:
 
 
 class LocalEditorWorkspace:
-    def __init__(self, session, policy_config, *, trusted_scopes=()):
+    def __init__(self, session, policy_config, *, trusted_scopes=(), budget=None):
         if type(session) is not LocalEditorSession:
             raise TypeError("owned_editor_session_required")
         self.session = session
@@ -39,10 +40,15 @@ class LocalEditorWorkspace:
         self.authorizations = ActionAuthorizationService(self.actions, self.orchestrator)
         self.previews = ChangePreviewService(self.actions, self.orchestrator)
         self.policy = AutonomyPolicy(policy_from_config(policy_config), trusted_scopes=trusted_scopes)
-        self.gate = TrustedWriteDispatcher(self.previews, self.actions, self.orchestrator,
-            self.policy, self.authorizations, session.vault)
-        self.editor = session.dispatcher(self.gate)
         self.inspector = StudioInspector(session.bridge)
+        # The general workflow uses the existing genuine read executor to
+        # satisfy write prerequisites. Its shared budget is injected only by
+        # the trusted controller; old operator-only callers keep their defaults.
+        self.read_executor = TrustedReadOnlyExecutor(self.actions, self.orchestrator, self.policy,
+            self.inspector, budget=budget, interruptible_reads=True)
+        self.gate = TrustedWriteDispatcher(self.previews, self.actions, self.orchestrator,
+            self.policy, self.authorizations, session.vault, read_executor=self.read_executor, budget=budget)
+        self.editor = session.dispatcher(self.gate)
 
     def propose(self, target, proposed_source, *, goal="Review selected source replacement"):
         source_digest(proposed_source)

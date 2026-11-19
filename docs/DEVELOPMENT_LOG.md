@@ -1,5 +1,25 @@
 # Development log
 
+## 19 November 2026 — Step 18 merged and closed
+
+The final editor/reconciliation head `cf9d1070df68931ba94aeb3f8539cbd83965f028`
+passed all four hosted jobs in run 44504587656. Windows 3.14: 4,798 passes /
+214 subtests (292.59s); Windows 3.11: 4,798 / 214 (487.04s); Ubuntu 3.14:
+4,796 / 2 skips / 214 (168.24s); Ubuntu 3.11: 4,796 / 2 skips / 214
+(131.88s). PR #32 merged at `efd57c3685a45ce998691a1e686769b8b9b46fa9`.
+Issue #21 closed as completed; the live all-28 snapshot confirms **21 closed**
+and seven open. Updated the master roadmap and current issue bodies.
+
+Continued on `codex/autonomous-workflow`. Native test runtime research used
+a separate empty unsaved Place1, not the accepted source-edit fixtures or the
+cloud game. Three-second finite probes found that an MCP tool thread returned
+normally despite a one-second ScriptContext timeout; a real server Script
+configured in its Server DataModel timed out; an Edit timeout did not carry
+into a new Play server in this experiment. The test Script is disabled and
+the place is back in Edit. These findings do not accept a generic hard stop.
+The next test worker must use owned disposable execution with enforceable
+process limits, rather than infer a guarantee from a method's presence.
+
 ## 19 November 2026 — Trusted local Studio choice A accepted
 
 The user explicitly selected “A — Trust local Studio (recommended)”.
@@ -563,3 +583,33 @@ the verified source and full job results traceable without rewriting
 historical CI records. Four passing full-suite OS/Python jobs are required
 before that PR is merged. The fixture code is pushed only after this full
 local pass; the production trust decision remains pending.
+
+## 19 November 2026 — bounded native module workflow candidate
+
+The local candidate now runs inspect -> proposed source -> authorized conditional
+edit -> owned native tests -> bounded diagnosis/repair -> final verification.
+The real ministral-3:14b/native-plugin loop passed with approvals enabled and
+reviewed exact scopes: 2 model calls, 4,096 reserved output tokens, 13 actions,
+one repair and three passing cases. Independent MCP source readback matched.
+An actual os._exit(77) after a verified edit then passed same-job, same-journal
+fresh-session recovery without replay: original rows/deadline retained, charges
+1 -> 2 model calls and 5 -> 16 actions, one new repair and three passing cases.
+
+Owned Windows job tests and repeated native non-yielding timeout/cancellation
+passed. CLI suffix/echo parsing, nil test arguments, an unchanged-source proposal
+and early Studio launch failures are retained with their corrections. Missing
+native evidence never passed; one earlier job reached its retry limit. Default
+module console is disabled. Focused warning-strict batch: 77 passed / 1 skipped
+(12.98s). Full local regression and hosted CI remain pending; no stage closes
+from this checkpoint. See STEP19/MODULE_WORKFLOW.md, STEP20/WORKFLOW_RECOVERY.md
+and STEP24/OWNED_NATIVE_TESTS.md.
+
+Automatic approval review rejected the additional real full workflow test with
+discretionary approval disabled. It was not executed; an explicit user question
+is pending. Development continues on the approvals-enabled path. The earlier
+dated editor mode-false evidence and simulated regression keep their own scope.
+
+Full owned-workflow Windows regression passed: **4,855 passed / 21 skipped /
+214 subtests in 258.08s**. All 16 candidate source files and ten historical
+connection pins matched the recorded freeze after the suite. Hosted CI and
+integration remain pending; no new numbered stage is closed at this checkpoint.

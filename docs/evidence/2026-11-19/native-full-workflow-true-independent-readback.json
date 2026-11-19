@@ -1,0 +1,14 @@
+{
+  "schema": "robloxai-independent-native-source-witness-v1",
+  "studio_id": "b44656a7-775c-45a6-b8bf-2d845e35f942",
+  "place_name": "RobloxAI_WorkflowAcceptance.rbxlx",
+  "place_id": 0,
+  "universe_id": 0,
+  "target": ["ServerStorage", "RobloxAI_Workflow_Fixture"],
+  "class": "ModuleScript",
+  "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+  "matches_completed_native_test": true,
+  "method": "Separate read-only Studio MCP request, UTF-8 source hashed in the Node crypto runtime; raw source not copied to this record.",
+  "plugin_status": "applied: source_updated (host readback still required)",
+  "independent_platform_identity_attestation": false
+}

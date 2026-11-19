@@ -57,6 +57,11 @@ ROUTINE_OPERATIONS = frozenset({
 # could be a small, routine task within an already reviewed work scope.
 BOUNDED_WRITE_OPERATIONS = frozenset({"studio.replace_script_source"})
 
+# Ordinary game code in a fixed owned disposable worker is consequential
+# execution, not a static check. It requires its own explicit opt-in and the
+# same current project/target/scope review rules as bounded source work.
+BOUNDED_TEST_OPERATIONS = frozenset({"workflow.run_native_module_tests"})
+
 # Significant choices may be made autonomously only when approval is
 # disabled and a trusted configuration has enabled that decision type.
 MAJOR_DECISION_OPERATIONS = frozenset({
@@ -75,7 +80,7 @@ HARD_BLOCKED_OPERATIONS = frozenset({
 })
 
 SUPPORTED_OPERATIONS = (
-    ROUTINE_OPERATIONS | BOUNDED_WRITE_OPERATIONS
+    ROUTINE_OPERATIONS | BOUNDED_WRITE_OPERATIONS | BOUNDED_TEST_OPERATIONS
     | MAJOR_DECISION_OPERATIONS | HARD_BLOCKED_OPERATIONS
 )
 
@@ -324,7 +329,7 @@ def _validate_scope(scope: TrustedWorkScope) -> None:
         raise AutonomyPolicyError("Invalid work-scope identifier")
     if type(scope.project_name) is not str or not 1 <= len(scope.project_name) <= 120:
         raise AutonomyPolicyError("Invalid work-scope project")
-    if type(scope.operation) is not str or scope.operation not in BOUNDED_WRITE_OPERATIONS:
+    if type(scope.operation) is not str or scope.operation not in BOUNDED_WRITE_OPERATIONS | BOUNDED_TEST_OPERATIONS:
         raise AutonomyPolicyError("A work scope may only cover a supported bounded write")
     if not _target_path(scope.target_prefix) or len(scope.target_prefix) < 2:
         raise AutonomyPolicyError("A work scope requires a specific Studio target prefix")
@@ -420,6 +425,7 @@ class AutonomyPolicy:
         risk = (
             "routine" if request.operation in ROUTINE_OPERATIONS
             else "bounded_write" if request.operation in BOUNDED_WRITE_OPERATIONS
+            else "bounded_test" if request.operation in BOUNDED_TEST_OPERATIONS
             else "major_decision" if request.operation in MAJOR_DECISION_OPERATIONS
             else "prohibited" if request.operation in HARD_BLOCKED_OPERATIONS
             else "unknown"
@@ -448,7 +454,7 @@ class AutonomyPolicy:
         if request.scope_id is not None and (type(request.scope_id) is not str or not 1 <= len(request.scope_id) <= 128):
             return result("blocked", "Invalid scope identifier")
 
-        studio_action = request.operation.startswith("studio.")
+        studio_action = request.operation.startswith("studio.") or request.operation in BOUNDED_TEST_OPERATIONS
         if studio_action:
             if not request.project_name:
                 return result("blocked", "Studio actions require a selected project")
@@ -468,7 +474,7 @@ class AutonomyPolicy:
             # arbitrary shell tests or untrusted Studio plugin requests.
             return result("unattended", "Routine allowlisted operation needs no human prompt")
 
-        if risk == "bounded_write":
+        if risk in {"bounded_write", "bounded_test"}:
             if request.project_name not in self.settings.writable_projects:
                 return result("blocked", "Project is not enabled for proposed Studio writes")
             if self.settings.require_approval:

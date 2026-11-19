@@ -1,0 +1,12 @@
+-- RobloxAI public, finite watchdog probe; disabled in Edit.
+local result = game:GetService('TestService')
+result:SetAttribute('RobloxAI_WatchdogStarted', true)
+local began = os.clock()
+local ok, message = pcall(function()
+    -- Finite fallback even if the watchdog does not interrupt this VM.
+    while os.clock() - began < 3 do end
+end)
+result:SetAttribute('RobloxAI_WatchdogNormalReturn', ok)
+result:SetAttribute('RobloxAI_WatchdogElapsed', os.clock() - began)
+result:SetAttribute('RobloxAI_WatchdogInterrupted', not ok and tostring(message):find('exhausted allowed execution time', 1, true) ~= nil)
+result:SetAttribute('RobloxAI_WatchdogDone', true)

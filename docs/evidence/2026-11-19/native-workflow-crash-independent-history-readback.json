@@ -1,0 +1,34 @@
+{
+  "schema": "robloxai-native-crash-recovery-readback-v1",
+  "same_job": true,
+  "job_id": "15ccae97-d569-45ba-b315-fb13f9d2c129",
+  "deadline_preserved": true,
+  "created_at_preserved": true,
+  "original_rows_unchanged": true,
+  "old_model_calls": 1,
+  "new_cumulative_model_calls": 2,
+  "old_actions_reserved": 5,
+  "new_cumulative_actions_reserved": 16,
+  "attempt_statuses": [
+    "interrupted",
+    "completed"
+  ],
+  "recovery_receipts": [
+    {
+      "current_source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "verified_edit_previews": [
+        "3f7b305a-9564-4b55-b11d-53f24389a822"
+      ],
+      "write_replayed": false
+    }
+  ],
+  "test_outcomes": [
+    "failed",
+    "passed"
+  ],
+  "original_write_transaction": "8b6eaded-d967-44b5-8aee-fa6204d990f5",
+  "original_write_occurrences": 1,
+  "new_edit_rows": 1,
+  "all_backups_verified": true,
+  "final_outcome": "completed"
+}

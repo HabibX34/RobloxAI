@@ -9,9 +9,9 @@ connection pins and their reports remain unchanged. A separately versioned
 [trusted local editor](STEP18/TRUSTED_LOCAL_EDITOR.md) now has real native
 apply/restore, policy/scope/Instance/source refusal and lost-result quarantine
 evidence. [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) carries the
-first milestone; its four hosted jobs passed. Reviewed same-journal
-reconciliation and conditional restore now passed full local/native acceptance;
-their source is awaiting a separate hosted CI pass before Step 18 closure.
+first milestone. Its final reconciliation head passed all four hosted jobs,
+merged, and Step 18 closed. Reviewed same-journal reconciliation and conditional
+restore passed full local/native acceptance.
 
 Next, integrate the existing cumulative job runtime with actual edit/verify and
 bounded tests/diagnosis/repair. General persistence, decision review, plugin

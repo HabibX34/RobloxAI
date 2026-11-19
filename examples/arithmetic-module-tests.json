@@ -1,0 +1,13 @@
+{
+  "schema": "robloxai-operator-module-tests-v1",
+  "suites": [
+    {
+      "id": "Arithmetic",
+      "cases": [
+        {"id": "Positive", "body": "check(module.add(2, 3) == 5)"},
+        {"id": "Negative", "body": "check(module.add(-2, -3) == -5)"},
+        {"id": "Zero", "body": "check(module.add(0, 0) == 0)"}
+      ]
+    }
+  ]
+}

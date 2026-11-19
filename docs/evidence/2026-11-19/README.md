@@ -1,5 +1,11 @@
 # Trusted local editor development evidence — 19 November 2026
 
+**Integrated:** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) merged at
+`efd57c3685a45ce998691a1e686769b8b9b46fa9`. The final head `cf9d107` passed
+the [four-job hosted matrix](github-editor-final-ci.json). Step 18 is closed;
+the [live issue snapshot](editor-integration-checkpoint.json) confirms 21/28.
+Later native runtime probes are separate Step 24 research, not editor acceptance.
+
 The user explicitly selected choice A. This candidate trusts the operator's
 local PC/plugin while preserving scope, source CAS, approvals, backups,
 budgets, expiry, stop and uncertainty controls. It does not claim platform
@@ -150,3 +156,26 @@ preserves the earlier nine-row audit separately. The final
 [reconciliation source manifest](editor-reconciliation-source-manifest.json)
 pins every current editor/reconciliation source/test file and the unchanged
 native package and ten historical dependencies.
+
+## Owned native tests and module workflow candidate
+
+The new candidate and exact evidence boundaries are described in
+[the module workflow guide](../../STEP19/MODULE_WORKFLOW.md),
+[durable recovery](../../STEP20/WORKFLOW_RECOVERY.md) and
+[owned native tests](../../STEP24/OWNED_NATIVE_TESTS.md).
+Full local regression/CI and integration are pending. The numbered count remains
+21/28; Steps 19/20/24 are not closed by this checkpoint.
+
+The retained CLI/module/test JSON files include failed initial probes and
+pre-settling unknown outcomes. The repeated `*-settled-launch.json` cases and
+`native-full-workflow-approval-true-settled-cli.json` provide actual corrected
+native outcomes. The abrupt-exit checkpoint, resumed result and separate history
+readback preserve the same job/journal/deadline and show no old-write replay.
+The additional live no-discretionary-review case was rejected by automatic
+approval review and remains pending explicit user permission; it is not a pass.
+Raw copied source, proof, XML, logs and backup contents remain private off Git.
+
+Full owned-workflow Windows regression passed: **4,855 passed / 21 skipped /
+214 subtests in 258.08s**. All 16 candidate source files and ten historical
+connection pins matched the recorded freeze after the suite. Hosted CI and
+integration remain pending; no new numbered stage is closed at this checkpoint.

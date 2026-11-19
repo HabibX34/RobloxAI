@@ -1,5 +1,48 @@
 # Current implementation status
 
+## Owned workflow candidate — 19 November 2026
+
+The next candidate adds a real bounded ModuleScript read/model/edit/test/repair
+loop, cumulative durable jobs and current operator decisions, and native test
+workers held in kill-on-close Windows Job Objects. The installed editor and ten
+historical connection pins are unchanged. Actual local-model/native acceptance
+passed with approvals enabled, including an abrupt controller crash followed by
+same-job recovery without replay, retained charges/deadline, a new repair, and
+three passing cases. Focused warning-strict regression: **77 passed / 1 skipped**.
+The full Windows suite passed **4,855 tests / 21 skips / 214 subtests in
+258.08s**; its 16-file source freeze and ten historical pins were unchanged.
+Integration and exact-head hosted CI remain pending.
+The count stays **21/28**. [Workflow guide](STEP19/MODULE_WORKFLOW.md),
+[recovery](STEP20/WORKFLOW_RECOVERY.md), [native tests](STEP24/OWNED_NATIVE_TESTS.md).
+
+An additional approvals-disabled live workflow test was rejected by automatic
+approval review and was not run. An explicit user question remains pending;
+development continues with approvals enabled. Studio UI, audit/retention,
+hardening and release validation retain their separate open acceptance work.
+
+## Step 18 integrated — 19 November 2026
+
+**21 of 28 numbered steps are complete.** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32)
+merged at `efd57c3685a45ce998691a1e686769b8b9b46fa9`; Step 18 / issue #21
+is closed. Its exact final head `cf9d107` passed all four hosted jobs: Windows
+**4,798 passed**, Ubuntu **4,796 passed / 2 skipped**, with **214 subtests** in
+every job. [Final CI](evidence/2026-11-19/github-editor-final-ci.json) and
+[all-28 live issue snapshot](evidence/2026-11-19/editor-integration-checkpoint.json).
+
+The accepted choice-A boundary covers selected existing script source edits,
+private backup/conditional restore, native identity/source/review refusal,
+uncertainty quarantine, reviewed observation-only reconciliation and new
+conditional recovery without replay. All three source classes have native
+apply/restore evidence. Thirteen private backups verified, all four disposable
+fixtures are baseline, and the original cloud game was untouched. The earlier
+pending checkpoints below retain their dates and scope.
+
+Remaining: **19, 20, 24, 25, 26, 27 and 28**. Development continues on
+`codex/autonomous-workflow` with actual run/test/repair, durable jobs/reviews,
+plugin UI, audit/privacy, hardening and release validation. Separate finite
+runtime probes have begun in an empty disposable place; no general test or
+hard-stop capability is accepted from those probes alone.
+
 ## Choice A development — 19 November 2026
 
 The user explicitly selected **trusted local Studio (A)**. The release choice

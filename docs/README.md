@@ -1,5 +1,11 @@
 # ROBLOXAI documentation
 
+**19 November 2026:** Step 18 is merged and closed; **21/28 steps are complete**.
+The [current status](IMPLEMENTATION_STATUS.md) and [merged editor guide](STEP18/TRUSTED_LOCAL_EDITOR.md)
+link native editing/recovery evidence and the green final hosted matrix.
+Steps 19–20 and 24–28 remain in active development. Earlier checkpoints below
+retain their previous pending status.
+
 ## Trusted local editor development — 19 November 2026
 
 The user selected **A, trusted local Studio**. The
