@@ -1,0 +1,21 @@
+{
+  "schema": "robloxai-native-workflow-independent-witness-v1",
+  "job_id": "dfc53ba3-ad27-40db-8a23-2fb15053d029",
+  "studio_id": "6d019802-8b8c-455b-96dc-33875e29cdac",
+  "place_name": "RobloxAI_WorkflowAcceptance.rbxlx",
+  "place_id": 0,
+  "universe_id": 0,
+  "class_name": "ModuleScript",
+  "target": [
+    "ServerStorage",
+    "RobloxAI_Workflow_Fixture"
+  ],
+  "method": "Separate Studio MCP GetEditorSource read, hashed independently with Node SHA-256",
+  "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+  "matches_completed_native_test": true,
+  "approval_required": false,
+  "prior_user_approval_recorded": true,
+  "no_source_included": true,
+  "cloud_game_mutated": false,
+  "can_authorize_execution": false
+}

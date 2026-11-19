@@ -5,6 +5,7 @@
 # Security: No default startup, model-owned scope, journal reset or replay.
 # ============================================================================
 from pathlib import Path
+from threading import RLock
 
 from app.services.backup_vault import BackupVault
 from app.services.trusted_local_editor import TrustedLocalEditor
@@ -46,6 +47,7 @@ class LocalEditorSession:
         self.owner = StudioTargetLock(self.root / "locks", project="RobloxAI_LocalEditorHost",
                                       target=("ServerStorage", "RobloxAI_HostOwnership"))
         self.read_server = self.editor_server = self.editor = None
+        self._graph_lock = RLock()
         self.bridge = self.channel = None
         self.owner.acquire()
         try:
@@ -73,12 +75,21 @@ class LocalEditorSession:
         return self.bridge.pairing_token + "|" + self.channel.pairing_token_for_local_console_only
 
     def dispatcher(self, gate):
-        if self.reconcile_only:
-            raise EditorError("reconciliation_session_has_no_editor_dispatcher")
-        if self.editor is not None or gate._vault is not self.vault:
-            raise EditorError("one_matching_backup_graph_required")
-        self.editor = TrustedLocalEditor(gate, self.channel, self.journal, lock_dir=self.root / "locks")
-        return self.editor
+        with self._graph_lock:
+            if self.reconcile_only:
+                raise EditorError("reconciliation_session_has_no_editor_dispatcher")
+            if self.editor is not None or gate._vault is not self.vault:
+                raise EditorError("one_matching_backup_graph_required")
+            self.editor = TrustedLocalEditor(gate, self.channel, self.journal, lock_dir=self.root / "locks")
+            return self.editor
+
+    def retire_dispatcher(self, editor):
+        """Only the current idle graph can release this session's slot."""
+        with self._graph_lock:
+            if editor is not self.editor or editor is None:
+                raise EditorError('current_editor_graph_required')
+            editor.retire()
+            self.editor = None
 
     def close(self):
         try:

@@ -1,0 +1,17 @@
+{
+  "schema": "robloxai-independent-source-witness-v1",
+  "date": "2026-11-19",
+  "job_id": "9fe05eb9-6868-4740-88d4-c3e3bc191445",
+  "studio_id": "6d019802-8b8c-455b-96dc-33875e29cdac",
+  "target": "ServerStorage/RobloxAI_Workflow_Fixture",
+  "class": "ModuleScript",
+  "place_id": 0,
+  "universe_id": 0,
+  "method": "Separate Studio MCP ScriptEditorService.GetEditorSource, then independent node:crypto SHA-256 over exact UTF-8 source; no source copied into this artifact",
+  "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+  "utf8_bytes": 41,
+  "matches_native_final_test": true,
+  "host_closed_before_readback": true,
+  "existing_cloud_game_in_scope": false,
+  "can_authorize_execution": false
+}

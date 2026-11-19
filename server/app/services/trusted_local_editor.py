@@ -65,6 +65,7 @@ class TrustedLocalEditor:
         self.inspector = StudioInspector(channel.bridge)
         self.lock_dir = Path(lock_dir).absolute()
         self._lock, self._pending, self._cancelled = RLock(), None, False
+        self._retired, self._state_lock = False, RLock()
 
     def __repr__(self):
         return "TrustedLocalEditor(<registered actions; private source excluded>)"
@@ -219,9 +220,31 @@ class TrustedLocalEditor:
                                    outcome, code, observed)
 
     def cancel(self):
-        self._cancelled = True
-        self.gate.cancel()
-        self.channel.close()
+        # A retired graph must never close the channel now owned by a later
+        # graph. This separate lock preserves immediate stop during finish().
+        with self._state_lock:
+            self._cancelled = True
+            self.gate.cancel()
+            if not self._retired:
+                self.channel.close()
+
+    def retire(self):
+        """Permanently fence an idle graph without revoking the paired peer.
+
+        The session serializes replacement. Pending/uncertain work cannot be
+        retired, and every old preview still encounters its cancelled budget.
+        Never wait behind an in-flight finish and then mistake it for idle.
+        """
+        with self._state_lock:
+            if not self._lock.acquire(blocking=False):
+                raise EditorError('editor_graph_busy')
+            try:
+                if self._retired or self._pending is not None or self.journal.unresolved():
+                    raise EditorError('idle_resolved_editor_graph_required')
+                self._cancelled, self._retired = True, True
+                self.gate.cancel()
+            finally:
+                self._lock.release()
 
     def close(self):
         self.cancel()

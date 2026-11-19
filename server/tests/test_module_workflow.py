@@ -26,7 +26,9 @@ class FakeProvider:
     replies = []
     seen = []
 
-    def __init__(self, *args): pass
+    def __init__(self, *args):
+        self._configuration = {'base_url':'http://127.0.0.1:11434','model':'explicit-fake-provider',
+            'timeout_seconds':300,'json_mode':True,'generation':{'num_predict':2048}}
     def generate(self, prompt, system=None, *, check_live):
         check_live()
         self.seen.append(json.loads(prompt))

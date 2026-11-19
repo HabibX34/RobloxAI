@@ -9,6 +9,8 @@ from hashlib import sha256
 import json
 import os
 import traceback
+from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.assistant.planner import DevelopmentPlan, PlanStep, Planner
@@ -80,6 +82,27 @@ def editor_root_key(session):
     return sha256(os.path.normcase(str(session.root)).encode('utf-8')).hexdigest()
 
 
+def provider_fingerprint(provider):
+    """Pin actual worker configuration, excluding only its shrinking timeout.
+
+    A factory's advertised model/cap is insufficient. Check the exact owned
+    provider configuration that travels to its fixed child over private pipes.
+    The local Ollama server/model remains part of the choice-A trust boundary;
+    this fingerprint does not attest model weights or remote quiescence.
+    """
+    if type(provider) is not InterruptibleOllamaProvider:
+        raise ModuleWorkflowError('owned_interruptible_provider_required')
+    value = dict(provider._configuration)
+    url = urlsplit(value['base_url'])
+    if (url.scheme != 'http' or url.hostname not in ('127.0.0.1','localhost','::1')
+            or url.username or url.password or url.query or url.fragment or url.path not in ('','/')
+            or value['json_mode'] is not True or value['generation'].get('num_predict') != 2048
+            or type(value['generation'].get('num_predict')) is not int):
+        raise ModuleWorkflowError('bounded_local_provider_configuration_required')
+    value.pop('timeout_seconds')
+    return digest(value)
+
+
 class ModuleWorkflow:
     """Opt-in execution for one reviewed existing module and registered suite.
 
@@ -101,6 +124,7 @@ class ModuleWorkflow:
         self.workspace = self.runtime = self.budget = None
         self._context = self._definition = self._job = self._attempt = None
         self._progress = None
+        self.visible_preview = None
 
     def create(self, request, target, suite_id, *, limits=JobRuntimeLimits()):
         if type(request) is not str or not 1 <= len(request.strip()) <= 400 or type(limits) is not JobRuntimeLimits:
@@ -109,6 +133,7 @@ class ModuleWorkflow:
         if not self.session.scope.permits(self.session.scope.project_name, target, 'ModuleScript'):
             raise ModuleWorkflowError('selected_module_scope_required')
         suite = self.tester.suite(suite_id)
+        provider_sha256 = provider_fingerprint(self.provider_factory(2048, 300))
         from app.services.autonomy_policy import AutonomyPolicy
         policy = AutonomyPolicy(policy_from_config(self.config), trusted_scopes=self.scopes)
         for operation, scope_id in (('studio.replace_script_source', self.write_scope_id),
@@ -121,6 +146,8 @@ class ModuleWorkflow:
             'suite_id': suite.id, 'suite_sha256': suite.fingerprint,
             'policy_sha256': policy.policy_fingerprint, 'editor_root_sha256': editor_root_key(self.session),
             'write_scope_id': self.write_scope_id, 'test_scope_id': self.test_scope_id,
+            'provider_sha256': provider_sha256, 'controller_version':'module-workflow-1.1',
+            'controller_source_sha256':sha256(Path(__file__).read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
             'limits': asdict(limits), 'plan': asdict(workflow_plan(request))}
         return self.store.create(definition)
 
@@ -208,13 +235,14 @@ class ModuleWorkflow:
             prompt = encoded({'task': self._definition['request'], 'target': self._definition['target'],
                 'current_source': receipt.script.source, 'operator_tests': [asdict(c) for c in suite.cases],
                 'diagnostics': diagnostics, 'reviewed_answers': answers})
+            provider = self.provider_factory(2048, min(300, self.budget.remaining_seconds()))
+            if provider_fingerprint(provider) != self._definition['provider_sha256']:
+                raise ModuleWorkflowError('workflow_provider_configuration_changed')
             self.runtime.reserve_model(prompt, SYSTEM, 2048)
             call_id = str(uuid4())
             self._event('draft_intent', {'call_id': call_id, 'step_id': step_id,
-                'baseline_sha256': receipt.script.sha256, 'input_sha256': digest([prompt, SYSTEM])})
-            provider = self.provider_factory(2048, min(300, self.budget.remaining_seconds()))
-            if type(provider) is not InterruptibleOllamaProvider:
-                raise ModuleWorkflowError('owned_interruptible_provider_required')
+                'baseline_sha256': receipt.script.sha256, 'input_sha256': digest([prompt, SYSTEM]),
+                'provider_sha256': self._definition['provider_sha256']})
             # A missing reply leaves an orphan intent and charged reservation.
             # Recovery requires current operator acknowledgement before a NEW call.
             raw = provider.generate(prompt, system=SYSTEM, check_live=self._check)
@@ -267,6 +295,12 @@ class ModuleWorkflow:
                 'parameters': {'source': source, 'expected_sha256': receipt.script.sha256}}]}
         batch = self.workspace.actions.propose_actions(encoded(payload), proposal_id=proposal.proposal_id, step_id=step_id)
         preview = self.workspace.previews.prepare(batch.batch_id, 'A1', receipt)
+        # Read-only UI projection. This conveys no capability and never
+        # changes the actual registered preview used by the write gate.
+        self.visible_preview = {key: getattr(preview, key) for key in (
+            'preview_id', 'target', 'expected_sha256', 'proposed_sha256',
+            'unified_diff', 'diff_truncated', 'original_bytes', 'proposed_bytes',
+            'original_source', 'proposed_source')}
         gate = self.workspace.gate.preflight(preview.preview_id, scope_id=self.write_scope_id)
         if gate.outcome == 'blocked':
             raise ModuleWorkflowError('current_write_policy_blocks_work')
@@ -381,6 +415,8 @@ class ModuleWorkflow:
             raise ModuleWorkflowError('fresh_session_required_for_workflow_attempt')
         history = self.store.get(job_id)
         definition = history['definition']
+        if definition.get('provider_sha256') != provider_fingerprint(self.provider_factory(2048, 300)):
+            raise ModuleWorkflowError('workflow_provider_configuration_changed_or_unpinned')
         if (definition.get('schema') != 'robloxai-module-workflow-v1'
                 or definition['editor_root_sha256'] != editor_root_key(self.session)
                 or definition['project'] != self.session.scope.project_name

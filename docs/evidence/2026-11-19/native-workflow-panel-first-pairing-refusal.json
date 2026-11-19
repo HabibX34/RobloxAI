@@ -1,0 +1,13 @@
+{
+  "schema":"robloxai-native-panel-correction-v1",
+  "stage":"first native pairing",
+  "studio_id":"e2acd0b6-af27-48cd-8c84-167dfa5e4320",
+  "approval_required":true,
+  "read_connected":true,
+  "editor_scope_selected":true,
+  "panel_connected":false,
+  "job_created":false,
+  "cause":"UI included allow_unpublished in the three-field place identity claim; the host rejected the unequal claim",
+  "correction":"Send only place_id, universe_id and place_name, matching the accepted editor contract",
+  "native_acceptance":"pending repeat; this refusal is not completion evidence"
+}

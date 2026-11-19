@@ -6,6 +6,7 @@
 *.lua text eol=lf
 *.luau text eol=lf
 studio_plugin/RobloxAI_Trusted_Local_Editor.rbxmx -text
+studio_plugin/RobloxAI_Workflow_Panel.rbxmx -text
 docs/evidence/2026-11-19/*.json -text -whitespace
 
 # Preserve supplied historical reports and raw console evidence exactly.

@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
-from queue import Empty, Queue
 from threading import Thread
 import time
 from urllib.parse import urlsplit
@@ -22,6 +21,7 @@ from app.services.local_editor_session import LocalEditorSession, private_direct
 from app.services.module_workflow import ModuleWorkflow
 from app.services.native_studio_tests import NativeStudioTester, NativeTestCase, NativeTestSuite
 from app.services.workflow_review_inbox import WorkflowReviewInbox
+from app.services.operator_console_input import OperatorConsoleInput,ConsoleInputError
 from app.storage.workflow_job_store import WorkflowJobStore
 from app.tools.local_editor_contract import EditorScope
 
@@ -75,32 +75,25 @@ def local_provider_factory(config):
 
 
 def console(runner, job_id):
-    """Blocking terminal input never blocks the bounded execution thread.
+    """Nonblocking input leaves the caller free to observe bounded execution.
 
     Late input is refused by the closed review inbox. EOF/stop records a
     durable cancellation, while inspection of saved jobs uses another command.
-    The daemon input reader cannot authorize anything without current inbox
-    membership and exact fingerprint-bound phrases checked by real services.
+    No stdin thread survives interpreter shutdown. Input cannot authorize
+    anything without current inbox membership and exact fingerprint-bound
+    phrases checked by the genuine services.
     """
-    commands, result = Queue(maxsize=32), {}
-    def read_input():
-        while True:
-            try: text = input('workflow> ')
-            except (EOFError, KeyboardInterrupt):
-                text = 'stop'
-            try: commands.put(text, timeout=.1)
-            except Exception: return
-            if text.strip() in ('stop', 'exit'): return
+    result, reader = {}, OperatorConsoleInput()
     def execute():
         try:
             result['value'] = runner.run(job_id, progress=lambda row: print(json.dumps(row), flush=True))
         except Exception as exc:
             result['failure_type'] = type(exc).__name__
     worker = Thread(target=execute, daemon=True)
-    reader = Thread(target=read_input, daemon=True)
     worker.start()
-    reader.start()
+    print('workflow> ',end='',flush=True)
     shown = set()
+    input_closed = False
     try:
         while worker.is_alive():
             pending = runner.inbox.pending()
@@ -111,8 +104,17 @@ def console(runner, job_id):
                     print(json.dumps(prompt, default=lambda value: value.isoformat(), indent=2), flush=True)
                     print('Enter the exact approval/rejection phrase. For questions use: answer REQUEST_ID JSON_OBJECT', flush=True)
                     shown.add(prompt['request_id'])
-            try: command = commands.get(timeout=.1).strip()
-            except Empty: continue
+            if input_closed:
+                import time
+                time.sleep(.05)
+                continue
+            try:
+                line = reader.read_line(.1)
+                if line is None: continue
+                command = line.strip()
+            except EOFError:
+                command = 'stop'
+                input_closed = True
             if command in ('stop', 'exit'):
                 runner.store.stop(job_id)
                 continue
@@ -129,7 +131,7 @@ def console(runner, job_id):
                     runner.inbox.submit(prompt['request_id'], command)
             except (ValueError, StopIteration):
                 print('Input does not match a current review. No decision recorded.', flush=True)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt,ConsoleInputError):
         runner.store.stop(job_id)
     finally:
         if worker.is_alive(): runner.store.stop(job_id)
@@ -160,6 +162,8 @@ def main(argv=None):
     parser.add_argument('--suite-id')
     parser.add_argument('--read-port', type=int, default=8765)
     parser.add_argument('--editor-port', type=int, default=8767)
+    parser.add_argument('--panel', action='store_true', help='Use the separate Studio workflow panel instead of terminal reviews')
+    parser.add_argument('--panel-port', type=int, default=8769)
     parser.add_argument('--approved-work-scope', action='store_true')
     parser.add_argument('--scope-expires-utc', help='Exact timezone-aware expiry; reuse unchanged when resuming')
     args = parser.parse_args(argv)
@@ -174,7 +178,9 @@ def main(argv=None):
     if not args.run:
         print('Module workflow DISABLED; no files, listeners, model calls or Studio operations.')
         return 0
-    if (not args.data_dir or not args.data_dir.is_absolute() or not (args.request or args.resume)
+    if args.panel and (args.request or args.resume):
+        parser.error('Panel requests start in Studio; console request/resume arguments cannot be mixed with --panel')
+    if (not args.data_dir or not args.data_dir.is_absolute() or not (args.panel or args.request or args.resume)
             or not all((args.project, args.target, args.place_name, args.studio_exe, args.studio_sha256,
                         args.suite_file, args.suite_id))):
         parser.error('Explicit private directory, request/resume, scope, pinned Studio executable and operator suite are required')
@@ -208,6 +214,28 @@ def main(argv=None):
     tester = NativeStudioTester(args.studio_exe, args.studio_sha256, suite_registry, directory=root / 'tests', enabled=True)
     inbox = WorkflowReviewInbox()
     with LocalEditorSession(scope, root / 'editor', enabled=True, read_port=args.read_port, editor_port=args.editor_port) as session:
+        if args.panel:
+            from app.services.workflow_panel import WorkflowPanel
+            from app.tools.workflow_panel_server import WorkflowPanelServer
+            panel = WorkflowPanel(session, config, tester, local_provider_factory(config), directory=root / 'jobs',
+                target=target, suite_id=args.suite_id, trusted_scopes=scopes,
+                write_scope_id=scopes[0].scope_id if scopes else None,
+                test_scope_id=scopes[1].scope_id if scopes else None, enabled=True)
+            server = WorkflowPanelServer(panel, port=args.panel_port)
+            try:
+                server.start()
+                print('Read/editor ports:', session.read_server.port, session.editor_server.port)
+                print('Local Editor temporary pairing code:', session.local_pairing_code)
+                print('Workflow Panel port:', server.port)
+                print('Workflow Panel temporary pairing code:', panel.local_pairing_token)
+                print('Connect/arm the Local Editor first, then connect the separate Workflow panel. Keep codes local.')
+                print('Press Enter here to stop this host; the Studio panel has a separate job Stop button.')
+                input('panel host> ')
+                return 0
+            except (EOFError, KeyboardInterrupt):
+                return 1
+            finally:
+                server.close()
         runner = ModuleWorkflow(session, config, tester, local_provider_factory(config), directory=root / 'jobs',
             trusted_scopes=scopes, write_scope_id=scopes[0].scope_id if scopes else None,
             test_scope_id=scopes[1].scope_id if scopes else None, inbox=inbox, enabled=True)

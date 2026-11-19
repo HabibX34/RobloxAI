@@ -1,8 +1,11 @@
 # Bounded module development workflow
 
-19 November 2026. Candidate on `codex/autonomous-workflow`. Full local Windows
+19 November 2026. Core workflow integrated through [PR #33](https://github.com/HabibX34/RobloxAI/pull/33),
+merge `5674e6ababdbf5a5919b42f83a0eb1d9c1ac1cba`. Its full local Windows
 regression passed **4,855 tests / 21 skips / 214 subtests in 258.08s** with the
-16-file source freeze unchanged. Hosted CI/integration remain pending.
+16-file freeze unchanged; all four exact-head hosted jobs passed. The next
+panel/audit/provider-hardening candidate retains a separate source freeze and
+final checks in [current status](../IMPLEMENTATION_STATUS.md).
 
 The opt-in workflow now executes a real four-step preset: inspect one selected
 existing ModuleScript, propose a source change, run registered native cases
@@ -50,11 +53,26 @@ changed trusted-scope fingerprint, and an unsettled Studio launch that exhausted
 its two evidence retries. None reported completion. The launch correction and
 native faults are documented in [owned tests](../STEP24/OWNED_NATIVE_TESTS.md).
 
-The additional **full native** `require_approval=false` case was rejected by
-automatic approval review and was not executed. An explicit user question is
-pending. [Exact scope of that rejection](../evidence/2026-11-19/native-no-discretionary-review-test-approval-rejection.json).
-Simulated mode-false regression and earlier dated native editor checks do not
-stand in for this additional full native case.
+Automatic approval review initially rejected the additional full native
+`require_approval=false` test; [that record is preserved](../evidence/2026-11-19/native-no-discretionary-review-test-approval-rejection.json).
+The user then explicitly answered **Allow this disposable test**. The
+[first authorized full run](../evidence/2026-11-19/native-full-workflow-approval-false-explicit-user-approved.json)
+passed with genuine pairing, reviewed scope, source/CAS/backups/budgets and stop.
+
+The [final provider-pinned repeat](../evidence/2026-11-19/native-full-workflow-approval-false-final-provider-pin.json)
+also completed, job `9fe05eb9-6868-4740-88d4-c3e3bc191445`. Starting from the
+previous good source, its declared bad first proposal caused an actual new
+conditional edit and failing native cases. A NEW local-model repair caused a
+second conditional edit and all three cases passed, with cleanup confirmed.
+Usage: **2 model calls, 4,096 reserved output tokens, 2,473 input characters,
+16 actions, one S3 retry**. All six cumulative editor rows/backups verified.
+[Independent MCP readback](../evidence/2026-11-19/native-full-workflow-false-provider-pin-independent-readback.json)
+again matched the tested source. No production game was selected.
+
+New jobs pin actual local provider configuration and controller provenance;
+configuration drift refuses before another model dispatch. Prototype jobs without
+that pin remain readable/exportable but refuse automatic resume. This is not
+model-weight attestation. See [hardening](../STEP27/SECURITY_AND_HARDENING.md).
 
 ## Console
 

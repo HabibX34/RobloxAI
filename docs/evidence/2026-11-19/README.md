@@ -1,5 +1,9 @@
 # Trusted local editor development evidence — 19 November 2026
 
+For the current workflow/panel/audit candidate, see
+[the latest checkpoint](#latest-panel-audit-and-hardening-candidate) at the end
+of this dated record. Earlier pending/count statements describe their own stage.
+
 **Integrated:** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) merged at
 `efd57c3685a45ce998691a1e686769b8b9b46fa9`. The final head `cf9d107` passed
 the [four-job hosted matrix](github-editor-final-ci.json). Step 18 is closed;
@@ -179,3 +183,50 @@ Full owned-workflow Windows regression passed: **4,855 passed / 21 skipped /
 214 subtests in 258.08s**. All 16 candidate source files and ten historical
 connection pins matched the recorded freeze after the suite. Hosted CI and
 integration remain pending; no new numbered stage is closed at this checkpoint.
+
+## Latest panel, audit and hardening candidate
+
+19 November 2026. Core workflow [PR #33](https://github.com/HabibX34/RobloxAI/pull/33)
+is merged, Steps 20/24 closed, **23/28** numbered steps closed. The
+[exact core hosted matrix](github-owned-workflow-ci.json) passed all four jobs.
+The records below and earlier pending text retain their historical checkpoints.
+The current candidate has a separate
+[19-file source/package freeze](panel-audit-hardening-source-manifest.json).
+The final Windows regression, including the packaged-asset equality follow-up,
+passed **4,893 tests / 21 skips / 214 subtests in 274.95s**. The previous passing
+[freeze](panel-audit-hardening-before-packaging-check-manifest.json) and
+[log](panel-audit-hardening-before-packaging-check-suite.txt) are retained.
+Runtime/native-tested plugin/controller bytes are unchanged. The new exact-byte
+Git rule prevents fresh Windows checkout newline conversion of the package.
+Exact-head hosted integration is pending.
+
+| Check | Actual result and evidence |
+| --- | --- |
+| Full false-mode workflow after explicit user permission | [First pass](native-full-workflow-approval-false-explicit-user-approved.json), then [final provider-pinned repeat](native-full-workflow-approval-false-final-provider-pin.json): actual model, declared bad first proposal, real failing cases, NEW model repair/new conditional edit, three passing cases and confirmed cleanup |
+| Independent final false-mode source | [Separate MCP and Node SHA-256 witness](native-full-workflow-false-provider-pin-independent-readback.json): tested digest matches, host closed, source omitted |
+| Installed final Workflow panel | [Current histories](native-workflow-panel.json): genuine current plan/write/test UI decisions, one verified edit/backup, three native passes; second explicit job durably cancelled before write/test |
+| Per-job UI truth | [Independent native labels](native-workflow-panel-ui-witness.json): first job completed, second has no native evidence, disconnect clears badges; [separate source read](native-workflow-panel-independent-source.json) unchanged after cancellation |
+| Extracted Lua projections | [Eight assertions passed](panel-native-projection-checks.json), actual helper source but simulated UI dependencies; distinct from installed native UI |
+| Audit and privacy | Product [false-mode export](native-workflow-false-redacted-audit.json), [reviewed panel export](native-panel-reviewed-redacted-audit.json), [real dry-run retention](native-workflow-diagnostic-retention-dry-run.json) and [independent history/budget/source-omission verification](native-workflow-audit-independent-verification.json) |
+| Focused warning-strict integration | 104 passed in 29.66s: panel, hardening, privacy, module workflow/console/store and trusted editor; source frozen afterward |
+| First full candidate regression | [Retained live-port conflict](panel-audit-hardening-live-port-conflict-suite.txt): 4,891 passed, two fixed-8767 bind failures, 21 skipped, 214 subtests, 280.79s; native host held that port |
+| Hosts-closed full candidate regression | [Passing run before package-test follow-up](panel-audit-hardening-before-packaging-check-suite.txt): **4,893 passed / 21 skipped / 214 subtests in 278.05s**, unchanged original freeze |
+| Package-test follow-up final repeat | [Full log](panel-audit-hardening-final-suite.txt): **4,893 passed / 21 skipped / 214 subtests in 274.95s**, unchanged final freeze including the shipped-asset equality assertion and byte-preserving Git rule |
+
+The final installed panel package is
+`e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019`.
+The [pre-correction native report](native-workflow-panel-pre-badge-fix.json),
+[stale-badge finding/correction](native-workflow-panel-stale-badge-correction.json)
+and [first strict pairing refusal](native-workflow-panel-first-pairing-refusal.json)
+are preserved. They are not replaced by the later pass. The earlier automatic
+review rejection of false-mode native testing also remains; the user then
+explicitly authorized this disposable test. No approval was inferred.
+
+Only generated local 0/0 fixtures were in mutation/native-test scope; the open
+cloud game was untouched. UI review clicks were trusted automated operator
+decisions on that reviewed fixture, not claims of manual human typing. Private
+source, full prompts, native proof/XML/raw logs and backup contents remain off
+Git. [Panel guide](../../STEP25/WORKFLOW_PANEL.md),
+[audit/privacy](../../STEP26/AUDIT_AND_PRIVACY.md),
+[trust/fault boundaries](../../STEP27/SECURITY_AND_HARDENING.md) and
+[release/demo/acceptance checklist](../../STEP28/RELEASE_CANDIDATE.md).
