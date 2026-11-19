@@ -1,5 +1,37 @@
 # Current implementation status
 
+## 27 of 28 steps complete — 19 November 2026
+
+[PR #34](https://github.com/HabibX34/RobloxAI/pull/34) merged at
+`1f025f589bebc50eed9114bfde7c6c7fe912138d`. Steps **19, 25, 26 and 27**
+are closed. A fresh read of every numbered issue confirms **27 closed, only
+Step 28 / issue #29 open**. [Actual issue snapshot](evidence/2026-11-19/panel-integration-checkpoint.json).
+
+Exact source head `3928aeda18f3eb531be322dd736d7b6587b14b31` passed all four
+hosted jobs: Windows 3.11/3.14 each **4,913 passed / 1 skip / 214 subtests**;
+Ubuntu 3.11/3.14 each **4,906 passed / 8 skips / 214 subtests**. Windows' only
+skip is the explicit non-Windows refusal check; Ubuntu skips six Windows Job
+Object checks and two PowerShell/CIM checks. Applicable platform cases passed.
+Final local Windows: **4,893 / 21 skips / 214 subtests in 274.95s**, unchanged
+19-file source/package freeze and package checkout rule. [Exact CI](evidence/2026-11-19/github-panel-audit-hardening-ci.json).
+
+Final native evidence covers real local-model repair with discretionary prompts
+disabled after explicit user approval, the installed reviewed panel's completed
+job and second-job Stop without stale pass indicators, independent source/UI
+witnesses and real source-free audits. The cloud game was untouched. The
+accepted source editor and ten historical pins remain unchanged. New provider
+pins, console/storage races and protected diagnostic retention are integrated.
+
+**Remaining:** explicit user validation of the documented v0.1.0 scope, then its
+first deliberate tag/publication and acceptance record. The
+[candidate/setup/demo/checklist](STEP28/RELEASE_CANDIDATE.md) and
+[proposed release notes](STEP28/RELEASE_NOTES_v0.1.0.md) are concrete. No tag or
+release has been created. Choice A trusts local Studio/PC/plugins; the integrated
+AI loop supports one existing ModuleScript and operator-registered server cases.
+Bulk scene edits, arbitrary execution, public backend, production save/publish
+and player/visual QA remain outside this first release. Earlier checkpoints
+below preserve their original pending states.
+
 ## Panel, privacy and hardening candidate — 19 November 2026
 
 The numbered count remains **23/28** pending final candidate integration. The

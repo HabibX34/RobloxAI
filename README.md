@@ -3,9 +3,10 @@
 RobloxAI is a local AI development assistant for Roblox projects. This checkout
 supports persistent chat, bounded context, structured planning, authenticated
 Studio inspection and an opt-in selected-ModuleScript edit, test and repair
-workflow. The separate Studio panel, local audit and hardening candidate is
-under final validation. Start with the [reproducible candidate demo](docs/STEP28/RELEASE_CANDIDATE.md)
-for its exact supported Windows scope, setup and remaining release gate.
+workflow. The separate Studio panel, local audit and hardening are integrated
+through [PR #34](https://github.com/HabibX34/RobloxAI/pull/34), with **27/28**
+numbered steps closed. Start with the [reproducible candidate demo](docs/STEP28/RELEASE_CANDIDATE.md)
+for the supported Windows scope, setup and remaining user release-validation gate.
 
 Start with the [current status](docs/IMPLEMENTATION_STATUS.md) and
 [development log](docs/DEVELOPMENT_LOG.md). The [documentation index](docs/README.md)

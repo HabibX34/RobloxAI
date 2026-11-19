@@ -3,13 +3,22 @@
 19 November 2026. Proposed version **v0.1.0**, trusted local Windows scope.
 This is a reviewable candidate, not a published release. The exact source/package
 freeze is [recorded here](../evidence/2026-11-19/panel-audit-hardening-source-manifest.json).
-Final integration/check results and user validation must be recorded before a tag.
+Implementation is integrated by [PR #34](https://github.com/HabibX34/RobloxAI/pull/34)
+at `1f025f589bebc50eed9114bfde7c6c7fe912138d`; tested implementation head
+`3928aeda18f3eb531be322dd736d7b6587b14b31`. All **27 implementation steps**
+are closed; [the fresh issue snapshot](../evidence/2026-11-19/panel-integration-checkpoint.json)
+leaves only release issue #29. User validation must precede a tag.
 The complete local Windows candidate regression passed **4,893 tests / 21 skips /
 214 subtests in 278.05s**, after closing native acceptance hosts; its source freeze
 was unchanged. Both final native false-mode repair and installed-panel checks
-passed. Exact-head hosted CI and user release validation remain separate gates.
+passed. Exact-head hosted CI also passed; user release validation remains pending.
 The final packaged-asset assertion/checkout-rule follow-up also passed the full
 suite: **4,893 / 21 skips / 214 subtests in 274.95s**, unchanged final freeze.
+All four [hosted jobs](../evidence/2026-11-19/github-panel-audit-hardening-ci.json)
+passed: Windows 3.11/3.14 each **4,913 / 1 skip / 214 subtests**; Ubuntu
+3.11/3.14 each **4,906 / 8 skips / 214 subtests**. The matrix records exact
+times and platform skip reasons. A documentation-only follow-up records the
+observed integration without changing the tested runtime, tests or packages.
 Issue [#29](https://github.com/HabibX34/RobloxAI/issues/29) explicitly requires
 “tag first integrated release after user validation.” The earlier trust-model and
 disposable-test answers do not constitute that release validation.
@@ -129,7 +138,7 @@ That intervention is explicit in the evidence. It never fabricated test results.
 | Step 25: current decisions, source/test trust UI, stop/new jobs | [Panel](../STEP25/WORKFLOW_PANEL.md), installed-package native demonstration and retained UI correction |
 | Step 26: audit/redaction/retention/resource history | [Audit/privacy](../STEP26/AUDIT_AND_PRIVACY.md), real-job product export plus synthetic exact-file retention and ledger tests |
 | Step 27: integrated trust/fault/concurrency/recovery boundaries | [Hardening](../STEP27/SECURITY_AND_HARDENING.md), current warning-strict group, full suite, native faults and hosted matrix |
-| Step 28: candidate acceptance and deliberate first release | This guide, exact-head green CI, explicit user validation and then tag/release; pending |
+| Step 28: candidate acceptance and deliberate first release | This guide and exact-head CI are ready; explicit user validation, then tag/publication and final record remain pending |
 
 The [dated evidence index](../evidence/2026-11-19/README.md) records actual results,
 skips, failed attempts, current source hashes and the distinction between native,

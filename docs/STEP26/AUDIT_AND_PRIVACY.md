@@ -1,5 +1,9 @@
 # Workflow audit, resource accounting and privacy
 
+Integrated by [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) after full
+Windows/native acceptance and four green exact-head hosted jobs; Step 26 is
+closed. [Actual CI and skips](../evidence/2026-11-19/github-panel-audit-hardening-ci.json).
+
 19 November 2026. Workflow evidence stays in an explicit private directory
 outside Git. Export and diagnostic retention are opt-in maintenance operations;
 neither command opens Studio, calls a model or authorizes execution.
