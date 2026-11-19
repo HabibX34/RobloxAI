@@ -1,0 +1,53 @@
+{
+  "schema": "robloxai-editor-reconciliation-source-manifest-v1",
+  "first_editor_commit": "e1b4ef2c0d8d2c7392a61e3f37430536da73e75a",
+  "full_local_suite": {
+    "passed": 4778,
+    "skipped": 20,
+    "subtests_passed": 214,
+    "seconds": 246.22
+  },
+  "combined_warning_strict": {
+    "passed": 91,
+    "subtests_passed": 28,
+    "seconds": 23.14
+  },
+  "reconciliation_focused_passed": 22,
+  "source_sha256_lf": {
+    "server/app/services/local_editor_plugin_source.py": "c21cf6ac78ec3123ec66df182f1e0290fdc4c90fe02f8865ae1ed94344fce62b",
+    "server/app/services/local_editor_reconciliation.py": "38a2e34c3923e628a5e9880921e9a33e8761b6cf736a0f822f433d8ed5a2c8f7",
+    "server/app/services/local_editor_session.py": "f2ec2e9f52631df0958bb7c5d10c706d352b4bd8cacdbc6e135ec75e8a735c44",
+    "server/app/services/local_editor_workspace.py": "90093e747cca6636de016ee25f9b2acbe61ee75627aad1c02c01f7825063a206",
+    "server/app/services/trusted_local_editor.py": "9bd4b5531e4dceae7f02d0376819fd216227629ddeef1bc8bc8811fe82c33c67",
+    "server/app/storage/local_editor_journal.py": "957672c0deac64be4a94cf93ddae124deaef7522eba3ec9793f7740d465416b2",
+    "server/app/tools/local_editor_channel.py": "b82646daeda689e841ad545c89b851274f254b73c656772255dddf775aa7be97",
+    "server/app/tools/local_editor_contract.py": "cb17e899f5fe69ecab8a2e9684d2af533ea6ddd7f305a720df997e874d538b37",
+    "server/tests/fixtures/local_editor_guard.luau": "02fcc62b5a8f12ea7f72f68b1627eeebc84e353ba0c6950fff0475b8a77ec923",
+    "server/tests/test_local_editor_plugin_source.py": "22561a67b38c190d5648448cbb615eb4fb9a07e334d192ac3f39613dfba93319",
+    "server/tests/test_local_editor_protocol.py": "449a1904c5131a628cac7bd5cb240499017e36ad1e12856fb03924e0e33eb821",
+    "server/tests/test_local_editor_reconciliation.py": "141c3c8a40ba5be873795a4291b11fae5c277247d211ae6295758d445c767081",
+    "server/tests/test_trusted_local_editor.py": "83822381367fe0a6d216855afda86c94b999a1b50f27fdc2930d1ae40a33edb0",
+    "server/tests/test_v2_exchange_rehearsal_http.py": "95a83cc6e532ec2967337c12c1e2ec8fa347684c930b94ef25918387961ea989",
+    "server/try_trusted_local_editor.py": "2dfc63d19261fcb46debf45c0cae277aa528397670696567b3bf003ee5eeb54c",
+    "studio_plugin/RobloxAI_Trusted_Local_Editor.lua": "629a0a4343a973e7247c58d95d013e8c8d3d1ccbe6dea240c8dae64699fa4c34"
+  },
+  "historical_connection_pins": {
+    "server/app/services/v2_connection_lab.py": "4a2277d841198b7ad4d8858ca8e367e98aee8ae951810caa30937ad7712711d7",
+    "server/app/services/v2_host_binding.py": "893c22b67506c55315b5a459d72360639ecc5e91dcb35a8ee8003b4cfae71bb4",
+    "server/app/services/readonly_bridge_snapshot.py": "aa48c960a220a432300ca12eaafc23bfedacd81c4714f7531f9642b0449104c7",
+    "server/app/tools/studio_bridge.py": "2e1ff91e7dc1a6dd6366b3163060a119faf87ac8e00cc2e4e0e615aa3bcdb80c",
+    "server/app/tools/studio_contract.py": "4f498761b4ab9e2fa06d7a5daabee626f12d79b88bfa2e70a80eba11269e5b73",
+    "server/app/tools/v2_session_prototype.py": "236aaf11d61f2ad9ea0b3dbde163d84ae39ff5c0454f007fc187175cb5a6c1d2",
+    "server/try_v2_connection_peer_source.py": "8344d22d1d7f57c33f64a4cf29c7114fd47240a59b0e35abc6f64a6608cfba10",
+    "studio_plugin/RobloxAI_V2_Connection_Peer_Disabled.lua": "acb4292339962772fa1a972ac568462672cf093340c4e509deeb136ea514025c",
+    "studio_plugin/RobloxAI_Bridge.lua": "12a3ebf155d22767c713bb750ae18e690d95ba400b5e38058af3778f9fec240e",
+    "server/try_v2_connection_lab.py": "8a425abe70a3211f7f1e5e5f78aeebda7aea09e1d1ac2a61c6bf0a576967b9cd"
+  },
+  "package_sha256_bytes": "9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d",
+  "native_supported_source_classes": [
+    "ModuleScript",
+    "Script",
+    "LocalScript"
+  ],
+  "no_runtime_test_source_changed_during_final_suite": true
+}

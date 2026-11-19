@@ -14,6 +14,7 @@ from app.core.config import load_config
 from app.services.autonomy_policy import DEFAULT_ENABLED_OPERATIONS, PolicyRequest, TrustedWorkScope
 from app.services.local_editor_session import LocalEditorSession
 from app.services.local_editor_workspace import LocalEditorWorkspace
+from app.services.local_editor_reconciliation import LocalEditorReconciler
 from app.tools.local_editor_contract import EditorScope, MAX_SOURCE_BYTES, source_digest
 
 
@@ -54,6 +55,8 @@ def review(workspace, preview, *, scope_id=None, input_fn=input):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Explicit trusted-local editor; default disabled.")
     parser.add_argument("--run", action="store_true")
+    parser.add_argument("--reconcile-only", action="store_true",
+                        help="Observe/review unresolved edits; this host cannot deliver source edits")
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--project")
     parser.add_argument("--place-name")
@@ -89,7 +92,11 @@ def main(argv=None):
     scopes = tuple(TrustedWorkScope(str(uuid4()), scope.project_name, "studio.replace_script_source", path,
         datetime.now(timezone.utc)+timedelta(minutes=10)) for path,_ in scope.targets) if args.approved_work_scope else ()
     scope_ids = {s.target_prefix:s.scope_id for s in scopes}
-    with LocalEditorSession(scope, args.data_dir, enabled=True, read_port=args.read_port, editor_port=args.editor_port) as session:
+    with LocalEditorSession(scope, args.data_dir, enabled=True, read_port=args.read_port, editor_port=args.editor_port,
+                            reconcile_only=args.reconcile_only) as session:
+        if args.reconcile_only:
+            reconciliation_console(session, policy)
+            return 0
         workspace = LocalEditorWorkspace(session, policy, trusted_scopes=scopes)
         print("Read/editor ports:", session.read_server.port, session.editor_server.port)
         print("Temporary pairing code (keep local):", session.local_pairing_code)
@@ -137,6 +144,47 @@ def main(argv=None):
                 # available through exact source-free journal rows.
                 print("Operation refused:", type(exc).__name__)
     return 0
+
+
+def reconciliation_console(session, policy, *, input_fn=input):
+    reconciler = LocalEditorReconciler(session, policy)
+    print("READ-ONLY RECONCILIATION: no edit dispatch; arming cannot enable writes.")
+    print("Read/editor ports:", session.read_server.port, session.editor_server.port)
+    print("Temporary pairing code (keep local):", session.local_pairing_code)
+    print("Commands: pending, inspect TRANSACTION_ID, ack REVIEW_ID, stop")
+    try:
+        while True:
+            try:
+                parts = input_fn("reconcile> ").strip().split()
+                if not parts:
+                    continue
+                if parts[0] in {"stop", "exit"}:
+                    break
+                if parts == ["pending"]:
+                    print(json.dumps([{k: row[k] for k in ("transaction_id", "project", "target", "state")}
+                        for row in session.journal.unresolved()]))
+                elif len(parts) == 2 and parts[0] == "inspect":
+                    shown = reconciler.inspect(parts[1])
+                    print("Current observed source (untrusted content):")
+                    print(shown.current_source)
+                    print("Project/target:", shown.project, "/".join(shown.target))
+                    print("Original outcome:", shown.original_state, "Current observation:", shown.classification)
+                    print("Observed SHA-256:", shown.observed_sha256)
+                    print("Review ID:", shown.review_id)
+                    print("Exact acknowledgement:", shown.confirmation)
+                    print("Acknowledgement does not prove who edited the source or approve a new edit.")
+                elif len(parts) == 2 and parts[0] == "ack":
+                    result = reconciler.confirm(parts[1], confirmation=input_fn("Exact acknowledgement> "))
+                    print(json.dumps(result.__dict__))
+                    print("This host stays read-only. Stop and start a normal host for any new reviewed edit.")
+                else:
+                    print("Unknown or incomplete command.")
+            except (EOFError, KeyboardInterrupt):
+                break
+            except Exception as exc:
+                print("Reconciliation refused:", type(exc).__name__)
+    finally:
+        reconciler.cancel()
 
 
 if __name__ == "__main__":

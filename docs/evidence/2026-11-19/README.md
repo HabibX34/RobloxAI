@@ -88,3 +88,65 @@ assume that location. Their earlier status/catch corrections are described
 above. These are controlled public-fixture diagnostics, not product launchers.
 The [implementation manifest](editor-milestone-source-manifest.json) records
 exact source/package hashes, unchanged connection pins and actual local counts.
+
+## Same-journal reconciliation and supported source classes
+
+- [22 warning-strict reconciliation checks](reconciliation-focused-initial.txt).
+- [Combined warning-strict acceptance](editor-reconciliation-warning-strict.txt):
+  **91 passed / 28 subtests in 23.14s**.
+- [Corrected full Windows suite](windows-editor-reconciliation-final-suite.txt):
+  **4,778 passed / 20 skipped / 214 subtests in 246.22s**.
+- [First full run, retained failure](windows-editor-reconciliation-full-suite.txt):
+  Windows aborted an old split-frame request while the strict rehearsal server
+  rejected `/v2/pair` early. [Fixture evidence](rehearsal-fixture-follow-up.json)
+  verifies all 13 original test-function ASTs/assertions unchanged. Only the
+  two client helpers changed to complete header/body frames; production
+  rehearsal sources did not change. The focused import/log-path setup issues
+  described in the guide are not counted as full passes.
+- [First editor commit hosted CI](github-editor-first-milestone-ci.json): all
+  four Windows/Ubuntu Python 3.11/3.14 jobs passed on `e1b4ef2`. This record
+  deliberately excludes later reconciliation source, whose CI follows.
+
+[Native reconciliation](native-editor-reconciliation.json) used the original
+private journal, migrated schema 1 to 2 and preserved all eight edit rows.
+Wrong acknowledgement kept one unresolved record. The exact reviewed
+transaction/hash/classification plus a second fresh read appended one source-free
+record, releasing quarantine while keeping edit delivery disabled. Direct
+command offers were refused before and after acknowledgement. This is a
+trusted-operator test confirmation, not a claim that a human typed it or that
+the old write's execution was proven.
+
+[A separate normal host](native-editor-recovered-restore.json) then started on
+that same journal and restored B from its original private backup via a **new**
+registered/approved-scope transaction. The original unknown row stayed identical.
+[Separate Studio read witnesses](native-editor-reconciliation-separate-witnesses.json)
+confirmed B's proposal before acknowledgement and A/B baseline after restore.
+[Passive recovery audit](native-editor-final-recovery-audit.json) verified all
+nine backups, one append-only reconciliation, zero unresolved records, no
+dispatcher/offer on restart and unchanged journal bytes. The earlier eight-row
+quarantine proof remains a separate historical checkpoint.
+
+For supported class coverage, only two additional public fixtures were created
+in this same disposable place: `ServerStorage/RobloxAI_Script_Fixture` (Script)
+and `ServerStorage/RobloxAI_LocalScript_Fixture` (LocalScript), both disabled
+before testing and throughout. A separately displayed exact scope selected
+only those objects. [Native class results](native-editor-script-classes.json)
+and [separate MCP witnesses](native-editor-script-class-witnesses.json) record
+real apply/restore for both. All four fixtures are at baseline in Edit mode;
+no gameplay, require, save or publish occurred. The original cloud game stayed
+outside every mutation scope. The exact installed Lua/package did not change.
+
+Final controlled diagnostic code is retained as text: [reconciliation/restore
+host](native-editor-reconciliation-host.py.txt), [nine-row passive audit](native-editor-final-audit.py.txt)
+and [disabled-class host](native-editor-class-host.py.txt). These ran from the
+same `buffer/native-editor-2026-11-19/` location and reused its private-root
+pointer; the private directory itself and credentials were not committed.
+
+After class coverage, the [final 13-row audit](native-editor-final-class-audit.json)
+verified all 13 private backups, the preserved original unknown row, one
+reconciliation, zero unresolved rows, unchanged passive-restart journal bytes
+and no queued action. Its [diagnostic](native-editor-final-class-audit.py.txt)
+preserves the earlier nine-row audit separately. The final
+[reconciliation source manifest](editor-reconciliation-source-manifest.json)
+pins every current editor/reconciliation source/test file and the unchanged
+native package and ten historical dependencies.

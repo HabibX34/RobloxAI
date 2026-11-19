@@ -1,5 +1,28 @@
 # RobloxAI — full completion plan for Steps 18–20
 
+## Current choice-A implementation — 19 November 2026
+
+The user selected [trusted local Studio, choice A](STEP18/RELEASE_TRUST_DECISION.md).
+The older strict platform-attestation/atomic-revocation prerequisites below
+are historical, not blockers for this supported local contract. The ten old
+connection pins and their reports remain unchanged. A separately versioned
+[trusted local editor](STEP18/TRUSTED_LOCAL_EDITOR.md) now has real native
+apply/restore, policy/scope/Instance/source refusal and lost-result quarantine
+evidence. [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) carries the
+first milestone; its four hosted jobs passed. Reviewed same-journal
+reconciliation and conditional restore now passed full local/native acceptance;
+their source is awaiting a separate hosted CI pass before Step 18 closure.
+
+Next, integrate the existing cumulative job runtime with actual edit/verify and
+bounded tests/diagnosis/repair. General persistence, decision review, plugin
+UI, audit/retention, adversarial hardening and release validation retain their
+own open acceptance criteria. No stage is completed by historical or predicted
+test counts. The user requested continued work through all 28 steps, stopping
+only for a necessary unresolved question. The current supported source-edit
+scope has native ModuleScript, disabled Script and disabled LocalScript
+apply/restore evidence. General test/repair and durable job acceptance remain
+separate from that write boundary.
+
 ## Development checkpoint — 15 November 2026
 
 The [current status](IMPLEMENTATION_STATUS.md) and [development log](DEVELOPMENT_LOG.md)

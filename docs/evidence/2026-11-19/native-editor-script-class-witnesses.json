@@ -1,0 +1,43 @@
+{
+  "schema": "robloxai-native-editor-separate-read-witnesses-v1",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "trust_model": "A",
+  "independently_attested": false,
+  "observations": [
+    {
+      "case": "Script_apply",
+      "source_matches_proposal": true,
+      "disabled": true,
+      "edit_mode": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "Script_restore",
+      "source_matches_baseline": true,
+      "disabled": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "LocalScript_apply",
+      "source_matches_proposal": true,
+      "disabled": true,
+      "edit_mode": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "LocalScript_restore",
+      "source_matches_baseline": true,
+      "disabled": true,
+      "separate_mcp_read": true
+    },
+    {
+      "case": "final_four_fixtures",
+      "all_sources_match_baselines": true,
+      "Script_disabled": true,
+      "LocalScript_disabled": true,
+      "edit_mode": true,
+      "children": 4,
+      "separate_mcp_read": true
+    }
+  ]
+}

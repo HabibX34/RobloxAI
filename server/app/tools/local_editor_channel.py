@@ -53,14 +53,17 @@ class LocalEditorChannel:
     or platform attestation. A lost/changed read session revokes this channel.
     """
     def __init__(self, bridge, scope, *, enabled=False, clock=time.monotonic, pairing_token=None,
-                 read_fresh_seconds=10):
+                 read_fresh_seconds=10, allow_commands=True):
         if type(bridge) is not StudioBridge or type(scope) is not EditorScope:
             raise TypeError("real_bridge_and_explicit_scope_required")
         if type(enabled) is not bool:
             raise TypeError("explicit_editor_opt_in_required")
+        if type(allow_commands) is not bool:
+            raise TypeError("explicit_delivery_mode_required")
         if type(read_fresh_seconds) not in (int, float) or not 1 <= read_fresh_seconds <= 30:
             raise EditorError("bounded_read_activity_window_required")
         self.enabled, self.bridge, self.scope = enabled, bridge, scope
+        self._allow_commands = allow_commands
         self._read_fresh_seconds = read_fresh_seconds
         self._clock, self._lock = clock, RLock()
         self._pairing_token = pairing_token or secrets.token_urlsafe(32)
@@ -80,6 +83,10 @@ class LocalEditorChannel:
     @property
     def pairing_token_for_local_console_only(self):
         return self._pairing_token
+
+    @property
+    def allow_commands(self):
+        return self._allow_commands
 
     def _read_session(self):
         # Reviewed private-state dependency, isolated from the historical
@@ -177,6 +184,8 @@ class LocalEditorChannel:
     def offer(self, command, *, deadline, guard, before_delivery):
         """Trusted Python-only ingress; never exposed as an HTTP endpoint."""
         with self._lock:
+            if not self.allow_commands:
+                raise EditorError("reconciliation_session_cannot_deliver_edits")
             self._current()
             if self._offer is not None or deadline <= self._clock() or not callable(guard) or not callable(before_delivery):
                 raise EditorError("editor_offer_refused")

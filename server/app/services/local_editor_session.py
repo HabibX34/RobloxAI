@@ -30,9 +30,12 @@ def private_directory(value):
 
 class LocalEditorSession:
     def __init__(self, scope, directory, *, enabled=False, read_port=8765, editor_port=8767,
-                 read_token=None, editor_token=None):
+                 read_token=None, editor_token=None, reconcile_only=False):
         if type(enabled) is not bool or not enabled or type(scope) is not EditorScope:
             raise EditorError("explicit_trusted_local_editor_opt_in_required")
+        if type(reconcile_only) is not bool:
+            raise EditorError("explicit_reconciliation_mode_required")
+        self.reconcile_only = reconcile_only
         self.scope, self.root = scope, private_directory(directory)
         if read_port == editor_port and read_port != 0:
             raise EditorError("separate_read_and_editor_ports_required")
@@ -47,11 +50,12 @@ class LocalEditorSession:
         self.owner.acquire()
         try:
             self.journal = LocalEditorJournal(self.root)
-            if self.journal.unresolved():
+            if self.journal.unresolved() and not reconcile_only:
                 raise EditorError("unresolved_editor_intent_blocks_restart_before_listeners")
             self.vault = BackupVault(self.root / "backups")
             self.bridge = StudioBridge(pairing_token=read_token)
-            self.channel = LocalEditorChannel(self.bridge, scope, enabled=True, pairing_token=editor_token)
+            self.channel = LocalEditorChannel(self.bridge, scope, enabled=True, pairing_token=editor_token,
+                                              allow_commands=not reconcile_only)
             self.read_server = ExclusiveLocalStudioBridgeServer(self.bridge, port=read_port)
             self.editor_server = LocalEditorServer(self.channel, port=editor_port)
             self.read_server.start()
@@ -69,6 +73,8 @@ class LocalEditorSession:
         return self.bridge.pairing_token + "|" + self.channel.pairing_token_for_local_console_only
 
     def dispatcher(self, gate):
+        if self.reconcile_only:
+            raise EditorError("reconciliation_session_has_no_editor_dispatcher")
         if self.editor is not None or gate._vault is not self.vault:
             raise EditorError("one_matching_backup_graph_required")
         self.editor = TrustedLocalEditor(gate, self.channel, self.journal, lock_dir=self.root / "locks")

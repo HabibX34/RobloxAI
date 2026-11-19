@@ -1,0 +1,26 @@
+{
+  "schema": "robloxai-native-editor-separate-read-witnesses-v1",
+  "studio_id": "bc934eae-ba3f-4d3c-b5a9-671a96988a2c",
+  "trust_model": "A",
+  "independently_attested": false,
+  "observations": [
+    {
+      "case": "read_only_reconciliation_before_ack",
+      "A_matches_baseline": true,
+      "B_matches_proposal": true,
+      "separate_mcp_read": true,
+      "edit_mode": true
+    },
+    {
+      "case": "reconciled_new_transaction_restore",
+      "A_matches_baseline": true,
+      "B_matches_baseline": true,
+      "separate_mcp_read": true,
+      "edit_mode": true,
+      "children": 2,
+      "place_id": 0,
+      "universe_id": 0,
+      "name": "Place1"
+    }
+  ]
+}

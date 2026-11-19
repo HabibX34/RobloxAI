@@ -36,6 +36,32 @@ catch were corrected; their original records are retained. Supported
 reconciliation and broader Steps 18–20 integration follow. See the
 [native evidence](evidence/2026-11-19/README.md).
 
+The next increment implements explicit read-only uncertainty reconciliation.
+Schema 2 preserves every old edit row and appends the operator's current
+observation after two fresh reads, pinned context and an exact acknowledgement.
+The normal editor still refuses unresolved history; the reconciliation host
+independently rejects all edit offers and cannot construct a dispatcher.
+Migration/downgrade, bad confirmation, changed source/intent, policy, expiry,
+stop, concurrency, corrupt backup/history and HTTP-route boundaries passed.
+
+All 22 new focused tests passed. The first full run exposed an older rehearsal
+client's split-frame Windows early-close reset. Both fixture helpers now send
+complete frames; all 13 original test-function ASTs and strict assertions are
+identical. Combined warning-strict acceptance passed 91 tests / 28 subtests
+(23.14s), and corrected full Windows regression passed **4,778 tests / 20 skips /
+214 subtests in 246.22s**. Failed and successful logs are retained.
+
+Native same-journal reconciliation migrated schema 1 to 2 preserving the old
+eight rows. A bad acknowledgement retained quarantine. The correct displayed
+transaction/hash/classification and second read appended one observation,
+with delivery still disabled. A new normal session restored B conditionally
+from its original backup using a new transaction, preserving the unknown row.
+Passive restart sent no action. Disabled Script and LocalScript fixtures then
+passed source apply/restore with separate MCP read witnesses. All four sources
+are baseline; Script/LocalScript stayed disabled. No gameplay/save/publish or
+cloud game edit occurred. Hosted CI passed all four jobs on first commit
+`e1b4ef2`; reconciliation source requires its own hosted pass before merge.
+
 ## 15 November 2026 — Source sync and runnable local foundation
 
 ### Inputs and scope

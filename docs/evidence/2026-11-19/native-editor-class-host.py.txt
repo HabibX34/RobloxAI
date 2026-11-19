@@ -1,0 +1,67 @@
+"""Native source-only checks for disabled Script and LocalScript fixtures."""
+from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+
+REPO=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(REPO/'server'))
+from app.services.autonomy_policy import DEFAULT_ENABLED_OPERATIONS, TrustedWorkScope
+from app.services.local_editor_session import LocalEditorSession
+from app.services.local_editor_workspace import LocalEditorWorkspace
+from app.tools.local_editor_contract import EditorScope
+
+root=Path((Path(__file__).parent/'private-root.txt').read_text(encoding='utf-8'))
+targets=((('ServerStorage','RobloxAI_Script_Fixture'),'Script'),
+         (('ServerStorage','RobloxAI_LocalScript_Fixture'),'LocalScript'))
+scope=EditorScope('RobloxAI_Disposable',targets,0,0,'Place1',True)
+config={'assistant':{'require_approval':True,'autonomy':{
+    'enabled_operations':sorted(DEFAULT_ENABLED_OPERATIONS|{'studio.replace_script_source'}),
+    'writable_projects':[scope.project_name],'max_run_seconds':1800}}}
+scopes=tuple(TrustedWorkScope('reviewed-native-'+kind,scope.project_name,'studio.replace_script_source',target,
+    datetime.now(timezone.utc)+timedelta(minutes=15)) for target,kind in targets)
+report={'schema':'robloxai-native-disabled-script-class-acceptance-v1','public_fixture_pairing_credentials':True,
+    'studio_id':'bc934eae-ba3f-4d3c-b5a9-671a96988a2c','events':[],'listener_closed':False}
+report_path=REPO/'docs/evidence/2026-11-19/native-editor-script-classes.json'
+def save(): report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+def record(command,**facts):
+    event={'command':command,'at':datetime.now(timezone.utc).isoformat(),**facts}
+    report['events'].append(event)
+    save()
+    print(json.dumps(event),flush=True)
+backups={}
+session=None
+try:
+    session=LocalEditorSession(scope,root,enabled=True,read_port=8765,editor_port=8767,
+        read_token='R'*48,editor_token='E'*48)
+    workspace=LocalEditorWorkspace(session,config,trusted_scopes=scopes)
+    save()
+    print('NATIVE_CLASS_HOST_LISTENING_PUBLIC_FIXTURE_CODE_R48_PIPE_E48',flush=True)
+    for line in sys.stdin:
+        command=line.strip()
+        if command=='stop': break
+        try:
+            operation,_,kind=command.partition(' ')
+            index={'Script':0,'LocalScript':1}[kind]
+            target=targets[index][0]
+            if operation=='apply':
+                preview=workspace.propose(target,f'-- RobloxAI disabled {kind} fixture\nlocal fixtureValue = 2\n')
+            elif operation=='restore':
+                preview=workspace.propose_restore(backups[kind])
+            else: raise ValueError('Unsupported command')
+            result=workspace.editor.finish(workspace.editor.prepare(preview.preview_id,scope_id=scopes[index].scope_id))
+            if operation=='apply' and result.outcome=='verified': backups[kind]=result.backup_id
+            record(command,result=asdict(result),script_class=preview.script_class,
+                backup_matches_baseline=session.vault.load(result.backup_id).original_source==preview.original_source)
+        except Exception as exc:
+            record(command,error_type=type(exc).__name__)
+finally:
+    if session is not None:
+        session.close()
+        report['listener_closed']=True
+        report['journal_rows']=len(session.journal.rows())
+        report['unresolved']=len(session.journal.unresolved())
+        report['resolution_count']=len(session.journal.resolutions())
+    save()
+    print('NATIVE_CLASS_HOST_CLOSED',flush=True)

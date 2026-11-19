@@ -1,0 +1,43 @@
+from hashlib import sha256
+import json
+from pathlib import Path
+import socket
+import sys
+
+REPO=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(REPO/'server'))
+from app.services.local_editor_session import LocalEditorSession
+from app.services.v2_connection_evidence import checked_sources
+from app.tools.local_editor_contract import EditorScope
+
+root=Path((Path(__file__).parent/'private-root.txt').read_text(encoding='utf-8'))
+scope=EditorScope('RobloxAI_Disposable',tuple((('ServerStorage','RobloxAI_Scoped_Test_'+x),'ModuleScript') for x in ('A','B')),0,0,'Place1',True)
+prior=json.loads((REPO/'docs/evidence/2026-11-19/native-editor-reconciliation.json').read_text(encoding='utf-8'))
+original=prior['original_unknown_row']
+path=root/'trusted_local_editor.sqlite3'
+before=sha256(path.read_bytes()).hexdigest()
+with LocalEditorSession(scope,root,enabled=True,read_port=0,editor_port=0) as host:
+    rows=host.journal.rows()
+    resolutions=host.journal.resolutions()
+    report={'schema':'robloxai-native-editor-final-recovery-audit-v1',
+        'normal_restart_succeeded':True,'same_journal':True,'original_unknown_preserved':next(r for r in rows if r['transaction_id']==original['transaction_id'])==original,
+        'row_count':len(rows),'unresolved_count':len(host.journal.unresolved()),'resolution_count':len(resolutions),
+        'all_backups_hash_verified':all(host.vault.load(r['backup_id']).expected_sha256==r['expected_sha256'] for r in rows),
+        'backup_count':len(host.vault.list_ids()),'no_dispatcher_or_offer_on_restart':host.editor is None and host.channel._offer is None,
+        'no_plugin_connected':not host.bridge.connected,'historical_pins_unchanged':len(checked_sources()),
+        'journal_sha256_before':before}
+report['journal_sha256_after']=sha256(path.read_bytes()).hexdigest()
+report['journal_unchanged_by_passive_restart']=report['journal_sha256_before']==report['journal_sha256_after']
+report['both_standard_ports_closed']=True
+for port in (8765,8767):
+    try:
+        channel=socket.create_connection(('127.0.0.1',port),timeout=.5)
+    except OSError: pass
+    else:
+        channel.close()
+        report['both_standard_ports_closed']=False
+(REPO/'docs/evidence/2026-11-19/native-editor-final-class-audit.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print(json.dumps(report))
+assert report['row_count']==13 and report['unresolved_count']==0 and report['resolution_count']==1 and report['backup_count']==13
+assert all(report[k] for k in ('normal_restart_succeeded','original_unknown_preserved','all_backups_hash_verified',
+    'no_dispatcher_or_offer_on_restart','journal_unchanged_by_passive_restart','both_standard_ports_closed'))
