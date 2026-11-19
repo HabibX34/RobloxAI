@@ -1,5 +1,25 @@
 # Current implementation status
 
+## Owned workflow candidate — 19 November 2026
+
+The next candidate adds a real bounded ModuleScript read/model/edit/test/repair
+loop, cumulative durable jobs and current operator decisions, and native test
+workers held in kill-on-close Windows Job Objects. The installed editor and ten
+historical connection pins are unchanged. Actual local-model/native acceptance
+passed with approvals enabled, including an abrupt controller crash followed by
+same-job recovery without replay, retained charges/deadline, a new repair, and
+three passing cases. Focused warning-strict regression: **77 passed / 1 skipped**.
+The full Windows suite passed **4,855 tests / 21 skips / 214 subtests in
+258.08s**; its 16-file source freeze and ten historical pins were unchanged.
+Integration and exact-head hosted CI remain pending.
+The count stays **21/28**. [Workflow guide](STEP19/MODULE_WORKFLOW.md),
+[recovery](STEP20/WORKFLOW_RECOVERY.md), [native tests](STEP24/OWNED_NATIVE_TESTS.md).
+
+An additional approvals-disabled live workflow test was rejected by automatic
+approval review and was not run. An explicit user question remains pending;
+development continues with approvals enabled. Studio UI, audit/retention,
+hardening and release validation retain their separate open acceptance work.
+
 ## Step 18 integrated — 19 November 2026
 
 **21 of 28 numbered steps are complete.** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32)

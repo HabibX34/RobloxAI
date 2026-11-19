@@ -1,0 +1,143 @@
+{
+  "schema": "robloxai-native-worker-fault-acceptance-v1",
+  "public_fixture_setup": true,
+  "existing_studio_selected": false,
+  "results": [
+    {
+      "experiment": "module_error",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "94a04844-05a3-4021-a041-c89e7df943ad",
+        "module_sha256": "7364732c71ad9d8baecc4637c75b9886461afe7d93740afe7d9c06c4bc0120ff",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "failed",
+        "cases": [
+          {
+            "id": "ValueIsOne",
+            "status": "failed",
+            "assertions": 0,
+            "reason": "module_load_failed"
+          }
+        ],
+        "reason": "cases_complete",
+        "cleanup_confirmed": true,
+        "created_pid": 23564,
+        "seconds": 12.629
+      }
+    },
+    {
+      "experiment": "syntax_error",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "732ebdc4-1e98-4b19-bafd-c0952d0ab04e",
+        "module_sha256": "6ab379fa48ce513012bdadfa90a3146957f67b4f1f896807e10a9c9097cb3fa3",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 16232,
+        "seconds": 11.018
+      }
+    },
+    {
+      "experiment": "zero_assertions",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "4a1d6203-bf21-4735-8b93-468975d6fcc5",
+        "module_sha256": "235b54374572c2763a7cdd006f2d176993f36dcf4cfaef06e3a514c8cf798fdb",
+        "suite_sha256": "ac4d88f7eeefceafde930c51fca38e2674295693a6155b197f2541ae337373dd",
+        "outcome": "failed",
+        "cases": [
+          {
+            "id": "NoChecks",
+            "status": "failed",
+            "assertions": 0,
+            "reason": "no_assertions"
+          }
+        ],
+        "reason": "cases_complete",
+        "cleanup_confirmed": true,
+        "created_pid": 40368,
+        "seconds": 11.216
+      }
+    },
+    {
+      "experiment": "forged_console_result",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "ac4f2d07-2c77-4799-b4ce-07b156d6f577",
+        "module_sha256": "acafa79800f054b07b31ca08850cc1a390367dbd2da731ca1c2cb3f79412f545",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "exactly_one_native_result_required",
+        "cleanup_confirmed": true,
+        "created_pid": 36664,
+        "seconds": 11.807
+      }
+    },
+    {
+      "experiment": "early_end_test",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "5615c029-e532-46a9-82ba-57cce2da3e2d",
+        "module_sha256": "7eecc1445838ec4437c74c507db0e90e826b84dd81ad005185825e88781a811e",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 41424,
+        "seconds": 11.098
+      }
+    },
+    {
+      "experiment": "protected_source",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "3340228a-d041-4fe7-a72f-44bb49a65cad",
+        "module_sha256": "2ce162e2b3184a647a95a90bdccc5a47ace571c911403080a2db5f56ff97223c",
+        "suite_sha256": "185e71476ed420a404823aceccdfb04e8e01ef00ffdf27054274b667d814d312",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 2432,
+        "seconds": 11.972
+      }
+    },
+    {
+      "experiment": "non_yielding_timeout",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "5b031498-b31f-43ed-bc5a-dd600fbea10c",
+        "module_sha256": "a0508182da5d8d970175691f86e4a8d297db70c18c88ed3a44c9995df34a4c1a",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 35776,
+        "seconds": 10.392
+      },
+      "actual_server_busy_marker_observed": false
+    },
+    {
+      "experiment": "non_yielding_cancel",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "973a5f66-3832-4a5d-b166-f972fe7076de",
+        "module_sha256": "71dff77fea7e3764d6bb1c3f4e86b0ad2f4c69463a33ba536754105cf3550555",
+        "suite_sha256": "0e6cfd2062e57987d0abba44e32fd42d0d649919444d120a2e2ca4ab7b6bf34b",
+        "outcome": "cancelled",
+        "cases": [],
+        "reason": "operator_cancelled",
+        "cleanup_confirmed": true,
+        "created_pid": 42740,
+        "seconds": 20.249
+      },
+      "actual_server_busy_marker_observed": true
+    }
+  ]
+}

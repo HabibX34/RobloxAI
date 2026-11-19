@@ -1,0 +1,43 @@
+{
+  "schema": "robloxai-owned-workflow-source-manifest-v1",
+  "source_sha256_lf": {
+    "examples/arithmetic-module-tests.json": "5bb25d8935bce6c73ebdaef8ea8f3c180551f4dc2821c62c7dbb4c2464521164",
+    "server/app/services/autonomy_policy.py": "c3f01ddfbae97fb3447ac1321e69cae36909b60688c486fd0538dc1d40aaddfe",
+    "server/app/services/local_editor_workspace.py": "af8463fddcc3258d54bba74535871942fd3037ddd657f82b6a413168bb39f362",
+    "server/app/services/module_workflow.py": "4865ae7995518778cc57f0536fcde5698f51c4e66fe13e8e5a730c2166f0b7f1",
+    "server/app/services/native_studio_tests.py": "1a84a485e46e0ab952cb5fa2392ff8fb77d00ca9053d05f374be82a4fad25055",
+    "server/app/services/owned_windows_process.py": "4d965f84c01a0f32faad95a17f428784deb9691fbb836ae6982359a9fcefd224",
+    "server/app/services/workflow_review_inbox.py": "08e733da207c01d81ff593049899424013c759c35c552f8381650d9e7e8c6469",
+    "server/app/storage/inspection_runtime_store.py": "b5685614dce0c9b40ba53dba78e89e2cda3ddac0ca5fa3b056bc135a19b2e373",
+    "server/app/storage/workflow_artifacts.py": "6de51752f74d2b6bd7be2c14d7c787dfa04d09c05c439701dd103d9928e34793",
+    "server/app/storage/workflow_job_store.py": "12e275be6a346fbf79706da42f4e225f34a28286cf540ed5f53158be11da0894",
+    "server/tests/test_module_workflow.py": "07538a3e1ae7188f29862199aeff119ebeb57b835464a54bf37fb2b053e13cab",
+    "server/tests/test_module_workflow_console.py": "0c9d8824cb5e7ed417189059465416d06d2341afe6918e8212294cdc5ab18d6b",
+    "server/tests/test_native_studio_tests.py": "1aeb45def88f5d8668dc1a9ccf09b1c2b0fc81cb7d09e93415f83a8400ca8868",
+    "server/tests/test_owned_windows_process.py": "e224448a07f87601769a522ab2e8b45224b36670071c7fb91580c2c1dd0534a0",
+    "server/tests/test_workflow_job_store.py": "213b5339b131c7039ca8f0f667d28231a9c00cbd41d192737e41343708a2d29a",
+    "server/try_module_workflow.py": "cc3fd57cf60a1821a75e13869ef3baa87326fe79d8623ff0d43e4c41e331c61b"
+  },
+  "historical_connection_pins": {
+    "server/app/services/v2_connection_lab.py": "4a2277d841198b7ad4d8858ca8e367e98aee8ae951810caa30937ad7712711d7",
+    "server/app/services/v2_host_binding.py": "893c22b67506c55315b5a459d72360639ecc5e91dcb35a8ee8003b4cfae71bb4",
+    "server/app/services/readonly_bridge_snapshot.py": "aa48c960a220a432300ca12eaafc23bfedacd81c4714f7531f9642b0449104c7",
+    "server/app/tools/studio_bridge.py": "2e1ff91e7dc1a6dd6366b3163060a119faf87ac8e00cc2e4e0e615aa3bcdb80c",
+    "server/app/tools/studio_contract.py": "4f498761b4ab9e2fa06d7a5daabee626f12d79b88bfa2e70a80eba11269e5b73",
+    "server/app/tools/v2_session_prototype.py": "236aaf11d61f2ad9ea0b3dbde163d84ae39ff5c0454f007fc187175cb5a6c1d2",
+    "server/try_v2_connection_peer_source.py": "8344d22d1d7f57c33f64a4cf29c7114fd47240a59b0e35abc6f64a6608cfba10",
+    "studio_plugin/RobloxAI_V2_Connection_Peer_Disabled.lua": "acb4292339962772fa1a972ac568462672cf093340c4e509deeb136ea514025c",
+    "studio_plugin/RobloxAI_Bridge.lua": "12a3ebf155d22767c713bb750ae18e690d95ba400b5e38058af3778f9fec240e",
+    "server/try_v2_connection_lab.py": "8a425abe70a3211f7f1e5e5f78aeebda7aea09e1d1ac2a61c6bf0a576967b9cd"
+  },
+  "editor_package_sha256_bytes": "9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d",
+  "full_suite_log": "owned-workflow-final-suite.txt",
+  "full_suite_result": {
+    "passed": 4855,
+    "skipped": 21,
+    "subtests_passed": 214,
+    "seconds": 258.08,
+    "exit_code": 0
+  },
+  "no_runtime_test_source_changed_during_final_suite": true
+}

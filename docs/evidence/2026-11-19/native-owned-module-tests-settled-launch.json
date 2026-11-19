@@ -1,0 +1,75 @@
+{
+  "schema": "robloxai-native-worker-acceptance-v1",
+  "public_fixture_setup": true,
+  "existing_studio_selected": false,
+  "results": [
+    {
+      "experiment": "intentionally_failing",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "cd108c10-4e12-4ef7-9d14-c9b0f2893e7e",
+        "module_sha256": "b1f4b1dacfb39e8712d8759967aee1d0073dd4ffd98609adb822d0ea113e7757",
+        "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+        "outcome": "failed",
+        "cases": [
+          {
+            "id": "Positive",
+            "status": "failed",
+            "assertions": 1,
+            "reason": "case_failed"
+          },
+          {
+            "id": "Negative",
+            "status": "failed",
+            "assertions": 1,
+            "reason": "case_failed"
+          },
+          {
+            "id": "Zero",
+            "status": "passed",
+            "assertions": 1,
+            "reason": "checks_passed"
+          }
+        ],
+        "reason": "cases_complete",
+        "cleanup_confirmed": true,
+        "created_pid": 42856,
+        "seconds": 15.832
+      }
+    },
+    {
+      "experiment": "corrected",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "3327a490-8a5a-40f0-9180-ac8c82c28233",
+        "module_sha256": "235b9082e5d9ef8dabcfa0173f5afbe47149b4af1e2923d18a99a5b110e0939c",
+        "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+        "outcome": "passed",
+        "cases": [
+          {
+            "id": "Positive",
+            "status": "passed",
+            "assertions": 1,
+            "reason": "checks_passed"
+          },
+          {
+            "id": "Negative",
+            "status": "passed",
+            "assertions": 1,
+            "reason": "checks_passed"
+          },
+          {
+            "id": "Zero",
+            "status": "passed",
+            "assertions": 1,
+            "reason": "checks_passed"
+          }
+        ],
+        "reason": "cases_complete",
+        "cleanup_confirmed": true,
+        "created_pid": 38800,
+        "seconds": 11.993
+      }
+    }
+  ]
+}

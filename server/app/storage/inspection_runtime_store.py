@@ -39,6 +39,14 @@ class InspectionRuntimeStoreMixin:
     Hash chaining detects inconsistent history, not a hostile machine owner.
     """
 
+    # Trusted class-level storage adapters only. General jobs reuse the exact
+    # reservation/validation engine in their own database; no model input can
+    # select a SQL identifier, ledger, owner or schema version.
+    _runtime_event_table = 'inspection_runtime_events'
+    _runtime_job_table = 'inspection_jobs'
+    _runtime_attempt_table = 'inspection_job_attempts'
+    _runtime_min_schema = 11
+
     @staticmethod
     def _upgrade_runtime(db):
         db.execute('''CREATE TABLE inspection_runtime_events (
@@ -57,23 +65,23 @@ class InspectionRuntimeStoreMixin:
         db.execute('DROP TABLE inspection_runtime_events')
         db.execute('PRAGMA user_version = 10')
 
-    @staticmethod
-    def _runtime_owner(db, attempt_id):
-        owner = db.execute('''SELECT a.*, j.intent_fingerprint FROM inspection_job_attempts a
-            JOIN inspection_jobs j ON j.job_id = a.job_id WHERE a.attempt_id = ?''', (attempt_id,)).fetchone()
+    @classmethod
+    def _runtime_owner(cls, db, attempt_id):
+        owner = db.execute(f'''SELECT a.*, j.intent_fingerprint FROM {cls._runtime_attempt_table} a
+            JOIN {cls._runtime_job_table} j ON j.job_id = a.job_id WHERE a.attempt_id = ?''', (attempt_id,)).fetchone()
         if owner is None or owner['status'] != 'active' or db.execute(
-            'SELECT MAX(ordinal) FROM inspection_job_attempts WHERE job_id = ?', (owner['job_id'],)
+            f'SELECT MAX(ordinal) FROM {cls._runtime_attempt_table} WHERE job_id = ?', (owner['job_id'],)
         ).fetchone()[0] != owner['ordinal']:
             raise _error('Runtime requires the current active job attempt.')
         return owner
 
-    @staticmethod
-    def _runtime_read(db, job_id):
-        if db.execute('PRAGMA user_version').fetchone()[0] < 11:
+    @classmethod
+    def _runtime_read(cls, db, job_id):
+        if db.execute('PRAGMA user_version').fetchone()[0] < cls._runtime_min_schema:
             return None
-        job = db.execute('SELECT intent_fingerprint FROM inspection_jobs WHERE job_id = ?', (job_id,)).fetchone()
+        job = db.execute(f'SELECT intent_fingerprint FROM {cls._runtime_job_table} WHERE job_id = ?', (job_id,)).fetchone()
         previous = None
-        for row in db.execute('SELECT * FROM inspection_runtime_events WHERE job_id = ? ORDER BY sequence', (job_id,)):
+        for row in db.execute(f'SELECT * FROM {cls._runtime_event_table} WHERE job_id = ? ORDER BY sequence', (job_id,)):
             try:
                 state = json.loads(row['state_json'])
                 limits = JobRuntimeLimits(**state['limits'])
@@ -127,20 +135,20 @@ class InspectionRuntimeStoreMixin:
              'deadline_includes_downtime': True, 'can_authorize_execution': False,
              'quiescence_confirmed': False}
 
-    @staticmethod
-    def _runtime_append(db, state):
+    @classmethod
+    def _runtime_append(cls, db, state):
         if state['sequence'] > MAX_EVENTS:
             raise JobRuntimeBudgetError('job_event_limit')
         encoded = _json(state)
         digest = sha256(encoded.encode('ascii')).hexdigest()
-        db.execute('INSERT INTO inspection_runtime_events VALUES (?, ?, ?, ?, ?)', (
+        db.execute(f'INSERT INTO {cls._runtime_event_table} VALUES (?, ?, ?, ?, ?)', (
             state['job_id'], state['sequence'], state['attempt_id'], encoded, digest,
         ))
         return {**state, 'state_sha256': digest}
 
     def runtime_begin(self, attempt_id, limits):
         limits = JobRuntimeLimits(**limits)
-        with self._transaction(write=True, minimum_schema=11, existing_only=True) as db:
+        with self._transaction(write=True, minimum_schema=self._runtime_min_schema, existing_only=True) as db:
             owner = self._runtime_owner(db, attempt_id)
             if self._cancellation(db, owner['job_id']) is not None:
                 from app.storage.inspection_checkpoint_store import InspectionJobStopped
@@ -185,7 +193,7 @@ class InspectionRuntimeStoreMixin:
             raise ValueError('Invalid runtime event fields')
         if kind == 'phase' and type(values['phase']) is not str:
             raise ValueError('Invalid runtime transition')
-        with self._transaction(write=True, minimum_schema=11, existing_only=True) as db:
+        with self._transaction(write=True, minimum_schema=self._runtime_min_schema, existing_only=True) as db:
             owner = self._runtime_owner(db, attempt_id)
             state = self._runtime_read(db, owner['job_id'])
             if state is None or state['attempt_id'] != attempt_id:

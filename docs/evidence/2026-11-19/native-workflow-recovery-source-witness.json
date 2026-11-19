@@ -1,0 +1,17 @@
+{
+  "schema": "robloxai-native-recovery-independent-source-witness-v1",
+  "job_id": "15ccae97-d569-45ba-b315-fb13f9d2c129",
+  "method": "Separate Studio MCP source read followed by Node SHA-256, after resumed workflow completion",
+  "studio_id": "b44656a7-775c-45a6-b8bf-2d845e35f942",
+  "place_name": "RobloxAI_WorkflowAcceptance.rbxlx",
+  "place_id": 0,
+  "universe_id": 0,
+  "target": ["ServerStorage", "RobloxAI_Workflow_Fixture"],
+  "class_name": "ModuleScript",
+  "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+  "matches_completed_receipt": true,
+  "persisted_to_cloud": false,
+  "source_included": false,
+  "original_cloud_game_mutated": false,
+  "can_authorize_execution": false
+}

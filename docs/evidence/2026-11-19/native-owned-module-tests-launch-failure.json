@@ -1,0 +1,37 @@
+{
+  "schema": "robloxai-native-worker-acceptance-v1",
+  "public_fixture_setup": true,
+  "existing_studio_selected": false,
+  "results": [
+    {
+      "experiment": "intentionally_failing",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "89dbebdb-d5e7-4029-8bc1-bf94b7a05788",
+        "module_sha256": "b1f4b1dacfb39e8712d8759967aee1d0073dd4ffd98609adb822d0ea113e7757",
+        "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 36168,
+        "seconds": 10.598
+      }
+    },
+    {
+      "experiment": "corrected",
+      "receipt": {
+        "schema": "robloxai-owned-native-module-test-v1",
+        "request_id": "dac6dc27-c6a1-4d1c-9493-d4c97d246a58",
+        "module_sha256": "235b9082e5d9ef8dabcfa0173f5afbe47149b4af1e2923d18a99a5b110e0939c",
+        "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+        "outcome": "unknown",
+        "cases": [],
+        "reason": "uncorrelated_native_result",
+        "cleanup_confirmed": true,
+        "created_pid": 15156,
+        "seconds": 12.797
+      }
+    }
+  ]
+}

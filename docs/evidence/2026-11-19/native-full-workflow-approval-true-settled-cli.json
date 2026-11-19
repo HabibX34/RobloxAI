@@ -1,0 +1,583 @@
+{
+  "schema": "robloxai-native-full-workflow-acceptance-v1",
+  "public_fixture_setup": true,
+  "approval_required": true,
+  "operator_reviewed_scopes": true,
+  "first_draft_deliberately_fault_injected": true,
+  "actual_ollama_model": "ministral-3:14b",
+  "events": [
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "inspected",
+      "receipt_sha256": "ec6b0adab0d816a23c70f3d8cf6ed972f55da05c1efd781dd1dcc8549e4310bc"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "draft_intent",
+      "receipt_sha256": "434d69b31003799253c7f8067962af0ecc17005c679da8ea5bdd2462fe14608a"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "drafted",
+      "receipt_sha256": "8159545c0d16d3f85cb2ec5623b45f1cc9eff059023ccd234792646da3a9e652"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "edit_result",
+      "receipt_sha256": "cf2a726940e69c2bf1c8d0c0bc6d66480ba7abb5f6501427bc23673c8dc0f030"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "step_verified",
+      "receipt_sha256": "3bb889c9d73273431d8048c20c93e1e12a1a10ef851097cd47dd1e3001cd4fcd"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "test_intent",
+      "receipt_sha256": "8601f15d8a5d3d690eb1389a2a75958b1aaf8a03739d9035522e22de4edd6283"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "test_result",
+      "receipt_sha256": "dbda02a4e9af373018bb20201dcaa54d80b9645db63d4b5cc29314f611f53284"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "diagnosed",
+      "receipt_sha256": "027e06a23fd149659adc79ad021455bd1db84adbb2bbc3912f96e63f914b2554"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "draft_intent",
+      "receipt_sha256": "c8a37c578f685c0148f6b7a10ae5ec4133a54a5e4e90ddc827ed992596184545"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "drafted",
+      "receipt_sha256": "6cb4fa53c30379aac7b202eb1f8ff67acc63ef93f7d6c4669bc7ba7c72bf1d2e"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "edit_preview",
+      "receipt_sha256": "ae6c4fd82e0903477687596d140c5f3b692568496ecaa55d1685fde324b5ae37"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "edit_result",
+      "receipt_sha256": "1bf7b5701717dce125c38e831238c73e21e97c0966881f8a563b741926098079"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "test_intent",
+      "receipt_sha256": "3c5987ec2168713762653117b2c24f58651b5f3e3170779bc906da53698387d2"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "test_result",
+      "receipt_sha256": "fc3d484b8a0720441dac2ae1f9f53d0a7c4a70a6b71477368dc2ea4209943c31"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "step_verified",
+      "receipt_sha256": "e40d9957d2335d7a034256014ecf7587f1511501d6aa4c7a78a31f236a460553"
+    },
+    {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "kind": "step_verified",
+      "receipt_sha256": "89e94e2f68f275b019cfbb997ee1ea9e527313606f090ee4f96c757f72498d40"
+    }
+  ],
+  "place_claims": {
+    "place_id": 0,
+    "universe_id": 0,
+    "place_name": "RobloxAI_WorkflowAcceptance.rbxlx"
+  },
+  "studio_id": "b44656a7-775c-45a6-b8bf-2d845e35f942",
+  "existing_cloud_game_in_scope": false,
+  "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+  "controlled_first_proposal_source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+  "result": {
+    "schema": "robloxai-module-workflow-result-v1",
+    "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+    "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+    "outcome": "completed",
+    "reason": "workflow_verified",
+    "native_result": {
+      "schema": "robloxai-owned-native-module-test-v1",
+      "request_id": "e77d1d25-5c45-43b8-8f18-318c0ef2c780",
+      "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455",
+      "outcome": "passed",
+      "cases": [
+        {
+          "id": "Positive",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        },
+        {
+          "id": "Negative",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        },
+        {
+          "id": "Zero",
+          "status": "passed",
+          "assertions": 1,
+          "reason": "checks_passed"
+        }
+      ],
+      "reason": "cases_complete",
+      "cleanup_confirmed": true,
+      "created_pid": 17536,
+      "seconds": 12.588
+    },
+    "failure_type": null,
+    "private_failure_ref": null,
+    "runtime": {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+      "limits": {
+        "actions": 40,
+        "input_characters": 262144,
+        "model_calls": 6,
+        "output_tokens": 12288,
+        "retries_per_step": 2,
+        "seconds": 900
+      },
+      "sequence": 18,
+      "phase": "completed",
+      "actions_reserved": 13,
+      "model_calls": 2,
+      "output_tokens_reserved": 4096,
+      "input_characters_reserved": 2475,
+      "retries": {
+        "S3": 1
+      },
+      "created_at": 1795098731.782757,
+      "deadline_at": 1795099631.782757,
+      "state_sha256": "77ba591f87849caada7153ecf04aa56ab496f8e7eb9220566814446de792979c",
+      "remaining_seconds": 862.4170980453491,
+      "input_accounting": "unicode_characters_not_tokens",
+      "deadline_includes_downtime": true,
+      "can_authorize_execution": false,
+      "quiescence_confirmed": false
+    },
+    "can_authorize_execution": false
+  },
+  "journal": [
+    {
+      "transaction_id": "d6390d90-c2da-454b-9569-c2c68bf8c4d0",
+      "preview_id": "e973402d-ebc1-47d5-8de0-de679cff17d3",
+      "project": "RobloxAI_WorkflowAcceptance",
+      "target": "[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]",
+      "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+      "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+      "backup_id": "be741ae0-92a4-49f2-ba4f-58c14f2871df",
+      "plan_fingerprint": "44efd19939cec021ce8f496aaa4a7b0d7671949c21da1ee6ff8ab7cad8827d14",
+      "action_fingerprint": "cf182b577b71ef58f4ab155e90e333af175c02ae660b659698f7690b39b69924",
+      "policy_fingerprint": "9763545a3580c2bfa6b39218a7195a02dff1df67a61796eadf6e95bef09bca79",
+      "context_sha256": "2a05a87a3e2dfbbe7e702c70152f31633e8268cfe3de20464ed6ad6c29236dbe",
+      "state": "verified",
+      "code": "verified_readback",
+      "created_at": "2026-11-19T14:32:35.617Z",
+      "updated_at": "2026-11-19T14:32:36.012Z"
+    }
+  ],
+  "backups_verified": true,
+  "history": {
+    "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+    "intent_fingerprint": "da302d3583dca1b5f54d8fd7c5fa2fa415fd7bb01ce0fb62765f2adf8d9776e8",
+    "events": [
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 1,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "inspected",
+        "payload_json": "{\"class\":\"ModuleScript\",\"context_sha256\":\"2a05a87a3e2dfbbe7e702c70152f31633e8268cfe3de20464ed6ad6c29236dbe\",\"source_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"target\":[\"ServerStorage\",\"RobloxAI_Workflow_Fixture\"]}",
+        "previous_sha256": null,
+        "sha256": "ec6b0adab0d816a23c70f3d8cf6ed972f55da05c1efd781dd1dcc8549e4310bc",
+        "payload": {
+          "class": "ModuleScript",
+          "context_sha256": "2a05a87a3e2dfbbe7e702c70152f31633e8268cfe3de20464ed6ad6c29236dbe",
+          "source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "target": [
+            "ServerStorage",
+            "RobloxAI_Workflow_Fixture"
+          ]
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 2,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "draft_intent",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"befcdfc0-3ddb-4277-8db1-2b8c5c8a715d\",\"input_sha256\":\"5ca8c4d3f28320b2517e10773385cee7b6f70753c7294bb4374ba1c1175be178\",\"step_id\":\"S2\"}",
+        "previous_sha256": "ec6b0adab0d816a23c70f3d8cf6ed972f55da05c1efd781dd1dcc8549e4310bc",
+        "sha256": "434d69b31003799253c7f8067962af0ecc17005c679da8ea5bdd2462fe14608a",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "befcdfc0-3ddb-4277-8db1-2b8c5c8a715d",
+          "input_sha256": "5ca8c4d3f28320b2517e10773385cee7b6f70753c7294bb4374ba1c1175be178",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 3,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "drafted",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"befcdfc0-3ddb-4277-8db1-2b8c5c8a715d\",\"outcome\":\"source\",\"response_ref\":\"821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218\",\"source_ref\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\"}",
+        "previous_sha256": "434d69b31003799253c7f8067962af0ecc17005c679da8ea5bdd2462fe14608a",
+        "sha256": "8159545c0d16d3f85cb2ec5623b45f1cc9eff059023ccd234792646da3a9e652",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "befcdfc0-3ddb-4277-8db1-2b8c5c8a715d",
+          "outcome": "source",
+          "response_ref": "821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218",
+          "source_ref": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 4,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "edit_result",
+        "payload_json": "{\"new_write_intent\":false,\"observed_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"outcome\":\"unchanged\",\"repair\":false,\"step_id\":\"S2\"}",
+        "previous_sha256": "8159545c0d16d3f85cb2ec5623b45f1cc9eff059023ccd234792646da3a9e652",
+        "sha256": "cf2a726940e69c2bf1c8d0c0bc6d66480ba7abb5f6501427bc23673c8dc0f030",
+        "payload": {
+          "new_write_intent": false,
+          "observed_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "outcome": "unchanged",
+          "repair": false,
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 5,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "step_verified",
+        "payload_json": "{\"recovered_without_write_replay\":false,\"source_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"step_id\":\"S2\"}",
+        "previous_sha256": "cf2a726940e69c2bf1c8d0c0bc6d66480ba7abb5f6501427bc23673c8dc0f030",
+        "sha256": "3bb889c9d73273431d8048c20c93e1e12a1a10ef851097cd47dd1e3001cd4fcd",
+        "payload": {
+          "recovered_without_write_replay": false,
+          "source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 6,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "test_intent",
+        "payload_json": "{\"module_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "3bb889c9d73273431d8048c20c93e1e12a1a10ef851097cd47dd1e3001cd4fcd",
+        "sha256": "8601f15d8a5d3d690eb1389a2a75958b1aaf8a03739d9035522e22de4edd6283",
+        "payload": {
+          "module_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 7,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "test_result",
+        "payload_json": "{\"cases\":[{\"assertions\":1,\"id\":\"Positive\",\"reason\":\"case_failed\",\"status\":\"failed\"},{\"assertions\":1,\"id\":\"Negative\",\"reason\":\"case_failed\",\"status\":\"failed\"},{\"assertions\":1,\"id\":\"Zero\",\"reason\":\"checks_passed\",\"status\":\"passed\"}],\"cleanup_confirmed\":true,\"created_pid\":31144,\"module_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"outcome\":\"failed\",\"reason\":\"cases_complete\",\"request_id\":\"138e5c9a-8b33-44c3-9fc9-1c968fa6665a\",\"schema\":\"robloxai-owned-native-module-test-v1\",\"seconds\":15.971,\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "8601f15d8a5d3d690eb1389a2a75958b1aaf8a03739d9035522e22de4edd6283",
+        "sha256": "dbda02a4e9af373018bb20201dcaa54d80b9645db63d4b5cc29314f611f53284",
+        "payload": {
+          "cases": [
+            {
+              "assertions": 1,
+              "id": "Positive",
+              "reason": "case_failed",
+              "status": "failed"
+            },
+            {
+              "assertions": 1,
+              "id": "Negative",
+              "reason": "case_failed",
+              "status": "failed"
+            },
+            {
+              "assertions": 1,
+              "id": "Zero",
+              "reason": "checks_passed",
+              "status": "passed"
+            }
+          ],
+          "cleanup_confirmed": true,
+          "created_pid": 31144,
+          "module_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "outcome": "failed",
+          "reason": "cases_complete",
+          "request_id": "138e5c9a-8b33-44c3-9fc9-1c968fa6665a",
+          "schema": "robloxai-owned-native-module-test-v1",
+          "seconds": 15.971,
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 8,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "diagnosed",
+        "payload_json": "{\"failed_cases\":[\"Positive\",\"Negative\"],\"source_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\"}",
+        "previous_sha256": "dbda02a4e9af373018bb20201dcaa54d80b9645db63d4b5cc29314f611f53284",
+        "sha256": "027e06a23fd149659adc79ad021455bd1db84adbb2bbc3912f96e63f914b2554",
+        "payload": {
+          "failed_cases": [
+            "Positive",
+            "Negative"
+          ],
+          "source_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 9,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "draft_intent",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"6d6cfe62-ee35-498e-8714-0c92e0c146e4\",\"input_sha256\":\"c9803b48cd5a5df91c7852bf873ff2e947caaed2891919585c73d1b56dc7a3b4\",\"step_id\":\"S3\"}",
+        "previous_sha256": "027e06a23fd149659adc79ad021455bd1db84adbb2bbc3912f96e63f914b2554",
+        "sha256": "c8a37c578f685c0148f6b7a10ae5ec4133a54a5e4e90ddc827ed992596184545",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "6d6cfe62-ee35-498e-8714-0c92e0c146e4",
+          "input_sha256": "c9803b48cd5a5df91c7852bf873ff2e947caaed2891919585c73d1b56dc7a3b4",
+          "step_id": "S3"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 10,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "drafted",
+        "payload_json": "{\"baseline_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"call_id\":\"6d6cfe62-ee35-498e-8714-0c92e0c146e4\",\"outcome\":\"source\",\"response_ref\":\"821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218\",\"source_ref\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\"}",
+        "previous_sha256": "c8a37c578f685c0148f6b7a10ae5ec4133a54a5e4e90ddc827ed992596184545",
+        "sha256": "6cb4fa53c30379aac7b202eb1f8ff67acc63ef93f7d6c4669bc7ba7c72bf1d2e",
+        "payload": {
+          "baseline_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "call_id": "6d6cfe62-ee35-498e-8714-0c92e0c146e4",
+          "outcome": "source",
+          "response_ref": "821e5f57314d2cd4aa04b73b764f39af2a26d5b49e35c83c18f6b42d06f1e218",
+          "source_ref": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 11,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "edit_preview",
+        "payload_json": "{\"expected_sha256\":\"b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097\",\"preview_id\":\"e973402d-ebc1-47d5-8de0-de679cff17d3\",\"proposed_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"repair\":true,\"source_ref\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"step_id\":\"S2\"}",
+        "previous_sha256": "6cb4fa53c30379aac7b202eb1f8ff67acc63ef93f7d6c4669bc7ba7c72bf1d2e",
+        "sha256": "ae6c4fd82e0903477687596d140c5f3b692568496ecaa55d1685fde324b5ae37",
+        "payload": {
+          "expected_sha256": "b763aea64d8ce3c56c0b35a975d3d1cf1cd0240ec8cf72ab9ebe02efe26fd097",
+          "preview_id": "e973402d-ebc1-47d5-8de0-de679cff17d3",
+          "proposed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "repair": true,
+          "source_ref": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "step_id": "S2"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 12,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "edit_result",
+        "payload_json": "{\"backup_id\":\"be741ae0-92a4-49f2-ba4f-58c14f2871df\",\"code\":\"verified_readback\",\"independently_attested\":false,\"observed_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"outcome\":\"verified\",\"preview_id\":\"e973402d-ebc1-47d5-8de0-de679cff17d3\",\"provenance\":\"trusted_local_plugin_readback\",\"repair\":true,\"step_id\":\"S2\",\"transaction_id\":\"d6390d90-c2da-454b-9569-c2c68bf8c4d0\"}",
+        "previous_sha256": "ae6c4fd82e0903477687596d140c5f3b692568496ecaa55d1685fde324b5ae37",
+        "sha256": "1bf7b5701717dce125c38e831238c73e21e97c0966881f8a563b741926098079",
+        "payload": {
+          "backup_id": "be741ae0-92a4-49f2-ba4f-58c14f2871df",
+          "code": "verified_readback",
+          "independently_attested": false,
+          "observed_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "outcome": "verified",
+          "preview_id": "e973402d-ebc1-47d5-8de0-de679cff17d3",
+          "provenance": "trusted_local_plugin_readback",
+          "repair": true,
+          "step_id": "S2",
+          "transaction_id": "d6390d90-c2da-454b-9569-c2c68bf8c4d0"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 13,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "test_intent",
+        "payload_json": "{\"module_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "1bf7b5701717dce125c38e831238c73e21e97c0966881f8a563b741926098079",
+        "sha256": "3c5987ec2168713762653117b2c24f58651b5f3e3170779bc906da53698387d2",
+        "payload": {
+          "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 14,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "test_result",
+        "payload_json": "{\"cases\":[{\"assertions\":1,\"id\":\"Positive\",\"reason\":\"checks_passed\",\"status\":\"passed\"},{\"assertions\":1,\"id\":\"Negative\",\"reason\":\"checks_passed\",\"status\":\"passed\"},{\"assertions\":1,\"id\":\"Zero\",\"reason\":\"checks_passed\",\"status\":\"passed\"}],\"cleanup_confirmed\":true,\"created_pid\":17536,\"module_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"outcome\":\"passed\",\"reason\":\"cases_complete\",\"request_id\":\"e77d1d25-5c45-43b8-8f18-318c0ef2c780\",\"schema\":\"robloxai-owned-native-module-test-v1\",\"seconds\":12.588,\"suite_sha256\":\"792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455\"}",
+        "previous_sha256": "3c5987ec2168713762653117b2c24f58651b5f3e3170779bc906da53698387d2",
+        "sha256": "fc3d484b8a0720441dac2ae1f9f53d0a7c4a70a6b71477368dc2ea4209943c31",
+        "payload": {
+          "cases": [
+            {
+              "assertions": 1,
+              "id": "Positive",
+              "reason": "checks_passed",
+              "status": "passed"
+            },
+            {
+              "assertions": 1,
+              "id": "Negative",
+              "reason": "checks_passed",
+              "status": "passed"
+            },
+            {
+              "assertions": 1,
+              "id": "Zero",
+              "reason": "checks_passed",
+              "status": "passed"
+            }
+          ],
+          "cleanup_confirmed": true,
+          "created_pid": 17536,
+          "module_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "outcome": "passed",
+          "reason": "cases_complete",
+          "request_id": "e77d1d25-5c45-43b8-8f18-318c0ef2c780",
+          "schema": "robloxai-owned-native-module-test-v1",
+          "seconds": 12.588,
+          "suite_sha256": "792b66d209fb3d1ed2238866931febb5fa9866c7bc4a2975b5b87c9456610455"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 15,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "step_verified",
+        "payload_json": "{\"native_result_sha256\":\"a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e\",\"step_id\":\"S3\"}",
+        "previous_sha256": "fc3d484b8a0720441dac2ae1f9f53d0a7c4a70a6b71477368dc2ea4209943c31",
+        "sha256": "e40d9957d2335d7a034256014ecf7587f1511501d6aa4c7a78a31f236a460553",
+        "payload": {
+          "native_result_sha256": "a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e",
+          "step_id": "S3"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 16,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "step_verified",
+        "payload_json": "{\"native_result_sha256\":\"a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e\",\"source_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"step_id\":\"S4\"}",
+        "previous_sha256": "e40d9957d2335d7a034256014ecf7587f1511501d6aa4c7a78a31f236a460553",
+        "sha256": "89e94e2f68f275b019cfbb997ee1ea9e527313606f090ee4f96c757f72498d40",
+        "payload": {
+          "native_result_sha256": "a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e",
+          "source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "step_id": "S4"
+        }
+      },
+      {
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "sequence": 17,
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "kind": "completed",
+        "payload_json": "{\"final_source_sha256\":\"b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76\",\"native_result_sha256\":\"a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e\",\"schedule\":{\"can_authorize_execution\":false,\"steps\":[{\"depends_on\":[],\"id\":\"S1\",\"kind\":\"inspect\",\"state\":\"verified\"},{\"depends_on\":[\"S1\"],\"id\":\"S2\",\"kind\":\"implement\",\"state\":\"verified\"},{\"depends_on\":[\"S2\"],\"id\":\"S3\",\"kind\":\"test\",\"state\":\"verified\"},{\"depends_on\":[\"S3\"],\"id\":\"S4\",\"kind\":\"review\",\"state\":\"verified\"}]}}",
+        "previous_sha256": "89e94e2f68f275b019cfbb997ee1ea9e527313606f090ee4f96c757f72498d40",
+        "sha256": "f8018dfdb4cafaff78671cb32d2838b9ab2a34e03f0890ba23b4edb62f535dac",
+        "payload": {
+          "final_source_sha256": "b63630975e9b141ad287830f69e64142ca496de5fd2f650ed5b208eafdc4dc76",
+          "native_result_sha256": "a2bff800d1326d6ec0baf2221091c14be4f55467ce1f3e4cf763c2671b33e98e",
+          "schedule": {
+            "can_authorize_execution": false,
+            "steps": [
+              {
+                "depends_on": [],
+                "id": "S1",
+                "kind": "inspect",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S1"
+                ],
+                "id": "S2",
+                "kind": "implement",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S2"
+                ],
+                "id": "S3",
+                "kind": "test",
+                "state": "verified"
+              },
+              {
+                "depends_on": [
+                  "S3"
+                ],
+                "id": "S4",
+                "kind": "review",
+                "state": "verified"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+        "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+        "ordinal": 1,
+        "status": "completed",
+        "started_at": "2026-11-19T14:32:11.767444+00:00",
+        "finished_at": "2026-11-19T14:32:49.355716+00:00",
+        "reason": "workflow_verified"
+      }
+    ],
+    "decisions": [],
+    "runtime": {
+      "job_id": "8e500968-c161-40b6-bd06-1a15098dcd58",
+      "attempt_id": "c305b94b-dfc4-488e-a507-8828f9772391",
+      "limits": {
+        "actions": 40,
+        "input_characters": 262144,
+        "model_calls": 6,
+        "output_tokens": 12288,
+        "retries_per_step": 2,
+        "seconds": 900
+      },
+      "sequence": 18,
+      "phase": "completed",
+      "actions_reserved": 13,
+      "model_calls": 2,
+      "output_tokens_reserved": 4096,
+      "input_characters_reserved": 2475,
+      "retries": {
+        "S3": 1
+      },
+      "created_at": 1795098731.782757,
+      "deadline_at": 1795099631.782757,
+      "state_sha256": "77ba591f87849caada7153ecf04aa56ab496f8e7eb9220566814446de792979c",
+      "remaining_seconds": 862.4068419933319,
+      "input_accounting": "unicode_characters_not_tokens",
+      "deadline_includes_downtime": true,
+      "can_authorize_execution": false,
+      "quiescence_confirmed": false
+    },
+    "cancelled": false,
+    "can_authorize_execution": false
+  }
+}

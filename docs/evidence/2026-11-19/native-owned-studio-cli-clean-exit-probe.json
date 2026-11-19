@@ -1,0 +1,13 @@
+{
+  "schema": "robloxai-owned-studio-cli-probe-v1",
+  "public_fixture_setup": true,
+  "bootstrap_sha256": "188466134f50c09731b6a7e5a2e2cdce9afc7c3a06d704de7cac81811bd9d05e",
+  "arbitrary_model_code": false,
+  "quit_after_execution_requested": true,
+  "world_mutation_requested": false,
+  "native_cli_observed": false,
+  "created_pid": 41608,
+  "error_type": "JSONDecodeError",
+  "owned_tree_cleanup_confirmed": true,
+  "seconds": 8.599
+}

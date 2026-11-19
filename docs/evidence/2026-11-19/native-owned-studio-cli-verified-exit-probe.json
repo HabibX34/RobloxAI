@@ -1,0 +1,25 @@
+{
+  "schema": "robloxai-owned-studio-cli-probe-v1",
+  "public_fixture_setup": true,
+  "bootstrap_sha256": "8408e2652bae9597b31f97f4f1a5aa966ec5d845cfc35a386e81413f5c7f37c8",
+  "arbitrary_model_code": false,
+  "quit_after_execution_requested": true,
+  "world_mutation_requested": false,
+  "native_cli_observed": true,
+  "created_pid": 15064,
+  "facts": {
+    "server_scripts": 0,
+    "place_id": 0,
+    "universe_id": 0,
+    "server_storage_children": 0,
+    "edit_mode_active": true,
+    "schema": "robloxai-owned-studio-cli-probe-v1",
+    "name": "Place1"
+  },
+  "created_process_still_running": true,
+  "owned_process_count": 2,
+  "created_pid_is_owned": true,
+  "scope_is_fresh_local_template": true,
+  "owned_tree_cleanup_confirmed": true,
+  "seconds": 7.257
+}

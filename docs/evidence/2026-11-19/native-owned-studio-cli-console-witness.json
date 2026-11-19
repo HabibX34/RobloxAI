@@ -1,0 +1,15 @@
+{
+  "schema": "robloxai-owned-cli-console-witness-v1",
+  "public_fixture_setup": true,
+  "studio_id": "45fd25ee-ed6a-4018-ac76-e34a2980b8ca",
+  "native_console_marker_observed": true,
+  "native_output_file_present_but_empty_during_run": true,
+  "place_id": 0,
+  "universe_id": 0,
+  "server_scripts": 0,
+  "server_storage_children": 0,
+  "edit_mode_active": true,
+  "arbitrary_model_code": false,
+  "world_mutation_requested": false,
+  "note": "Independent MCP console read observed the exact current public fixture nonce. The .log output file remained empty while Studio was running; this does not prove automatic output capture."
+}

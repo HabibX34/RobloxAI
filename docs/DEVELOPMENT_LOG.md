@@ -583,3 +583,33 @@ the verified source and full job results traceable without rewriting
 historical CI records. Four passing full-suite OS/Python jobs are required
 before that PR is merged. The fixture code is pushed only after this full
 local pass; the production trust decision remains pending.
+
+## 19 November 2026 — bounded native module workflow candidate
+
+The local candidate now runs inspect -> proposed source -> authorized conditional
+edit -> owned native tests -> bounded diagnosis/repair -> final verification.
+The real ministral-3:14b/native-plugin loop passed with approvals enabled and
+reviewed exact scopes: 2 model calls, 4,096 reserved output tokens, 13 actions,
+one repair and three passing cases. Independent MCP source readback matched.
+An actual os._exit(77) after a verified edit then passed same-job, same-journal
+fresh-session recovery without replay: original rows/deadline retained, charges
+1 -> 2 model calls and 5 -> 16 actions, one new repair and three passing cases.
+
+Owned Windows job tests and repeated native non-yielding timeout/cancellation
+passed. CLI suffix/echo parsing, nil test arguments, an unchanged-source proposal
+and early Studio launch failures are retained with their corrections. Missing
+native evidence never passed; one earlier job reached its retry limit. Default
+module console is disabled. Focused warning-strict batch: 77 passed / 1 skipped
+(12.98s). Full local regression and hosted CI remain pending; no stage closes
+from this checkpoint. See STEP19/MODULE_WORKFLOW.md, STEP20/WORKFLOW_RECOVERY.md
+and STEP24/OWNED_NATIVE_TESTS.md.
+
+Automatic approval review rejected the additional real full workflow test with
+discretionary approval disabled. It was not executed; an explicit user question
+is pending. Development continues on the approvals-enabled path. The earlier
+dated editor mode-false evidence and simulated regression keep their own scope.
+
+Full owned-workflow Windows regression passed: **4,855 passed / 21 skipped /
+214 subtests in 258.08s**. All 16 candidate source files and ten historical
+connection pins matched the recorded freeze after the suite. Hosted CI and
+integration remain pending; no new numbered stage is closed at this checkpoint.

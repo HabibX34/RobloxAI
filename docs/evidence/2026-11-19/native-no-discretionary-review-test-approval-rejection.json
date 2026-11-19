@@ -1,0 +1,9 @@
+{
+  "schema": "robloxai-native-test-approval-review-v1",
+  "requested_test": "Full disposable module workflow with --approval false and declared first-proposal fault injection",
+  "action_executed": false,
+  "automatic_approval_review": "rejected",
+  "stated_reason": "Disabling discretionary approval during the real edit/repair loop could bypass an approval control required by the accepted local trust model.",
+  "continuation": "Develop and validate with approvals enabled and the explicitly reviewed disposable scope. Do not run the rejected case through another flag, script, UI setting or indirect command.",
+  "scope": "Only this additional native test was rejected. Earlier dated native editor mode-false evidence and explicitly simulated regression checks retain their original scope. They do not establish this new full native mode-false case."
+}
