@@ -1,5 +1,30 @@
 # Current implementation status
 
+## All 28 steps complete — v0.1.0 published, 20 November 2026
+
+The user explicitly validated the documented release scope and authorized
+publication: **Validate and publish v0.1.0**. Annotated tag `v0.1.0` points to
+`c006a2fc4fa0ce367494de29aa9e7b7b67b545fb`; the
+[GitHub release](https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0) is
+published. The two tested plugin packages, release manifest and checksum file
+were verified against GitHub's stored digests before publication, then all four
+authenticated downloads were hashed independently afterward. The private
+repository's visibility was unchanged; anonymous download returned expected 404.
+
+[Final acceptance and supported scope](STEP28/RELEASE_ACCEPTANCE.md) and
+[user/publication evidence](evidence/2026-11-20/README.md) complete Step 28.
+The release retains the exact tested runtime/plugin bytes: local Windows
+**4,893 passed / 21 skips / 214 subtests (274.95s)**, and four exact-head hosted
+jobs per candidate. Windows 3.11/3.14 each **4,913 / 1 skip / 214 subtests**;
+Ubuntu 3.11/3.14 each **4,906 / 8 skips / 214 subtests**. Source freeze and
+native evidence boundaries remain unchanged. Final record integration changes
+documentation only; the released tag stays on the validated candidate.
+
+Completion is within the accepted trusted-local, selected-ModuleScript workflow
+and the documented chat/memory/retrieval scope. Bulk scene editing, production
+publishing, public backend and player/visual QA remain outside v0.1.0. Earlier
+checkpoints below retain their original pending status.
+
 ## 27 of 28 steps complete — 19 November 2026
 
 [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) merged at

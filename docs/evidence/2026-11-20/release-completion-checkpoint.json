@@ -1,0 +1,271 @@
+{
+  "schema": "robloxai-release-completion-checkpoint-v1",
+  "date": "2026-11-20",
+  "version": "v0.1.0",
+  "release": "https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0",
+  "release_commit": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+  "annotated_tag_object": "e9128a71c05fd6aa8722891f5f112adb671c1ebc",
+  "numbered_steps": 28,
+  "closed": 28,
+  "remaining_steps": [],
+  "master": {
+    "issue_number": 3,
+    "state": "closed",
+    "closed_at": "2026-11-20T10:40:54Z",
+    "url": "https://github.com/HabibX34/RobloxAI/issues/3"
+  },
+  "issues": [
+    {
+      "issue_number": 4,
+      "step": 1,
+      "title": "[Step 1] Context Manager v0.1",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/4",
+      "closed_at": "2026-10-25T23:34:57Z",
+      "updated_at": "2026-10-25T23:34:57Z"
+    },
+    {
+      "issue_number": 5,
+      "step": 2,
+      "title": "[Step 2] ChatService ↔ Context Manager integration",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/5",
+      "closed_at": "2026-10-25T23:34:59Z",
+      "updated_at": "2026-10-25T23:34:59Z"
+    },
+    {
+      "issue_number": 6,
+      "step": 3,
+      "title": "[Step 3] Activate Context Manager in the CLI",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/6",
+      "closed_at": "2026-10-25T23:35:02Z",
+      "updated_at": "2026-10-25T23:35:02Z"
+    },
+    {
+      "issue_number": 7,
+      "step": 4,
+      "title": "[Step 4] Planner v0.1 — validated JSON proposals",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/7",
+      "closed_at": "2026-10-25T23:35:04Z",
+      "updated_at": "2026-10-25T23:35:04Z"
+    },
+    {
+      "issue_number": 8,
+      "step": 5,
+      "title": "[Step 5] Planner v0.2 — project-aware /plan CLI",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/8",
+      "closed_at": "2026-10-25T23:35:07Z",
+      "updated_at": "2026-10-25T23:35:07Z"
+    },
+    {
+      "issue_number": 9,
+      "step": 6,
+      "title": "[Step 6] Orchestrator v0.1 — proposals and read-only reviews",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/9",
+      "closed_at": "2026-10-25T23:35:09Z",
+      "updated_at": "2026-10-25T23:35:09Z"
+    },
+    {
+      "issue_number": 10,
+      "step": 7,
+      "title": "[Step 7] Approval System v0.1 — explicit plan review",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/10",
+      "closed_at": "2026-10-25T23:35:11Z",
+      "updated_at": "2026-10-25T23:35:12Z"
+    },
+    {
+      "issue_number": 11,
+      "step": 8,
+      "title": "[Step 8] Orchestrator v0.2 — review lifecycle integration",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/11",
+      "closed_at": "2026-10-25T23:35:14Z",
+      "updated_at": "2026-10-25T23:35:14Z"
+    },
+    {
+      "issue_number": 12,
+      "step": 9,
+      "title": "[Step 9] Trusted Action System v0.1 — validated drafts",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/12",
+      "closed_at": "2026-10-25T23:35:16Z",
+      "updated_at": "2026-10-25T23:35:16Z"
+    },
+    {
+      "issue_number": 13,
+      "step": 10,
+      "title": "[Step 10] Action-Level Authorization v0.1",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/13",
+      "closed_at": "2026-10-25T23:35:18Z",
+      "updated_at": "2026-10-25T23:35:18Z"
+    },
+    {
+      "issue_number": 14,
+      "step": 11,
+      "title": "[Step 11] Trusted Studio tool interface and versioned contracts",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/14",
+      "closed_at": "2026-10-26T21:57:51Z",
+      "updated_at": "2026-10-26T21:57:51Z"
+    },
+    {
+      "issue_number": 15,
+      "step": 12,
+      "title": "[Step 12] Autonomy and risk policy from settings.toml",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/15",
+      "closed_at": "2026-10-26T22:24:05Z",
+      "updated_at": "2026-10-26T22:24:05Z"
+    },
+    {
+      "issue_number": 16,
+      "step": 13,
+      "title": "[Step 13] Roblox Studio plugin ↔ local server bridge",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/16",
+      "closed_at": "2026-10-27T00:26:14Z",
+      "updated_at": "2026-10-27T00:26:14Z"
+    },
+    {
+      "issue_number": 17,
+      "step": 14,
+      "title": "[Step 14] Live read-only hierarchy and script inspection",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/17",
+      "closed_at": "2026-10-30T03:51:58Z",
+      "updated_at": "2026-10-30T03:51:58Z"
+    },
+    {
+      "issue_number": 18,
+      "step": 15,
+      "title": "[Step 15] Read-only executor and step prerequisite verification",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/18",
+      "closed_at": "2026-10-30T05:02:33Z",
+      "updated_at": "2026-10-30T05:02:33Z"
+    },
+    {
+      "issue_number": 19,
+      "step": 16,
+      "title": "[Step 16] Grounded model-to-action drafting and iterative inspection",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/19",
+      "closed_at": "2026-10-30T06:50:55Z",
+      "updated_at": "2026-10-30T06:50:56Z"
+    },
+    {
+      "issue_number": 20,
+      "step": 17,
+      "title": "[Step 17] Write previews, source hashes, backups, and rollback design",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/20",
+      "closed_at": "2026-10-30T07:29:10Z",
+      "updated_at": "2026-10-30T07:29:10Z"
+    },
+    {
+      "issue_number": 21,
+      "step": 18,
+      "title": "[Step 18] Trusted write dispatcher with action-scope policy enforcement",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/21",
+      "closed_at": "2026-11-19T10:31:09Z",
+      "updated_at": "2026-11-19T10:33:11Z"
+    },
+    {
+      "issue_number": 22,
+      "step": 19,
+      "title": "[Step 19] Autonomous orchestrator run loop with safe iteration",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/22",
+      "closed_at": "2026-11-19T19:47:02Z",
+      "updated_at": "2026-11-19T19:48:26Z"
+    },
+    {
+      "issue_number": 23,
+      "step": 20,
+      "title": "[Step 20] Durable jobs, checkpoints, and restart recovery",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/23",
+      "closed_at": "2026-11-19T15:12:51Z",
+      "updated_at": "2026-11-19T15:12:51Z"
+    },
+    {
+      "issue_number": 2,
+      "step": 21,
+      "title": "[Step 21] Persistent conversation summarization with optional local model",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/2",
+      "closed_at": "2026-11-18T15:54:02Z",
+      "updated_at": "2026-11-18T15:59:00Z"
+    },
+    {
+      "issue_number": 1,
+      "step": 22,
+      "title": "[Step 22] Delete individual conversation messages safely",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/1",
+      "closed_at": "2026-11-18T15:54:00Z",
+      "updated_at": "2026-11-18T15:58:55Z"
+    },
+    {
+      "issue_number": 24,
+      "step": 23,
+      "title": "[Step 23] Source-aware project retrieval and memory grounding",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/24",
+      "closed_at": "2026-11-18T15:54:04Z",
+      "updated_at": "2026-11-18T15:59:06Z"
+    },
+    {
+      "issue_number": 25,
+      "step": 24,
+      "title": "[Step 24] Automated Roblox testing, playtest diagnostics, and repair loop",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/25",
+      "closed_at": "2026-11-19T15:12:57Z",
+      "updated_at": "2026-11-19T15:12:57Z"
+    },
+    {
+      "issue_number": 26,
+      "step": 25,
+      "title": "[Step 25] Roblox Studio plugin UI and user decision controls",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/26",
+      "closed_at": "2026-11-19T19:47:03Z",
+      "updated_at": "2026-11-19T19:48:32Z"
+    },
+    {
+      "issue_number": 27,
+      "step": 26,
+      "title": "[Step 26] Observability, audit trail, cost/resource limits, and privacy",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/27",
+      "closed_at": "2026-11-19T19:47:05Z",
+      "updated_at": "2026-11-19T19:48:36Z"
+    },
+    {
+      "issue_number": 28,
+      "step": 27,
+      "title": "[Step 27] Security, fault injection, concurrency, and recovery hardening",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/28",
+      "closed_at": "2026-11-19T19:47:07Z",
+      "updated_at": "2026-11-19T19:48:41Z"
+    },
+    {
+      "issue_number": 29,
+      "step": 28,
+      "title": "[Step 28] End-to-end acceptance suite and first integrated RobloxAI release",
+      "state": "closed",
+      "url": "https://github.com/HabibX34/RobloxAI/issues/29",
+      "closed_at": "2026-11-20T10:40:48Z",
+      "updated_at": "2026-11-20T10:40:48Z"
+    }
+  ]
+}

@@ -1,5 +1,41 @@
 # Development log
 
+## 20 November 2026 — User validation and v0.1.0 publication
+
+After verified publication, Step 28 / issue #29 and master roadmap #3 closed as
+completed. Fresh reads of all 28 numbered issues confirmed **28 closed, zero
+remaining**; the observed closure dates/state are in the final release snapshot.
+UTF-8/JSON/local documentation links, four downloaded-asset receipts, raw
+checksum bytes, manifest values, explicit user answer and credential omission
+checks passed. The final source freeze and tested Git objects remain unchanged.
+
+The user answered **Validate and publish v0.1.0** for the exact scope/candidate
+in the release question. Rechecked clean commit
+`c006a2fc4fa0ce367494de29aa9e7b7b67b545fb`, the unchanged 19-file freeze,
+server/plugin/checkout objects, and absence of a conflicting remote tag/release.
+The GitHub connector lacks release publishing, so Git and the official release
+API handled the explicitly authorized publication. Existing Git credentials
+were held in memory, never printed or written to repository files.
+
+Created annotated tag `v0.1.0` without force: object
+`e9128a71c05fd6aa8722891f5f112adb671c1ebc`, remote peeled commit `c006a2fc...`.
+Prepared a release draft, uploaded the two native-tested `.rbxmx` packages,
+`RELEASE_MANIFEST.json` and `SHA256SUMS.txt`, verified stored sizes/digests, then
+published release **452556358** at **13:33:19 Asia/Riyadh (10:33:19 UTC)**.
+The initial anonymous-download verifier returned 404 because the repository
+is private. Confirmed visibility through the connector, then authenticated only
+to the fixed GitHub asset API and used a separate credential-free session for
+signed GitHub CDN redirects. All four actual downloaded lengths/SHA-256 values
+matched. No visibility setting, source/test/plugin byte or release tag was changed
+by that verifier correction.
+
+Recorded explicit user validation, publication/download receipt, package manifest,
+raw checksum file, and PR #35's exact-head four-job matrix under
+`docs/evidence/2026-11-20/`. The final acceptance guide links the original all-28
+checklist, actual CI/native evidence and retained limits. The final record branch
+changes documentation only; existing complete regression remains applicable to
+the unchanged source, with normal hosted PR checks before integration.
+
 ## 19 November 2026 — Panel/audit/hardening integrated, 27/28 closed
 
 Source `3928aeda18f3eb531be322dd736d7b6587b14b31` passed all four hosted jobs

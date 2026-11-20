@@ -1,5 +1,15 @@
 # ROBLOXAI documentation
 
+**20 November 2026: all 28 roadmap steps are complete for the user-accepted
+v0.1.0 scope.** The user explicitly answered **Validate and publish v0.1.0**;
+the [tag/release](https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0) is
+published and all four downloaded assets matched their expected SHA-256 values.
+[Final acceptance](STEP28/RELEASE_ACCEPTANCE.md),
+[setup/demo](STEP28/RELEASE_CANDIDATE.md), and
+[publication/validation evidence](evidence/2026-11-20/README.md).
+Repository visibility remains private. Older pending/count statements below
+retain their historical checkpoint meaning.
+
 **Latest integrated checkpoint — 19 November 2026:** **27/28 numbered stages
 are closed**. [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) integrated the
 panel, audit/privacy and hardening after all four exact-head hosted jobs passed.

@@ -1,27 +1,30 @@
-# First integrated release candidate
+# v0.1.0 setup and accepted release demo
 
-19 November 2026. Proposed version **v0.1.0**, trusted local Windows scope.
-This is a reviewable candidate, not a published release. The exact source/package
-freeze is [recorded here](../evidence/2026-11-19/panel-audit-hardening-source-manifest.json).
-Implementation is integrated by [PR #34](https://github.com/HabibX34/RobloxAI/pull/34)
-at `1f025f589bebc50eed9114bfde7c6c7fe912138d`; tested implementation head
-`3928aeda18f3eb531be322dd736d7b6587b14b31`. All **27 implementation steps**
-are closed; [the fresh issue snapshot](../evidence/2026-11-19/panel-integration-checkpoint.json)
-leaves only release issue #29. User validation must precede a tag.
-The complete local Windows candidate regression passed **4,893 tests / 21 skips /
-214 subtests in 278.05s**, after closing native acceptance hosts; its source freeze
-was unchanged. Both final native false-mode repair and installed-panel checks
-passed. Exact-head hosted CI also passed; user release validation remains pending.
-The final packaged-asset assertion/checkout-rule follow-up also passed the full
-suite: **4,893 / 21 skips / 214 subtests in 274.95s**, unchanged final freeze.
-All four [hosted jobs](../evidence/2026-11-19/github-panel-audit-hardening-ci.json)
-passed: Windows 3.11/3.14 each **4,913 / 1 skip / 214 subtests**; Ubuntu
-3.11/3.14 each **4,906 / 8 skips / 214 subtests**. The matrix records exact
-times and platform skip reasons. A documentation-only follow-up records the
-observed integration without changing the tested runtime, tests or packages.
-Issue [#29](https://github.com/HabibX34/RobloxAI/issues/29) explicitly requires
-“tag first integrated release after user validation.” The earlier trust-model and
-disposable-test answers do not constitute that release validation.
+**Validated and published on 20 November 2026.** The user explicitly answered
+**Validate and publish v0.1.0** for this documented scope. The
+[GitHub release](https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0) and
+annotated tag are published on **`c006a2fc4fa0ce367494de29aa9e7b7b67b545fb`**.
+[Final acceptance](RELEASE_ACCEPTANCE.md),
+[user validation](../evidence/2026-11-20/user-release-validation.json), and
+[verified publication/downloads](../evidence/2026-11-20/release-publication.json).
+
+All **28 roadmap steps** meet the accepted first-release checklist. The exact
+[source/package freeze](../evidence/2026-11-19/panel-audit-hardening-source-manifest.json)
+remains unchanged. Implementation head `3928aeda18f3eb531be322dd736d7b6587b14b31`
+was integrated through PR #34; documentation PR #35 produced the validated
+candidate with identical runtime/plugin/checkout-rule objects. Final local
+Windows regression: **4,893 / 21 skips / 214 subtests in 274.95s**. Both
+[implementation](../evidence/2026-11-19/github-panel-audit-hardening-ci.json) and
+[documentation](../evidence/2026-11-20/github-release-documentation-ci.json)
+candidates passed four exact-head hosted jobs: Windows 3.11/3.14 each
+**4,913 / 1 skip / 214 subtests**, Ubuntu 3.11/3.14 each **4,906 / 8 / 214**.
+Native false-mode repair and the installed panel/review/Stop checks passed
+separately. The publication assets were independently downloaded and hashed.
+
+The repository remains private; use authorized GitHub access for downloads.
+The original user-validation-before-tag requirement in issue #29 is satisfied
+by the explicit release answer recorded above. Dated earlier checkpoints retain
+their original candidate/pending status.
 
 ## Supported capabilities
 
@@ -138,7 +141,7 @@ That intervention is explicit in the evidence. It never fabricated test results.
 | Step 25: current decisions, source/test trust UI, stop/new jobs | [Panel](../STEP25/WORKFLOW_PANEL.md), installed-package native demonstration and retained UI correction |
 | Step 26: audit/redaction/retention/resource history | [Audit/privacy](../STEP26/AUDIT_AND_PRIVACY.md), real-job product export plus synthetic exact-file retention and ledger tests |
 | Step 27: integrated trust/fault/concurrency/recovery boundaries | [Hardening](../STEP27/SECURITY_AND_HARDENING.md), current warning-strict group, full suite, native faults and hosted matrix |
-| Step 28: candidate acceptance and deliberate first release | This guide and exact-head CI are ready; explicit user validation, then tag/publication and final record remain pending |
+| Step 28: candidate acceptance and deliberate first release | User validated on 20 November; tag/release published and downloads verified; [final acceptance](RELEASE_ACCEPTANCE.md) |
 
 The [dated evidence index](../evidence/2026-11-19/README.md) records actual results,
 skips, failed attempts, current source hashes and the distinction between native,

@@ -1,11 +1,12 @@
-# RobloxAI v0.1.0 — proposed first integrated release
+# RobloxAI v0.1.0 - first integrated release
 
-Release validation and tag/publication are pending. The reproducible setup,
-demo and acceptance mapping are in [the release candidate guide](RELEASE_CANDIDATE.md).
-This document is the concrete proposed release scope for user review.
-All 27 implementation steps are integrated through
-[PR #34](https://github.com/HabibX34/RobloxAI/pull/34), merge
-`1f025f589bebc50eed9114bfde7c6c7fe912138d` (tested source `3928aeda...`).
+**User-validated and published on 20 November 2026.**
+[GitHub release and downloads](https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0).
+Tag `v0.1.0` points to `c006a2fc4fa0ce367494de29aa9e7b7b67b545fb`; all four
+assets passed authenticated download/hash verification. The repository remains
+private. [Final acceptance](RELEASE_ACCEPTANCE.md) and
+[reproducible setup/demo](RELEASE_CANDIDATE.md). All 28 roadmap steps are
+complete within the user-accepted scope below.
 
 The Windows local assistant supports persistent chat and project memory,
 structured plans/current action review, authenticated Studio inspection,
@@ -57,4 +58,4 @@ Use the fresh-checkout Windows setup and exact package/binary hash verification
 in the candidate guide. Hosted regression covers Windows/Ubuntu Python 3.11/3.14;
 native test execution is Windows-only. Hosted clean runners and fresh native
 fixture sessions are recorded separately; no clean Windows OS installation is
-claimed. User validation must precede the first version tag/publication.
+claimed. The user explicitly validated this scope and authorized publication; the tag/release and verified download receipt are recorded in the final acceptance.
