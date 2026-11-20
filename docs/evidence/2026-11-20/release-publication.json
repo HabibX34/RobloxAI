@@ -1,0 +1,85 @@
+{
+  "schema": "robloxai-release-publication-v1",
+  "candidate_commit": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+  "user_answer": "Validate and publish v0.1.0",
+  "release": {
+    "id": 452556358,
+    "tag_name": "v0.1.0",
+    "target_commitish": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+    "name": "RobloxAI v0.1.0 - first integrated release",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "html_url": "https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0",
+    "published_at": "2026-11-20T10:33:19Z",
+    "assets": [
+      {
+        "id": 771409546,
+        "name": "RELEASE_MANIFEST.json",
+        "state": "uploaded",
+        "size": 1479,
+        "digest": "sha256:1e52c5777b9005aa8b6ee761d8a4fe7d4bbe12349e0c15dc41183f912bec3a8b",
+        "browser_download_url": "https://github.com/HabibX34/RobloxAI/releases/download/v0.1.0/RELEASE_MANIFEST.json"
+      },
+      {
+        "id": 771409605,
+        "name": "RobloxAI_Trusted_Local_Editor.rbxmx",
+        "state": "uploaded",
+        "size": 24834,
+        "digest": "sha256:9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d",
+        "browser_download_url": "https://github.com/HabibX34/RobloxAI/releases/download/v0.1.0/RobloxAI_Trusted_Local_Editor.rbxmx"
+      },
+      {
+        "id": 771409646,
+        "name": "RobloxAI_Workflow_Panel.rbxmx",
+        "state": "uploaded",
+        "size": 19724,
+        "digest": "sha256:e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019",
+        "browser_download_url": "https://github.com/HabibX34/RobloxAI/releases/download/v0.1.0/RobloxAI_Workflow_Panel.rbxmx"
+      },
+      {
+        "id": 771409670,
+        "name": "SHA256SUMS.txt",
+        "state": "uploaded",
+        "size": 289,
+        "digest": "sha256:ae68ee4301e6944627e7341c147a46461c5104d32fb086bf4cb6112a737438f0",
+        "browser_download_url": "https://github.com/HabibX34/RobloxAI/releases/download/v0.1.0/SHA256SUMS.txt"
+      }
+    ]
+  },
+  "verified_assets": [
+    {
+      "name": "RELEASE_MANIFEST.json",
+      "sha256": "1e52c5777b9005aa8b6ee761d8a4fe7d4bbe12349e0c15dc41183f912bec3a8b",
+      "bytes": 1479,
+      "authenticated_download_verified": true
+    },
+    {
+      "name": "RobloxAI_Trusted_Local_Editor.rbxmx",
+      "sha256": "9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d",
+      "bytes": 24834,
+      "authenticated_download_verified": true
+    },
+    {
+      "name": "RobloxAI_Workflow_Panel.rbxmx",
+      "sha256": "e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019",
+      "bytes": 19724,
+      "authenticated_download_verified": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "ae68ee4301e6944627e7341c147a46461c5104d32fb086bf4cb6112a737438f0",
+      "bytes": 289,
+      "authenticated_download_verified": true
+    }
+  ],
+  "remote_tag_commit_verified": true,
+  "credentials_saved_or_logged": false,
+  "repository_visibility": "private",
+  "visibility_verified_by": "GitHub connector repository metadata",
+  "anonymous_download_probe": {
+    "http_status": 404,
+    "expected_for_private_repository": true
+  },
+  "download_method": "Authenticated fixed GitHub asset API; signed GitHub CDN redirects use a separate credential-free session"
+}

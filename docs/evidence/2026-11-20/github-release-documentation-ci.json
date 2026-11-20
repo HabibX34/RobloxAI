@@ -1,0 +1,20 @@
+{
+  "schema": "robloxai-exact-head-ci-v1",
+  "recorded_on": "2026-11-20",
+  "pr": "https://github.com/HabibX34/RobloxAI/pull/35",
+  "source_head": "a1c20d6605e8478b262bd55ea9f6b488fdd9a85f",
+  "run_id": 44602798296,
+  "conclusion": "success",
+  "merge_commit": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+  "implementation_head": "3928aeda18f3eb531be322dd736d7b6587b14b31",
+  "server_plugin_and_checkout_rule_git_objects_identical": true,
+  "jobs": [
+    {"id":135838409733,"name":"windows-latest / Python 3.11","conclusion":"success","passed":4913,"skipped":1,"subtests":214,"seconds":305.83},
+    {"id":135838409936,"name":"windows-latest / Python 3.14","conclusion":"success","passed":4913,"skipped":1,"subtests":214,"seconds":328.73},
+    {"id":135838409609,"name":"ubuntu-latest / Python 3.11","conclusion":"success","passed":4906,"skipped":8,"subtests":214,"seconds":163.63},
+    {"id":135838408961,"name":"ubuntu-latest / Python 3.14","conclusion":"success","passed":4906,"skipped":8,"subtests":214,"seconds":143.53}
+  ],
+  "windows_skip": "Explicit non-Windows refusal check",
+  "ubuntu_skips": "Six Windows Job Object checks and two Windows PowerShell/CIM checks",
+  "native_acceptance": "Separately recorded under docs/evidence/2026-11-19; unchanged runtime/plugin bytes"
+}

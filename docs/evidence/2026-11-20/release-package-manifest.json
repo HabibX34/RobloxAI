@@ -1,0 +1,35 @@
+{
+  "schema": "robloxai-release-manifest-v1",
+  "version": "v0.1.0",
+  "candidate_commit": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+  "tested_implementation_commit": "3928aeda18f3eb531be322dd736d7b6587b14b31",
+  "validated_documentation_head": "a1c20d6605e8478b262bd55ea9f6b488fdd9a85f",
+  "user_validation_date": "2026-11-20",
+  "user_answer": "Validate and publish v0.1.0",
+  "trust_model": "User-accepted choice A: trusted local operator/PC/plugins/backend/model server",
+  "scope": "Local chat, memory and retrieval; reviewed edit/test/repair for one selected existing ModuleScript and operator-registered server cases",
+  "unsupported": [
+    "bulk scene editing",
+    "production publishing",
+    "public backend",
+    "player/client and visual gameplay QA",
+    "independent Studio attestation",
+    "atomic revocation of an already-authorized callback"
+  ],
+  "native_evidence": "docs/evidence/2026-11-19/README.md",
+  "ci_runs": [
+    44600520069,
+    44602798296
+  ],
+  "packages": {
+    "RobloxAI_Trusted_Local_Editor.rbxmx": {
+      "bytes": 24834,
+      "sha256": "9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d"
+    },
+    "RobloxAI_Workflow_Panel.rbxmx": {
+      "bytes": 19724,
+      "sha256": "e932cc7d284a94f4c1134c65344777bf2f98c339e2f8291ded6f94f47d9b4019"
+    }
+  },
+  "setup_url": "https://github.com/HabibX34/RobloxAI/blob/c006a2fc4fa0ce367494de29aa9e7b7b67b545fb/docs/STEP28/RELEASE_CANDIDATE.md"
+}

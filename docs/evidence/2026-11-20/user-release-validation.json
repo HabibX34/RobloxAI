@@ -1,0 +1,12 @@
+{
+  "schema": "robloxai-explicit-release-validation-v1",
+  "date": "2026-11-20",
+  "version": "v0.1.0",
+  "candidate_commit": "c006a2fc4fa0ce367494de29aa9e7b7b67b545fb",
+  "question": "Do you validate the documented v0.1.0 release and authorize publishing its tag and GitHub release? It includes local chat/memory/retrieval and reviewed edit/test/repair for one selected existing ModuleScript under your accepted local-Studio trust model. Bulk scene editing, production publishing, a public backend and player/visual QA remain outside this release. Issue #29 explicitly requires user validation before tagging.",
+  "answer": "Validate and publish v0.1.0",
+  "origin": "Explicit user response in this chat",
+  "validated_guide": "https://github.com/HabibX34/RobloxAI/blob/c006a2fc4fa0ce367494de29aa9e7b7b67b545fb/docs/STEP28/RELEASE_CANDIDATE.md",
+  "release_trust_model": "Previously accepted choice A: trusted local Studio/operator/PC/plugins/backend/model server",
+  "authorization_scope": "Publish this candidate as tag and GitHub release v0.1.0 with the validated packages and checksum manifest"
+}
