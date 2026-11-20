@@ -1,5 +1,15 @@
 # ROBLOXAI documentation
 
+**Latest integrated checkpoint — 19 November 2026:** **27/28 numbered stages
+are closed**. [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) integrated the
+panel, audit/privacy and hardening after all four exact-head hosted jobs passed.
+[Actual CI/skip totals](evidence/2026-11-19/github-panel-audit-hardening-ci.json)
+and [all-28 issue snapshot](evidence/2026-11-19/panel-integration-checkpoint.json).
+Only Step 28 remains: validate the [concrete v0.1.0 candidate/demo](STEP28/RELEASE_CANDIDATE.md)
+and [proposed release notes](STEP28/RELEASE_NOTES_v0.1.0.md), then publish after
+the user's explicit acceptance. No release tag is present. Older checkpoints
+below retain their original counts and pending states.
+
 **Current candidate — 19 November 2026:** the durable module workflow and owned
 native tests are merged; **23/28 numbered stages are closed**. Final panel,
 audit/privacy and hardening checks continue, including the explicitly approved

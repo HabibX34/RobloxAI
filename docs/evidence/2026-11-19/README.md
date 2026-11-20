@@ -4,6 +4,10 @@ For the current workflow/panel/audit candidate, see
 [the latest checkpoint](#latest-panel-audit-and-hardening-candidate) at the end
 of this dated record. Earlier pending/count statements describe their own stage.
 
+**Latest integrated count: 27/28.** [PR #34 final CI](github-panel-audit-hardening-ci.json)
+and [fresh all-28 issue state](panel-integration-checkpoint.json) confirm that
+only release validation remains. No release tag has been created.
+
 **Integrated:** [PR #32](https://github.com/HabibX34/RobloxAI/pull/32) merged at
 `efd57c3685a45ce998691a1e686769b8b9b46fa9`. The final head `cf9d107` passed
 the [four-job hosted matrix](github-editor-final-ci.json). Step 18 is closed;
@@ -186,8 +190,10 @@ integration remain pending; no new numbered stage is closed at this checkpoint.
 
 ## Latest panel, audit and hardening candidate
 
-19 November 2026. Core workflow [PR #33](https://github.com/HabibX34/RobloxAI/pull/33)
-is merged, Steps 20/24 closed, **23/28** numbered steps closed. The
+19 November 2026. [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) merged at
+`1f025f589bebc50eed9114bfde7c6c7fe912138d`; Steps 19/25/26/27 closed, **27/28**
+numbered steps closed. The core workflow [PR #33](https://github.com/HabibX34/RobloxAI/pull/33)
+previously closed Steps 20/24 at **23/28**. The
 [exact core hosted matrix](github-owned-workflow-ci.json) passed all four jobs.
 The records below and earlier pending text retain their historical checkpoints.
 The current candidate has a separate
@@ -198,7 +204,12 @@ passed **4,893 tests / 21 skips / 214 subtests in 274.95s**. The previous passin
 [log](panel-audit-hardening-before-packaging-check-suite.txt) are retained.
 Runtime/native-tested plugin/controller bytes are unchanged. The new exact-byte
 Git rule prevents fresh Windows checkout newline conversion of the package.
-Exact-head hosted integration is pending.
+All four exact-head hosted jobs passed and are [recorded with skip reasons](github-panel-audit-hardening-ci.json):
+Windows 3.11/3.14 each **4,913 / 1 skip / 214 subtests**; Ubuntu 3.11/3.14 each
+**4,906 / 8 skips / 214 subtests**. Windows skips only the non-Windows refusal
+test; Ubuntu skips Windows Job Object/PowerShell/CIM checks. The
+[all-28 issue snapshot](panel-integration-checkpoint.json) leaves only Step 28.
+Explicit user validation precedes the first tag/release; neither is inferred.
 
 | Check | Actual result and evidence |
 | --- | --- |

@@ -3,6 +3,9 @@
 Release validation and tag/publication are pending. The reproducible setup,
 demo and acceptance mapping are in [the release candidate guide](RELEASE_CANDIDATE.md).
 This document is the concrete proposed release scope for user review.
+All 27 implementation steps are integrated through
+[PR #34](https://github.com/HabibX34/RobloxAI/pull/34), merge
+`1f025f589bebc50eed9114bfde7c6c7fe912138d` (tested source `3928aeda...`).
 
 The Windows local assistant supports persistent chat and project memory,
 structured plans/current action review, authenticated Studio inspection,
@@ -29,8 +32,10 @@ edit/test or inherited pass badge. Private raw source/proof/logs remain local.
 The first complete candidate Windows suite passed **4,893 tests / 21 skips /
 214 subtests in 278.05s**. A final test-only packaged-file equality assertion
 and exact-byte Git rule passed the final complete repeat: **4,893 / 21 skips /
-214 subtests in 274.95s**, unchanged final freeze. Exact-head hosted CI remains
-separate. The [evidence index](../evidence/2026-11-19/README.md) records their
+214 subtests in 274.95s**, unchanged final freeze. All four exact-head hosted jobs
+also passed: Windows 3.11/3.14 each **4,913 / 1 skip / 214 subtests**; Ubuntu
+3.11/3.14 each **4,906 / 8 skips / 214 subtests**. The
+[evidence index](../evidence/2026-11-19/README.md) records their
 actual final results, skipped cases, retained failures and source hashes.
 
 The release uses the user's **trusted local Studio choice A**: trust the local

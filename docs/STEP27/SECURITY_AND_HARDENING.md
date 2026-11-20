@@ -1,5 +1,9 @@
 # Supported trust model and hardening
 
+Integrated by [PR #34](https://github.com/HabibX34/RobloxAI/pull/34); Step 27 is
+closed within the supported contract below. All four exact-head hosted jobs
+passed; [actual results and platform skips](../evidence/2026-11-19/github-panel-audit-hardening-ci.json).
+
 19 November 2026. This release uses the user's explicit
 [trusted-local-Studio choice A](../STEP18/RELEASE_TRUST_DECISION.md).
 The local operator, PC, installed editor/panel plugins, backend and Ollama
@@ -80,5 +84,5 @@ hosts-closed full suite: **4,893 passed / 21 skipped / 214 subtests in 278.05s**
 After adding the exact-byte checkout rule and shipped-package equality assertion,
 the final full repeat passed the same counts in **274.95s**, with its freeze
 unchanged and identical native-tested runtime/plugin bytes.
-Hosted Windows/Ubuntu CI remains a separate exact-head integration gate;
-[the evidence index](../evidence/2026-11-19/README.md) tracks its actual outcome.
+Hosted Windows/Ubuntu CI passed separately on the exact candidate head;
+[the evidence index](../evidence/2026-11-19/README.md) records its actual outcome.

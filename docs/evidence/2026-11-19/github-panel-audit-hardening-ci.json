@@ -1,0 +1,91 @@
+{
+  "schema": "robloxai-exact-head-ci-v1",
+  "date": "2026-11-19",
+  "pr": "https://github.com/HabibX34/RobloxAI/pull/34",
+  "source_head": "3928aeda18f3eb531be322dd736d7b6587b14b31",
+  "run_id": 44600520069,
+  "conclusion": "success",
+  "merge_commit": "1f025f589bebc50eed9114bfde7c6c7fe912138d",
+  "jobs": [
+    {
+      "id": 135830347874,
+      "name": "windows-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4913,
+      "skipped": 1,
+      "subtests": 214,
+      "seconds": 382.33,
+      "skip_summary": [
+        "SKIPPED [1] tests\\test_owned_windows_process.py:144: Checks explicit non-Windows refusal"
+      ]
+    },
+    {
+      "id": 135830348308,
+      "name": "ubuntu-latest / Python 3.11",
+      "conclusion": "success",
+      "passed": 4906,
+      "skipped": 8,
+      "subtests": 214,
+      "seconds": 158.61,
+      "skip_summary": [
+        "SKIPPED [1] tests/test_owned_windows_process.py:34: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:47: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:63: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:82: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:95: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:108: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_robloxai_python_process_runner.py:77: Windows PowerShell parser is only present on Windows",
+        "SKIPPED [1] tests/test_robloxai_python_process_runner.py:122: Read-only CIM status integration is Windows-only"
+      ]
+    },
+    {
+      "id": 135830348369,
+      "name": "windows-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4913,
+      "skipped": 1,
+      "subtests": 214,
+      "seconds": 314.92,
+      "skip_summary": [
+        "SKIPPED [1] tests\\test_owned_windows_process.py:144: Checks explicit non-Windows refusal"
+      ]
+    },
+    {
+      "id": 135830348407,
+      "name": "ubuntu-latest / Python 3.14",
+      "conclusion": "success",
+      "passed": 4906,
+      "skipped": 8,
+      "subtests": 214,
+      "seconds": 146.16,
+      "skip_summary": [
+        "SKIPPED [1] tests/test_owned_windows_process.py:34: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:47: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:63: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:82: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:95: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_owned_windows_process.py:108: Native Windows Job Object acceptance",
+        "SKIPPED [1] tests/test_robloxai_python_process_runner.py:77: Windows PowerShell parser is only present on Windows",
+        "SKIPPED [1] tests/test_robloxai_python_process_runner.py:122: Read-only CIM status integration is Windows-only"
+      ]
+    }
+  ],
+  "local_full_suite": {
+    "passed": 4893,
+    "skipped": 21,
+    "subtests": 214,
+    "seconds": 274.95
+  },
+  "newly_closed_steps": [
+    19,
+    25,
+    26,
+    27
+  ],
+  "complete_numbered_steps": 27,
+  "remaining_steps": [
+    28
+  ],
+  "native_acceptance": "Final provider-pinned approvals-disabled repair plus final installed reviewed panel/second-job Stop passed on generated local fixtures; private raw evidence retained.",
+  "release_validation": "pending explicit user validation; no tag or release published"
+}

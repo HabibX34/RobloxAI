@@ -1,5 +1,23 @@
 # Development log
 
+## 19 November 2026 — Panel/audit/hardening integrated, 27/28 closed
+
+Source `3928aeda18f3eb531be322dd736d7b6587b14b31` passed all four hosted jobs
+in run 44600520069. Windows 3.11: **4,913 / 1 skip / 214 subtests, 382.33s**;
+Windows 3.14: **4,913 / 1 / 214, 314.92s**; Ubuntu 3.11:
+**4,906 / 8 / 214, 158.61s**; Ubuntu 3.14: **4,906 / 8 / 214, 146.16s**.
+Raw job-log summaries record each platform skip. The new exact packaged-file
+check passed on fresh Windows and Ubuntu checkouts. PR #34 merged at
+`1f025f589bebc50eed9114bfde7c6c7fe912138d` against its checked head/base.
+
+Issues #22/#26/#27/#28 closed as completed. Fresh all-28 reads confirmed **27
+closed**, with only release issue #29 open. Updated the four issue bodies and
+master checkboxes with actual results and supported trust/scope. Issue #29 now
+links the concrete candidate, demo/checklist and proposed v0.1.0 release notes.
+No tag/release or user release validation was inferred from the earlier trust
+choice or disposable-test permission. A documentation-only branch records these
+observed outcomes; runtime/test/plugin bytes are unchanged from the green head.
+
 ## 19 November 2026 — Final panel, audit and hardening candidate
 
 The final hosts-closed full Windows suite passed **4,893 tests / 21 skips /

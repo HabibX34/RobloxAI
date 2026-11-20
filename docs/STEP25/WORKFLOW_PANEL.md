@@ -2,8 +2,9 @@
 
 19 November 2026. The separate installed plugin passed final native verification
 and the complete final Windows regression (4,893 passed / 21 skipped / 214 subtests,
-274.95s, including shipped-package equality). Exact-head hosted integration is tracked in the
-[current status](../IMPLEMENTATION_STATUS.md).
+274.95s, including shipped-package equality). Integrated by
+[PR #34](https://github.com/HabibX34/RobloxAI/pull/34) after four green exact-head
+hosted jobs; Step 25 is closed. [Actual matrix](../evidence/2026-11-19/github-panel-audit-hardening-ci.json).
 
 The Workflow panel accepts a short development request for one operator-selected
 existing ModuleScript. It shows the fixed inspect → implement → test/repair →
