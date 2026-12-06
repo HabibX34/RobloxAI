@@ -1,23 +1,75 @@
-*.pyc
-/buffer/
-/test/
 
-# Local environments, caches and private runtime data. Existing tracked
-# historical files remain tracked; these rules do not delete or migrate them.
-.venv/
+# IDE and editor configuration
+.idea/
+.vscode/
+.vs/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python
+*.pyc
 __pycache__/
+.venv/
+venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 *.egg-info/
+
+# Build artifacts
 build/
 dist/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.obj
+*.o
+*.pdb
+
+# Environment and credentials
 .env
+.env.*
 !.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Databases
 *.db
 *.db-*
 *.sqlite
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+
+# Private runtime data
+/logs/*
+!/logs/.gitkeep
+/knowledge/*
+!/knowledge/.gitkeep
+/server/data/
+/buffer/
+
+# Logs and temporary files
 *.log
+*.tmp
+*.bak
+*.swp
+
+# Local AI development tools
+.claude/settings.local.json
+.claude/memory/
+.codex/auth.json
+.mcp.local.json
+
+# Personal configuration
+config/settings.local.toml
+config/models.local.toml
