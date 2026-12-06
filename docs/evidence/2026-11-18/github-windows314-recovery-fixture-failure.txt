@@ -1,7 +1,10 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 ================================== FAILURES ===================================
 2026-11-18T16:04:59.8099648Z ________ test_resume_after_s3_revalidates_every_saved_read[match-8-7] _________
 2026-11-18T16:04:59.8100236Z 
-2026-11-18T16:04:59.8100770Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_resume_after_s3_revalidat1')
+2026-11-18T16:04:59.8100770Z tmp_path = WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_resume_after_s3_revalidat1')
 2026-11-18T16:04:59.8101635Z mode = 'match', step_count = 8, pause_at = 7
 2026-11-18T16:04:59.8101913Z 
 2026-11-18T16:04:59.8102818Z     @pytest.mark.parametrize(("mode", "step_count", "pause_at"), [

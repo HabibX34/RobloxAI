@@ -97,7 +97,7 @@ Expand the ZIP outside the repository, then use its read-only compatibility
 checker before copying the seven new files. Existing source files are preserved.
 
 ```powershell
-$repo = 'C:\Users\Admin\Documents\RobloxAI'
+$repo = 'C:\Dev\RobloxAI'
 $package = Read-Host 'Full path of the extracted RobloxAI_Step18_Exchange_Rehearsal_v0.18 folder'
 rpy "$package\check_exchange_rehearsal_package.py" --repo-root "$repo"
 if ($LASTEXITCODE -ne 0) { throw 'Package compatibility check failed.' }

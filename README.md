@@ -7,7 +7,12 @@ workflow. **All 28 roadmap steps are complete for the accepted v0.1.0 scope.**
 [Download v0.1.0](https://github.com/HabibX34/RobloxAI/releases/tag/v0.1.0),
 read the [release acceptance](docs/STEP28/RELEASE_ACCEPTANCE.md), and follow the
 [reproducible setup/demo](docs/STEP28/RELEASE_CANDIDATE.md). The repository and
-release assets remain private and require the appropriate GitHub access.
+release assets are publicly available on GitHub.
+
+See [security and private reporting](SECURITY.md),
+[contribution guidelines](CONTRIBUTING.md), and the [changelog](CHANGELOG.md).
+No software license has been selected; public availability does not establish
+a license grant for reuse or redistribution.
 
 Start with the [current status](docs/IMPLEMENTATION_STATUS.md) and
 [development log](docs/DEVELOPMENT_LOG.md). The [documentation index](docs/README.md)

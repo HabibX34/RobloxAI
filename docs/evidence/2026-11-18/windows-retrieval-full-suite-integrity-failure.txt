@@ -1,3 +1,6 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 ........................................................................ [  1%]
 ........................................................................ [  3%]
 ........................................................................ [  4%]
@@ -74,7 +77,7 @@ E       assert False is True
 tests\test_step18_5i_offline_acceptance.py:27: AssertionError
 _______________________ test_crlf_matches_lf_inventory ________________________
 
-tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_crlf_matches_lf_inventory0')
+tmp_path = WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_crlf_matches_lf_inventory0')
 
     def test_crlf_matches_lf_inventory(tmp_path):
         checkout = copied_checkout(tmp_path)
@@ -104,7 +107,7 @@ E         + blocked_source_integrity
 tests\test_step18_5i_offline_acceptance.py:97: AssertionError
 ________ test_valid_other_checkout_cannot_claim_execution_of_its_bytes ________
 
-tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_valid_other_checkout_cann0')
+tmp_path = WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_valid_other_checkout_cann0')
 
     def test_valid_other_checkout_cannot_claim_execution_of_its_bytes(tmp_path):
         checkout = copied_checkout(tmp_path)
@@ -255,7 +258,7 @@ E         + blocked_source_integrity
 tests\test_step18_5i_offline_acceptance.py:140: AssertionError
 ______________ test_success_json_from_unrelated_directory[False] ______________
 
-tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat0')
+tmp_path = WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat0')
 pretty = False
 
     @pytest.mark.parametrize('pretty', [False, True])
@@ -263,12 +266,12 @@ pretty = False
         result = run(*(['--pretty'] if pretty else []), cwd=tmp_path)
 >       assert result.returncode == 0 and result.stderr == ''
 E       assert (1 == 0)
-E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...dio_connected":false,"studio_identity_verified":false,"windows_candidate_regression":"pending_user_run"}\n', stderr='').returncode
+E        +  where 1 = CompletedProcess(args=['<USER_HOME>\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...dio_connected":false,"studio_identity_verified":false,"windows_candidate_regression":"pending_user_run"}\n', stderr='').returncode
 
 tests\test_step18_5i_offline_cli.py:25: AssertionError
 ______________ test_success_json_from_unrelated_directory[True] _______________
 
-tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat1')
+tmp_path = WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-194/test_success_json_from_unrelat1')
 pretty = True
 
     @pytest.mark.parametrize('pretty', [False, True])
@@ -276,7 +279,7 @@ pretty = True
         result = run(*(['--pretty'] if pretty else []), cwd=tmp_path)
 >       assert result.returncode == 0 and result.stderr == ''
 E       assert (1 == 0)
-E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...": false,\n  "studio_identity_verified": false,\n  "windows_candidate_regression": "pending_user_run"\n}\n', stderr='').returncode
+E        +  where 1 = CompletedProcess(args=['<USER_HOME>\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...": false,\n  "studio_identity_verified": false,\n  "windows_candidate_regression": "pending_user_run"\n}\n', stderr='').returncode
 
 tests\test_step18_5i_offline_cli.py:25: AssertionError
 =========================== short test summary info ===========================

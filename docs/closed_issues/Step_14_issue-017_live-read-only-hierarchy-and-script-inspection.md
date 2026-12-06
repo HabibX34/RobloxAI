@@ -1,3 +1,6 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 # [Step 14] Live read-only hierarchy and script inspection
 
 [Issue archive index](../README.md)
@@ -98,7 +101,7 @@ A successful paired/hashed response is authenticated to the temporary local toke
 - **Authenticated plugin connected:** `Studio plugin paired: YES`.
 - `inspect ServerScriptService 2` returned **`Protocol result: ok`**, one root node and zero children; this is consistent with an empty service, not a failed connection.
 - `read ServerScriptService/CheckpointManager` returned honest **`target_not_found`**; the named script was not present.
-- `test_studio_inspection_http.py`: **5 passed**. `test_studio_inspection.py`: **52 passed, 1 failed** because `C:\Users\Admin\Documents\RobloxAI\roblox_plugin\RobloxAI_Bridge.lua` was missing. The shipped Step 14 ZIP contains that source under `roblox_plugin/`; extract to **repository root**, not `server/`, and rerun.
+- `test_studio_inspection_http.py`: **5 passed**. `test_studio_inspection.py`: **52 passed, 1 failed** because `<USER_HOME>\Documents\RobloxAI\roblox_plugin\RobloxAI_Bridge.lua` was missing. The shipped Step 14 ZIP contains that source under `roblox_plugin/`; extract to **repository root**, not `server/`, and rerun.
 - Expected remaining verification: 53 inspection tests, full 1,070 suite, and a read of an existing/temporary ModuleScript with source hash verification. No code changes needed for this path-only failure.
 
 

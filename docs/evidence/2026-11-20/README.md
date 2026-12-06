@@ -16,7 +16,9 @@ validation, package hashes, privacy and the final roadmap completion.
 - [PR #35 exact-head CI and source-object equality](github-release-documentation-ci.json).
 - [Earlier implementation CI, native tests, retained failures and source freeze](../2026-11-19/README.md).
 
-The repository remains private. Anonymous download returned the expected 404;
+At publication on 20 November 2026, the repository was private. It is public
+as of 6 December 2026. The dated JSON receipts retain their original values.
+The original anonymous download returned the expected 404;
 authenticated GitHub asset downloads matched all four expected SHA-256 values.
 No visibility setting was changed. Credentials and signed CDN URLs were not
 included in these artifacts. Raw Studio source/proof/logs and recovery backups

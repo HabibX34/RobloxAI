@@ -1,3 +1,6 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 ........................................................................ [  1%]
 ........................................................................ [  3%]
 ........................................................................ [  4%]
@@ -82,7 +85,7 @@ ______ test_real_repository_h2_pinned_hash_and_candidate_when_available _______
 tests\test_scoped_plugin_h21_upgrade.py:283: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-repository_root = WindowsPath('C:/Users/Admin/Documents/ChatGPT/ROBLOX AI')
+repository_root = WindowsPath('<USER_HOME>/Documents/ChatGPT/ROBLOX AI')
 generate = False, enforce_known_h2_hash = True
 
     def run_h21_upgrade(*, repository_root: Path, generate: bool = False,
@@ -123,7 +126,7 @@ _______________ test_full_repo_h21_hash_and_check_when_present ________________
 tests\test_scoped_plugin_h22_upgrade.py:190: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-repository_root = WindowsPath('C:/Users/Admin/Documents/ChatGPT/ROBLOX AI')
+repository_root = WindowsPath('<USER_HOME>/Documents/ChatGPT/ROBLOX AI')
 generate = False, enforce_known_hash = True
 
     def run_h22_upgrade(*, repository_root: Path, generate: bool = False,

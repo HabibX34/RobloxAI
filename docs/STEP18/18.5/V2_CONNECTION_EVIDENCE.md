@@ -85,7 +85,7 @@ one replacement, `server/try_v2_connection_evidence.py`.
 Expand the ZIP outside the repository. Set `$package` to its extracted folder.
 
 ```powershell
-$repo = 'C:\Users\Admin\Documents\RobloxAI'
+$repo = 'C:\Dev\RobloxAI'
 $package = Read-Host 'Full path of the extracted RobloxAI_Step18_Pending_Expiry_v0.17 folder'
 rpy "$package\check_pending_expiry_package.py" --repo-root "$repo"
 if ($LASTEXITCODE -ne 0) { throw 'Package compatibility check failed.' }

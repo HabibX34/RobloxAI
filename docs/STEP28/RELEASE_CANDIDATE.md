@@ -21,7 +21,8 @@ candidates passed four exact-head hosted jobs: Windows 3.11/3.14 each
 Native false-mode repair and the installed panel/review/Stop checks passed
 separately. The publication assets were independently downloaded and hashed.
 
-The repository remains private; use authorized GitHub access for downloads.
+The repository and release assets are public as of 6 December 2026.
+The dated publication receipts below describe the original private release.
 The original user-validation-before-tag requirement in issue #29 is satisfied
 by the explicit release answer recorded above. Dated earlier checkpoints retain
 their original candidate/pending status.

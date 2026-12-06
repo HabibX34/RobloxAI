@@ -7,8 +7,11 @@ published and all four downloaded assets matched their expected SHA-256 values.
 [Final acceptance](STEP28/RELEASE_ACCEPTANCE.md),
 [setup/demo](STEP28/RELEASE_CANDIDATE.md), and
 [publication/validation evidence](evidence/2026-11-20/README.md).
-Repository visibility remains private. Older pending/count statements below
-retain their historical checkpoint meaning.
+The repository and release assets are public as of 6 December 2026.
+Older pending/count statements below
+retain their historical checkpoint meaning. See the root
+[security policy](../SECURITY.md), [contribution guide](../CONTRIBUTING.md),
+and [changelog](../CHANGELOG.md) for current public-repository guidance.
 
 **Latest integrated checkpoint — 19 November 2026:** **27/28 numbered stages
 are closed**. [PR #34](https://github.com/HabibX34/RobloxAI/pull/34) integrated the
