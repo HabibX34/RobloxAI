@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update the pinned certifi trust store to 2026.10.19 for
+  GHSA-6q48-6c7w-9gw2; application logic and approval controls are unchanged.
 - Add security reporting and contribution guidance, with explicit pending license
   status.
 - Update setup documentation for public GitHub access and portable example paths.
