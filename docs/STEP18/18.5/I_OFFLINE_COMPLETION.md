@@ -87,7 +87,7 @@ The Linux baseline has the same 3,871 cases as the reported Windows baseline. Pl
 2. From that temporary folder, run the included read-only compatibility checker against the actual repository:
 
 ```powershell
-rpy .\check_step18_5i_package.py --repo-root "C:\Users\Admin\Documents\RobloxAI"
+rpy .\check_step18_5i_package.py --repo-root "C:\Dev\RobloxAI"
 ```
 
 Exit 0 means the distributed payload matches its manifest and existing destination files match the known baseline or candidate bytes. New files may be absent. A drift/missing-baseline/symlink error means stop and inspect; the checker does not copy files or change anything.

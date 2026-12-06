@@ -91,7 +91,7 @@ Example from the repository root; replace the explicit operator values:
   --project ArithmeticFixture --target ServerStorage/Arithmetic `
   --place-name ArithmeticFixture.rbxlx --allow-unpublished `
   --studio-exe C:\Path\To\RobloxStudioBeta.exe --studio-sha256 VERIFIED_BINARY_SHA256 `
-  --suite-file 'C:\Users\Admin\Documents\ChatGPT\ROBLOX AI\examples\arithmetic-module-tests.json' `
+  --suite-file 'C:\Dev\RobloxAI\examples\arithmetic-module-tests.json' `
   --suite-id Arithmetic --request 'Fix add(a,b) to return the sum.'
 ```
 

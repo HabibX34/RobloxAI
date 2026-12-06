@@ -42,11 +42,13 @@ are separate evidence; no fresh Windows OS installation is claimed.
 The release was prepared as a draft; GitHub's stored digest and size matched
 every asset before publication. After publication, every asset was independently
 downloaded and hashed again. [Publication/download receipt](../evidence/2026-11-20/release-publication.json).
-The repository remains **private**. The initial anonymous download correctly
+At publication on 20 November 2026, the repository was **private**.
+It is public as of 6 December 2026. The initial anonymous download correctly
 returned 404; authenticated asset downloads then verified all four files.
 Credentials were used only in memory for the fixed GitHub API, with a separate
 credential-free session for signed GitHub CDN redirects. No credential or signed
-download URL was saved in the repository or printed. Visibility was not changed.
+download URL was saved in the repository or printed. The publication procedure
+did not change visibility; this paragraph records that historical procedure.
 
 Install from the release assets and [the reproducible setup/demo](RELEASE_CANDIDATE.md).
 The backend uses a checkout of tag `v0.1.0`; there is no wheel or standalone

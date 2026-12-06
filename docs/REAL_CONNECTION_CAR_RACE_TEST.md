@@ -6,8 +6,8 @@ successful live test. Fill in the results at the end after running it.
 
 Follow A–V for the real Studio edit/test connection. W covers ordinary chat and
 a full-game planning prompt. X–Z cover troubleshooting, results and cleanup.
-Commands use Windows PowerShell and this PC's paths; replace `C:\Users\Admin`
-and the checkout path if running on another computer.
+Commands use Windows PowerShell. Replace the example checkout and Python paths
+with your actual locations; private data and plugins use `$env:LOCALAPPDATA`.
 
 ## A — Know what you are testing
 
@@ -63,7 +63,7 @@ this window open: later commands reuse these variables.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$RobloxAiRepo = 'C:\Users\Admin\Documents\ChatGPT\ROBLOX AI'
+$RobloxAiRepo = 'C:\Dev\RobloxAI'
 Set-Location -LiteralPath $RobloxAiRepo
 $RobloxAiPython = Join-Path $RobloxAiRepo 'server\.venv\Scripts\python.exe'
 ```
@@ -78,7 +78,7 @@ The host requires an existing absolute data folder outside every Git checkout.
 Use a new folder for this disposable experiment:
 
 ```powershell
-$RobloxAiData = Join-Path 'C:\Users\Admin\AppData\Local\RobloxAI' ('CarRaceConnectionTest-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+$RobloxAiData = Join-Path (Join-Path $env:LOCALAPPDATA 'RobloxAI') ('CarRaceConnectionTest-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 New-Item -ItemType Directory -Path $RobloxAiData -ErrorAction Stop | Out-Null
 Write-Output $RobloxAiData
 ```
@@ -100,10 +100,10 @@ if (-not (Test-Path -LiteralPath $RobloxAiPython -PathType Leaf)) {
 if ($LASTEXITCODE -ne 0) { throw 'Resolve the environment/configuration error before continuing.' }
 ```
 
-Only if setup is needed, this PC's recorded base Python is:
+Only if setup is needed, pass the absolute path of your Python executable:
 
 ```powershell
-.\scripts\setup.ps1 -PythonExe 'C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\python.exe'
+.\scripts\setup.ps1 -PythonExe 'C:\Path\To\Python\python.exe'
 ```
 
 If that executable is absent, substitute the absolute path of your installed
@@ -182,7 +182,7 @@ this PC's actual Roblox plugin directory. Different existing copies are backed
 up in your private run folder, outside the directory Studio loads:
 
 ```powershell
-$RobloxAiPluginDir = 'C:\Users\Admin\AppData\Local\Roblox\Plugins'
+$RobloxAiPluginDir = Join-Path $env:LOCALAPPDATA 'Roblox\Plugins'
 $RobloxAiPluginBackups = Join-Path $RobloxAiData 'plugin-backups'
 $RobloxAiPackages = @(
     @{ Name = 'RobloxAI_Trusted_Local_Editor.rbxmx'; Sha256 = '9ecebc2a087b462623a8587c527e66a0f747362c90ea2bafe9b9abb863a4ab8d' }

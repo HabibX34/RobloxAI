@@ -1,3 +1,6 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 # [Step 17] Write previews, source hashes, backups, and rollback design
 
 [Issue archive index](../README.md)
@@ -92,7 +95,7 @@ If extra work is discovered between steps, create `[Step 17.1]` or a correspondi
 - Demo CLI help and status/clean shutdown were smoke-tested with local loopback; **real paired Roblox Studio Step 17 preview remains to be verified**.
 
 ### Required local verification
-1. Extract ZIP into `C:\Users\Admin\Documents\RobloxAI` (project ROOT), keeping the canonical `studio_plugin/` directory unchanged.
+1. Extract ZIP into `<USER_HOME>\Documents\RobloxAI` (project ROOT), keeping the canonical `studio_plugin/` directory unchanged.
 2. Run `py -m pytest -v tests/test_change_preview_service.py` (81), `py -m pytest -v tests/test_backup_vault.py` (44), `py -m pytest -v tests/test_change_preview_http.py` (6), then `py -m pytest -v` (expected 1355).
 3. Run `py .\\try_change_preview.py --project "Neon Arena" --target "ServerScriptService/CheckpointTest"`, pair existing Step 14 plugin using a fresh token, then `status`, `preview`, `verify`, `exit`. Verify `can_execute: False`, hash-guarded fresh read, and **Studio source remains unchanged**.
 4. Optional: create private vault OUTSIDE repo (e.g. `$env:LOCALAPPDATA\\RobloxAI\\backups`), run demo with `--backup-dir`, then explicitly enter `backup`. Never commit source archives.

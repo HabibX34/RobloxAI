@@ -1,3 +1,6 @@
+Privacy note (6 December 2026): home-directory prefixes were replaced with
+<USER_HOME>. Results below describe the original dated run, not a new run.
+
 ........................................................................ [  1%]
 ........................................................................ [  2%]
 ........................................................................ [  4%]
@@ -70,7 +73,7 @@
 ================================== FAILURES ===================================
 ___________________ test_opt_in_still_requires_both_reviews ___________________
 
-ctx = ({'backups': WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-236/test_opt_in_still_requires_bot0...dowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-236/test_opt_in_still_requires_bot0/backups'), ...])
+ctx = ({'backups': WindowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-236/test_opt_in_still_requires_bot0...dowsPath('<USER_HOME>/AppData/Local/Temp/pytest-of-Admin/pytest-236/test_opt_in_still_requires_bot0/backups'), ...])
 
     def test_opt_in_still_requires_both_reviews(ctx):
         _, _, args=ctx
@@ -79,18 +82,18 @@ ctx = ({'backups': WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admi
 >       assert run.returncode==0,run.stderr[-400:]
 E       AssertionError:   socketserver.TCPServer.server_bind(self)
 E             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-E           File "C:\Users\Admin\AppData\Local\Python\pythoncore-3.14-64\Lib\socketserver.py", line 478, in server_bind
+E           File "<USER_HOME>\AppData\Local\Python\pythoncore-3.14-64\Lib\socketserver.py", line 478, in server_bind
 E             self.socket.bind(self.server_address)
 E             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
 E         PermissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
 E         
 E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...rmissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions\n').returncode
+E        +  where 1 = CompletedProcess(args=['<USER_HOME>\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...rmissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions\n').returncode
 
 tests\test_policy_scoped_cas_cli.py:57: AssertionError
 ___________ test_allowlisted_lab_can_start_and_exit_without_pairing ___________
 
-arguments = ['--target', 'A', '--proposed-file', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-236\\test_allowl...', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-236\\test_allowlisted_lab_can_start0\\backup', ...]
+arguments = ['--target', 'A', '--proposed-file', '<USER_HOME>\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-236\\test_allowl...', '<USER_HOME>\\AppData\\Local\\Temp\\pytest-of-Admin\\pytest-236\\test_allowlisted_lab_can_start0\\backup', ...]
 
     def test_allowlisted_lab_can_start_and_exit_without_pairing(arguments):
         # The real CLI listens on loopback only. No Studio mutation is possible
@@ -98,7 +101,7 @@ arguments = ['--target', 'A', '--proposed-file', 'C:\\Users\\Admin\\AppData\\Loc
         result = call(*arguments, "--enable-disposable-trusted-dispatch", input_text="status\nexit\n")
 >       assert result.returncode == 0
 E       AssertionError: assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['C:\\Users\\Admin\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...rmissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions\n').returncode
+E        +  where 1 = CompletedProcess(args=['<USER_HOME>\\Documents\\ChatGPT\\ROBLOX AI\\server\\.venv\\Scripts\\python.exe', 'C:\\Use...rmissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions\n').returncode
 
 tests\test_trusted_scoped_dispatch_cli.py:114: AssertionError
 =========================== short test summary info ===========================

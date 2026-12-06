@@ -21,6 +21,11 @@ venv/
 .coverage
 htmlcov/
 *.egg-info/
+.tox/
+.nox/
+.hypothesis/
+.coverage.*
+coverage.xml
 
 # Build artifacts
 build/
@@ -57,17 +62,32 @@ secrets.json
 !/knowledge/.gitkeep
 /server/data/
 /buffer/
+/projects/*
+!/projects/.gitkeep
 
 # Logs and temporary files
 *.log
 *.tmp
 *.bak
 *.swp
+*.swo
+*~
 
 # Local AI development tools
 .claude/settings.local.json
 .claude/memory/
+.claude/projects/
+.claude/debug/
+.claude/todos/
 .codex/auth.json
+.codex/sessions/
+.codex/log/
+.codex/logs/
+.codex/history.jsonl
+.codex/state*.sqlite*
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v*/
 .mcp.local.json
 
 # Personal configuration
